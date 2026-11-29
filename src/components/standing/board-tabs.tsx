@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { shownName } from "@/lib/format/handle";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Portrait } from "@/components/characters/portrait";
@@ -149,7 +150,7 @@ function Podium({
               />
               <span className="min-w-0 flex-1 sm:flex-none">
                 <span className="block truncate text-base font-medium group-hover:underline">
-                  @{row.handle}
+                  {shownName(row.handle)}
                 </span>
                 {mine ? <span className="eyebrow block">You</span> : null}
                 <span className="tabular font-display mt-1 block text-2xl font-semibold sm:text-3xl">
@@ -199,7 +200,7 @@ function Row({
         <ProfileAvatar look={row.look} handle={row.handle} className="size-10 p-0.5" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium group-hover:underline sm:text-base">
-            @{row.handle}
+            {shownName(row.handle)}
             {mine ? <span className="eyebrow ml-2">You</span> : null}
           </span>
           {note ? <span className="eyebrow block truncate">{note}</span> : null}
@@ -366,7 +367,7 @@ function FansPanel({ page }: { page: Page<FanGroup, number> }) {
                     />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">
-                        @{fan.handle}
+                        {shownName(fan.handle)}
                       </span>
                       {fan.tier ? (
                         <span className="eyebrow block">{fan.tier}</span>
@@ -498,7 +499,7 @@ function ListEntry({ list, ownerHandle }: PublicListEntry) {
             {list.title}
           </span>
           <span className="eyebrow block truncate">
-            by @{ownerHandle} / {count} {count === 1 ? "character" : "characters"}
+            by {shownName(ownerHandle)} / {count} {count === 1 ? "character" : "characters"}
           </span>
         </span>
         <span className="hidden gap-1 sm:flex" aria-hidden>

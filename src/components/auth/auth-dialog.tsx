@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { controlClass } from "@/components/ui/fields";
 import { Modal } from "@/components/ui/modal";
 import { describeAuthError } from "@/lib/auth/errors";
@@ -27,11 +27,13 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
 
   function handleClose() {
     setPassword("");
+    setShow(false);
     setMessage(null);
     setBusy(false);
     onClose();
@@ -169,17 +171,32 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
         </label>
         <label className="block text-sm">
           <span className="eyebrow mb-1 block">Password</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            id="auth-password"
-            name="password"
-            autoComplete={signup ? "new-password" : "current-password"}
-            maxLength={128}
-            required
-            className={controlClass}
-          />
+          <span className="relative block">
+            <input
+              type={show ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              id="auth-password"
+              name="password"
+              autoComplete={signup ? "new-password" : "current-password"}
+              maxLength={128}
+              required
+              className={cn(controlClass, "pr-11")}
+            />
+            <button
+              type="button"
+              onClick={() => setShow((value) => !value)}
+              aria-label={show ? "Hide password" : "Show password"}
+              aria-pressed={show}
+              className="hover:bg-muted absolute inset-y-0 right-0 grid w-11 place-items-center"
+            >
+              {show ? (
+                <EyeOff className="size-4" aria-hidden />
+              ) : (
+                <Eye className="size-4" aria-hidden />
+              )}
+            </button>
+          </span>
           {signup ? (
             <span className="text-muted-foreground mt-1 block text-xs">
               At least 10 characters.

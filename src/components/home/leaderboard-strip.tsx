@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shownName } from "@/lib/format/handle";
 import { Portrait } from "@/components/characters/portrait";
 import { ProfileAvatar } from "@/components/profile/banner";
 import type { BankRow } from "@/lib/data/banks";
@@ -73,7 +74,7 @@ function PeopleColumn({
           <Link href={`/u/${row.handle}`} className={ROW}>
             <Rank rank={row.rank} />
             <ProfileAvatar look={row.look} handle={row.handle} className="size-8 p-0.5" />
-            <span className="min-w-0 truncate text-sm font-medium">@{row.handle}</span>
+            <span className="min-w-0 truncate text-sm font-medium">{shownName(row.handle)}</span>
             <Value value={row.value} unit={unit} />
           </Link>
         </li>

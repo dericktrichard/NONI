@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ReportButton } from "@/components/feats/report-button";
-import { Tri } from "@/components/ui/tri";
+import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { OPEN_SIGN_IN } from "@/lib/auth/events";
 import type { ArgumentView } from "@/lib/data/matchup-page";
 import { cn } from "@/lib/utils";
@@ -121,7 +121,7 @@ export function ArgumentList({ items, names, slugs }: ArgumentListProps) {
                     picked === 1 && "text-accent-foreground bg-accent",
                   )}
                 >
-                  <Tri dir="up" />
+                  <ThumbsUp className={cn("size-4", picked === 1 && "fill-current")} aria-hidden />
                 </button>
                 <span className="tabular py-1 text-sm font-semibold">
                   {tally.upvotes - tally.downvotes}
@@ -137,7 +137,7 @@ export function ArgumentList({ items, names, slugs }: ArgumentListProps) {
                     picked === -1 && "bg-foreground text-background",
                   )}
                 >
-                  <Tri dir="down" />
+                  <ThumbsDown className={cn("size-4", picked === -1 && "fill-current")} aria-hidden />
                 </button>
               </div>
 

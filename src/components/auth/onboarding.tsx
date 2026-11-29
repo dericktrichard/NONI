@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { shownName } from "@/lib/format/handle";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CharacterFinder } from "@/components/characters/character-finder";
@@ -118,7 +119,7 @@ function AvatarStep({ user, refresh, onNext }: AvatarStepProps) {
           className="size-16 shrink-0"
         />
         <div className="min-w-0">
-          <p className="font-display truncate text-lg font-semibold">@{user.handle}</p>
+          <p className="font-display truncate text-lg font-semibold">{shownName(user.handle ?? "")}</p>
           <p className="text-muted-foreground text-sm">
             {pick ? pick.name : "Choose a character to represent you."}
           </p>
