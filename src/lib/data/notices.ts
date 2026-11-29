@@ -1,11 +1,17 @@
 import "server-only";
-import { FieldValue, type Query, type Timestamp } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  type Query,
+  type QueryDocumentSnapshot,
+  type Timestamp,
+} from "firebase-admin/firestore";
 import { FIELD as BOARD_FIELD, isOnBoards } from "@/lib/data/standing";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
+import { shownName } from "@/lib/format/handle";
+import { selectNotices } from "@/lib/notices/select";
 import {
   BOARD_LABEL,
-  NOTICE,
   reachedTier,
   takeover,
   type Top,
@@ -16,6 +22,8 @@ import type { BoardKey } from "@/lib/standing/types";
 const NOTICES = "notices";
 const FANS = "fans";
 const KEYS: BoardKey[] = ["glaze", "week", "champions"];
+const HISTORY = 10;
+const UNREAD_CAP = 50;
 /** A character's No. 1 fan needs at least the lowest tier, so a first battle is not announced */
 const MIN_FAN = FAN.tiers[FAN.tiers.length - 1]!.at;
 
@@ -127,7 +135,7 @@ export async function announce(
         lost.push({
           to: move.overtaken,
           id: `lost-${key}-${day}`,
-          text: `@${handle} overtook you as No. 1 on ${BOARD_LABEL[key]}.`,
+          text: `${shownName(handle)} overtook you as No. 1 on ${BOARD_LABEL[key]}.`,
           href: "/leaderboard",
         });
     }
@@ -155,7 +163,7 @@ export async function announce(
           lost.push({
             to: move.overtaken,
             id: `lost-fan-${slug}-${day}`,
-            text: `@${handle} overtook you as No. 1 fan of ${name}.`,
+            text: `${shownName(handle)} overtook you as No. 1 fan of ${name}.`,
             href,
           });
 
@@ -192,28 +200,33 @@ export async function announce(
   }
 }
 
+function toNotice(doc: QueryDocumentSnapshot): Notice {
+  const stamp = doc.get("createdAt") as Timestamp | undefined;
+  return {
+    id: doc.id,
+    kind: String(doc.get("kind") ?? "gain"),
+    text: String(doc.get("text") ?? ""),
+    href: String(doc.get("href") ?? "/"),
+    read: doc.get("read") === true,
+    at: stamp ? stamp.toMillis() : 0,
+  };
+}
+
+/** The latest ten, plus every unread one (up to a cap). Usually about ten reads, never more than sixty. */
 export async function getNotices(
   uid: string,
 ): Promise<{ items: Notice[]; unread: number }> {
-  const snap = await adminDb()
-    .collection(COL.users)
-    .doc(uid)
-    .collection(NOTICES)
-    .orderBy("createdAt", "desc")
-    .limit(NOTICE.keep)
-    .get();
+  const col = adminDb().collection(COL.users).doc(uid).collection(NOTICES);
+  const [recent, pending] = await Promise.all([
+    col.orderBy("createdAt", "desc").limit(HISTORY).get(),
+    col.where("read", "==", false).limit(UNREAD_CAP).get(),
+  ]);
 
-  const items = snap.docs.map((doc): Notice => {
-    const stamp = doc.get("createdAt") as Timestamp | undefined;
-    return {
-      id: doc.id,
-      kind: String(doc.get("kind") ?? "gain"),
-      text: String(doc.get("text") ?? ""),
-      href: String(doc.get("href") ?? "/"),
-      read: doc.get("read") === true,
-      at: stamp ? stamp.toMillis() : 0,
-    };
-  });
+  const pool = new Map<string, Notice>();
+  for (const doc of [...recent.docs, ...pending.docs]) {
+    if (!pool.has(doc.id)) pool.set(doc.id, toNotice(doc));
+  }
+  const items = selectNotices([...pool.values()], HISTORY);
   return { items, unread: items.filter((item) => !item.read).length };
 }
 

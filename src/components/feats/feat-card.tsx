@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { ExternalLink, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PROOF_TYPE_LABELS, claimLabel } from "@/lib/feats/labels";
 import { parseProofUrl } from "@/lib/ranking/proof";
@@ -71,7 +71,7 @@ export function FeatCard({ feat, characterId, mine, busy, onVote }: FeatCardProp
           onClick={() => onVote(1)}
           className={cn(voteButton, mine === 1 && "bg-accent text-accent-foreground")}
         >
-          <ChevronUp className="size-5" aria-hidden />
+          <ThumbsUp className={cn("size-4", mine === 1 && "fill-current")} aria-hidden />
         </button>
         <span className="tabular py-1 text-sm font-semibold">
           {feat.upvotes - feat.downvotes}
@@ -84,7 +84,7 @@ export function FeatCard({ feat, characterId, mine, busy, onVote }: FeatCardProp
           onClick={() => onVote(-1)}
           className={cn(voteButton, mine === -1 && "bg-foreground text-background")}
         >
-          <ChevronDown className="size-5" aria-hidden />
+          <ThumbsDown className={cn("size-4", mine === -1 && "fill-current")} aria-hidden />
         </button>
       </div>
 

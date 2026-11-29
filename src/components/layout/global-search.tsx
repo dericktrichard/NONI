@@ -1,6 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
+import { shownName } from "@/lib/format/handle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -160,7 +161,7 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
                           className="size-9 p-0.5"
                         />
                         <span className="min-w-0 flex-1 truncate text-base font-medium">
-                          @{person.handle}
+                          {shownName(person.handle)}
                         </span>
                       </Link>
                     </li>

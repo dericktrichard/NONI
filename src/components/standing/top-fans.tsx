@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shownName } from "@/lib/format/handle";
 import { ProfileAvatar } from "@/components/profile/banner";
 import type { BoardRow } from "@/lib/standing/types";
 
@@ -34,7 +35,7 @@ export function TopFans({ fans, name }: { fans: BoardRow[]; name: string }) {
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium group-hover:underline">
-                    @{fan.handle}
+                    {shownName(fan.handle)}
                   </span>
                   <span className="eyebrow block truncate">{fan.tier ?? "Fan"}</span>
                 </span>

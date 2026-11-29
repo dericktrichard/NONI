@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { shownName } from "@/lib/format/handle";
 import { NavAvatar } from "@/components/auth/nav-avatar";
 import { usePlus } from "@/hooks/use-plus";
 import { useSession } from "@/hooks/use-session";
@@ -39,7 +40,7 @@ export function AccountButton() {
         <Link
           href={`/u/${user.handle}`}
           aria-label="Your profile"
-          title={`@${user.handle}`}
+          title={shownName(user.handle)}
           className={`bg-muted hover:border-foreground relative block size-9 overflow-hidden border transition-colors${plus ? "ring-accent ring-2" : ""}`}
         >
           <NavAvatar user={user} />

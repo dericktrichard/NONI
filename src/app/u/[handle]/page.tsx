@@ -71,7 +71,7 @@ function PrivateNotice({ handle }: { handle: string }) {
   return (
     <div className="mx-auto max-w-3xl px-4 pt-10 pb-24">
       <p className="eyebrow">Profile</p>
-      <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight wrap-break-word sm:text-3xl">
+      <h1 className="mt-1 font-mono text-sm tracking-wider wrap-break-word lowercase sm:text-base">
         @{handle}
       </h1>
       <p className="text-muted-foreground mt-6 flex items-center gap-3 border p-4 text-sm">
@@ -135,7 +135,7 @@ export default async function ProfilePage({ params }: Props) {
               className="-mt-6 size-20 shrink-0 sm:-mt-8 sm:size-24"
             />
             <div className="min-w-0 flex-1 pt-2">
-              <h1 className="font-display truncate text-lg leading-tight font-semibold tracking-tight sm:text-2xl">
+              <h1 className="truncate font-mono text-sm leading-tight tracking-wider lowercase sm:text-base">
                 @{profile.handle}
               </h1>
               <ProfileTitle look={profile.look} />

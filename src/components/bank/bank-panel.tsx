@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { shownName } from "@/lib/format/handle";
 import { useRef, useState } from "react";
 import { ProfileAvatar } from "@/components/profile/banner";
 import { useGlaze } from "@/hooks/use-glaze";
@@ -94,7 +95,7 @@ export function BankPanel({
                   className="size-8 p-0.5"
                 />
                 <span className="min-w-0 truncate text-sm font-medium">
-                  @{row.handle}
+                  {shownName(row.handle)}
                 </span>
                 <span className="tabular text-sm">
                   {row.value.toLocaleString("en-US")}
