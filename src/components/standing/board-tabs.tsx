@@ -3,7 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { shownName } from "@/lib/format/handle";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Portrait } from "@/components/characters/portrait";
 import { ListItems } from "@/components/lists/list-card";
 import { ListReportButton } from "@/components/lists/list-report-button";
@@ -16,18 +16,20 @@ import type { BankRow } from "@/lib/data/banks";
 import type { FanGroup } from "@/lib/data/fan-groups";
 import type { PublicListEntry } from "@/lib/data/public-lists";
 import type { Page } from "@/lib/paging/rules";
+import { parsePage, parseRows } from "@/lib/standing/lazy";
 import type { BoardRow } from "@/lib/standing/types";
 import { cn } from "@/lib/utils";
 
-interface Boards {
-  glaze: BoardRow[];
-  week: BoardRow[];
-  champions: BoardRow[];
-  fans: Page<FanGroup, number>;
-  banks: Page<BankRow, number>;
+/** Everything except the first tab is fetched when opened, then kept while the page stays open */
+interface Loaded {
+  week?: BoardRow[];
+  champions?: BoardRow[];
+  fans?: Page<FanGroup, number>;
+  banks?: Page<BankRow, number>;
+  lists?: Page<PublicListEntry, string>;
 }
 
-type TabKey = keyof Boards | "lists";
+type TabKey = "glaze" | keyof Loaded;
 
 const TABS: ReadonlyArray<{
   key: TabKey;
@@ -86,6 +88,23 @@ const loadBanksWeek = (offset: number) =>
 const listKey = (entry: PublicListEntry) => entry.list.id;
 const fanKey = (group: FanGroup) => group.slug;
 const bankKey = (row: BankRow) => row.slug;
+
+async function getJson(url: string): Promise<unknown> {
+  const response = await fetch(url);
+  return response.ok ? ((await response.json()) as unknown) : null;
+}
+const fetchWeek = async () => parseRows(await getJson("/api/leaderboard/board?key=week"));
+const fetchChampions = async () =>
+  parseRows(await getJson("/api/leaderboard/board?key=champions"));
+const fetchFans = async () =>
+  parsePage<FanGroup, number>(await getJson("/api/leaderboard/fans?offset=0"), "number");
+const fetchBanks = async () =>
+  parsePage<BankRow, number>(
+    await getJson("/api/leaderboard/banks?kind=all&offset=0"),
+    "number",
+  );
+const fetchLists = async () =>
+  parsePage<PublicListEntry, string>(await getJson("/api/leaderboard/lists"), "string");
 /** The week view has no server page, so it starts empty and loads its first page when shown */
 const UNLOADED: Page<BankRow, number> = { items: [], next: 0 };
 
@@ -560,15 +579,68 @@ function ListsPanel({ page }: { page: Page<PublicListEntry, string> }) {
   );
 }
 
-export function BoardTabs({
-  boards,
-  lists,
+/** Fetches one tab the first time it is opened. Shows a short loading line, and a retry if it fails. */
+function Lazy<K extends keyof Loaded>({
+  slot,
+  value,
+  fetcher,
+  store,
+  children,
 }: {
-  boards: Boards;
-  lists: Page<PublicListEntry, string>;
+  slot: K;
+  value: Loaded[K];
+  fetcher: () => Promise<Loaded[K] | null>;
+  store: (slot: K, value: Loaded[K]) => void;
+  children: (value: NonNullable<Loaded[K]>) => ReactNode;
 }) {
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (value !== undefined) return;
+    fetcher()
+      .then((result) => {
+        if (result) store(slot, result);
+        else setFailed(true);
+      })
+      .catch(() => setFailed(true));
+  }, [value, slot, fetcher, store, attempt]);
+
+  if (value !== undefined) return <>{children(value as NonNullable<Loaded[K]>)}</>;
+  if (failed) {
+    return (
+      <div className="mt-4 border p-6">
+        <p className="text-muted-foreground text-sm">Could not load this board.</p>
+        <button
+          type="button"
+          className="btn btn-line btn-sm mt-3"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+  return (
+    <p role="status" className="text-muted-foreground mt-4 text-sm">
+      Loading...
+    </p>
+  );
+}
+
+export function BoardTabs({ glaze }: { glaze: BoardRow[] }) {
   const [key, setKey] = useState<TabKey>("glaze");
+  const [loaded, setLoaded] = useState<Loaded>({});
   const tab = TABS.find((t) => t.key === key)!;
+
+  const store = useCallback(
+    <K extends keyof Loaded>(slot: K, value: Loaded[K]) =>
+      setLoaded((current) => ({ ...current, [slot]: value })),
+    [],
+  );
 
   return (
     <div>
@@ -597,14 +669,28 @@ export function BoardTabs({
       </div>
       <p className="text-muted-foreground mt-3 text-xs">{tab.hint}</p>
 
-      {key === "lists" ? (
-        <ListsPanel page={lists} />
+      {key === "glaze" ? (
+        <RowsPanel key="glaze" rows={glaze} unit={tab.unit} />
+      ) : key === "week" ? (
+        <Lazy slot="week" value={loaded.week} fetcher={fetchWeek} store={store}>
+          {(rows) => <RowsPanel key="week" rows={rows} unit={tab.unit} />}
+        </Lazy>
+      ) : key === "champions" ? (
+        <Lazy slot="champions" value={loaded.champions} fetcher={fetchChampions} store={store}>
+          {(rows) => <RowsPanel key="champions" rows={rows} unit={tab.unit} />}
+        </Lazy>
       ) : key === "fans" ? (
-        <FansPanel page={boards.fans} />
+        <Lazy slot="fans" value={loaded.fans} fetcher={fetchFans} store={store}>
+          {(page) => <FansPanel page={page} />}
+        </Lazy>
       ) : key === "banks" ? (
-        <BanksPanel initial={boards.banks} />
+        <Lazy slot="banks" value={loaded.banks} fetcher={fetchBanks} store={store}>
+          {(page) => <BanksPanel initial={page} />}
+        </Lazy>
       ) : (
-        <RowsPanel key={key} rows={boards[key]} unit={tab.unit} />
+        <Lazy slot="lists" value={loaded.lists} fetcher={fetchLists} store={store}>
+          {(page) => <ListsPanel page={page} />}
+        </Lazy>
       )}
     </div>
   );

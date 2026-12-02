@@ -23,7 +23,8 @@ export async function GET(request: Request) {
       },
     );
 
-  const cursor = parseCursor(new URL(request.url).searchParams.get("cursor"));
+  const raw = new URL(request.url).searchParams.get("cursor");
+  const cursor = raw === null ? ({ ok: true, value: null } as const) : parseCursor(raw);
   if (!cursor.ok)
     return NextResponse.json(
       { error: "Invalid request." },
