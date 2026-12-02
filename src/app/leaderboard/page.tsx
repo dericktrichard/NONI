@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { BoardTabs } from "@/components/standing/board-tabs";
-import { getBankPage } from "@/lib/data/banks";
-import { getFanPage } from "@/lib/data/fan-groups";
-import { getPublicListPage } from "@/lib/data/public-lists";
 import { getBoard } from "@/lib/data/standing";
 
-export const revalidate = 60;
+/** Only the first tab is read here (about 50 reads). The others load when opened, from small cached endpoints. */
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Leaderboard",
@@ -14,18 +12,11 @@ export const metadata: Metadata = {
 };
 
 export default async function LeaderboardPage() {
-  const [glaze, week, champions, fans, banks, lists] = await Promise.all([
-    getBoard("glaze"),
-    getBoard("week"),
-    getBoard("champions"),
-    getFanPage(0),
-    getBankPage("all", 0),
-    getPublicListPage(null),
-  ]);
+  const glaze = await getBoard("glaze");
 
   return (
     <div className="mx-auto max-w-5xl px-4 pt-6 pb-16 sm:pt-8">
-      <BoardTabs boards={{ glaze, week, champions, fans, banks }} lists={lists} />
+      <BoardTabs glaze={glaze} />
     </div>
   );
 }

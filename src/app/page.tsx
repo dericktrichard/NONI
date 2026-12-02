@@ -3,7 +3,7 @@ import { MEDIA_TYPES } from "@/config/media";
 import { Explore } from "@/components/characters/explore";
 import { GuestStrip } from "@/components/home/guest-strip";
 import { HomeHero } from "@/components/home/home-hero";
-import { LeaderboardStrip } from "@/components/home/leaderboard-strip";
+import { LiveStrip } from "@/components/home/live-strip";
 import { RailSection } from "@/components/home/rail";
 import { RailCard, RailMore } from "@/components/home/rail-card";
 import { fetchCharacters } from "@/lib/data/characters";
@@ -59,11 +59,13 @@ export default async function Home() {
     <>
       <HomeHero hero={hero} cycle={items.slice(0, 3)} pair={pair} notice={notice} />
       <div className="mx-auto max-w-6xl px-4 pb-2">
-        <LeaderboardStrip
-          glaze={glaze}
-          champions={champions}
-          fan={fans.items[0] ?? null}
-          banks={banks.items}
+        <LiveStrip
+          initial={{
+            glaze,
+            champions,
+            fan: fans.items[0] ?? null,
+            banks: banks.items,
+          }}
         />
       </div>
     </>

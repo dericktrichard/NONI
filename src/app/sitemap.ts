@@ -1,0 +1,23 @@
+import type { MetadataRoute } from "next";
+import { adminDb } from "@/lib/firebase/admin";
+import { COL } from "@/lib/firebase/paths";
+import { MAX_CHARACTERS, buildSitemap } from "@/lib/seo/sitemap";
+import { siteUrl } from "@/lib/seo/site-url";
+
+/** Rebuilt at most every 6 hours: one cheap read per character, about four times a day. */
+export const revalidate = 21600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  let slugs: string[] = [];
+  try {
+    const snapshot = await adminDb()
+      .collection(COL.characters)
+      .select("draft")
+      .limit(MAX_CHARACTERS)
+      .get();
+    slugs = snapshot.docs.filter((doc) => doc.get("draft") !== true).map((doc) => doc.id);
+  } catch (error) {
+    console.error("sitemap failed", error);
+  }
+  return buildSitemap(siteUrl(), slugs);
+}
