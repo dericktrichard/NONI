@@ -2,7 +2,7 @@
 const PROJECT_ID = /^[a-z][a-z0-9-]{2,28}[a-z0-9]$/;
 
 /**
- * Lets the sign-in handler run on our own domain. Only the two paths Firebase needs are forwarded,
+ * Lets the sign-in handler run on our own domain. Only the sign-in handler path is forwarded,
  * and only to this project's own Firebase address. Needs NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN set to our domain.
  */
 export function authProxyRewrites(projectId: string | undefined) {
@@ -10,6 +10,5 @@ export function authProxyRewrites(projectId: string | undefined) {
   const origin = "https://" + projectId + ".firebaseapp.com";
   return [
     { source: "/__/auth/:path*", destination: origin + "/__/auth/:path*" },
-    { source: "/__/firebase/init.json", destination: origin + "/__/firebase/init.json" },
   ];
 }
