@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { AdminHeader } from "@/components/admin/admin-header";
+import { ExportCharacters } from "@/components/admin/export-characters";
 import { ImportPanel } from "@/components/admin/import-panel";
 import { hasRole } from "@/lib/security/roles";
 import { getSessionUser } from "@/lib/security/session";
@@ -20,6 +21,7 @@ export default async function AdminImportPage({
         title="Import"
         text="Add many characters or feats from a JSON file. Preview shows what would happen and writes nothing. Characters arrive as unranked drafts and feats arrive as pending, never verified."
       />
+      <ExportCharacters />
       <ImportPanel initial={tab === "feats" ? "feats" : "characters"} />
     </>
   );

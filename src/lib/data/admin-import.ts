@@ -3,6 +3,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { HttpError } from "@/lib/data/feats";
 import { rerankAll } from "@/lib/data/rerank";
 import { adminDb } from "@/lib/firebase/admin";
+import { assignCodes } from "@/lib/codes/store";
 import { COL, SLUG_RE } from "@/lib/firebase/paths";
 import { PUBLISH, canPublish } from "@/lib/import/publish";
 import {
@@ -135,6 +136,11 @@ export async function commitImport(
     }
     throw error;
   }
+  // Codes are admin-only labels for image matching. A failure here never undoes the import: npm run codes fills gaps.
+  await assignCodes(
+    db,
+    drafts.map(({ row }) => ({ slug: row.slug, group: row.entity ?? row.slug })),
+  ).catch((error) => console.error("code assignment failed", error));
   return { created: drafts.length, items };
 }
 
