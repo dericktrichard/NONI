@@ -9,6 +9,8 @@ export type SessionUser = {
   handle: string | null;
   avatarUrl: string | null;
   avatarName: string | null;
+  /** Pinned home rails, at most two */
+  pins?: string[];
 };
 export type SessionState =
   { status: "loading" } | { status: "ready"; user: SessionUser | null };

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
+import { cleanPins } from "@/lib/home/pins";
 import { readLook } from "@/lib/profile/look";
 import { roleOf } from "@/lib/security/roles";
 import { readSession } from "@/lib/security/session";
@@ -22,6 +23,7 @@ export async function GET() {
   let handle: string | null = null;
   let avatarUrl: string | null = null;
   let avatarName: string | null = null;
+  let pins: string[] = [];
   try {
     const doc = await adminDb().collection(COL.users).doc(user.uid).get();
     const stored = doc.get("handle");
@@ -29,6 +31,7 @@ export async function GET() {
     const look = readLook(doc.data() ?? {});
     avatarUrl = look.avatarUrl;
     avatarName = look.avatarName;
+    pins = cleanPins(doc.get("pinnedRails"));
   } catch {
     handle = null;
   }
@@ -41,6 +44,7 @@ export async function GET() {
       handle,
       avatarUrl,
       avatarName,
+      pins,
     },
     { headers: HEADERS },
   );

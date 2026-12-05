@@ -3,15 +3,24 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
+import { PinButton } from "./pin-button";
 
 interface RailSectionProps {
   eyebrow: string;
   title: string;
   href?: string;
+  /** Lets a signed-in reader pin the rail. Left out for rails that cannot be pinned. */
+  railId?: string;
   children: React.ReactNode;
 }
 
-export function RailSection({ eyebrow, title, href, children }: RailSectionProps) {
+export function RailSection({
+  eyebrow,
+  title,
+  href,
+  railId,
+  children,
+}: RailSectionProps) {
   const track = useRef<HTMLUListElement>(null);
 
   function scrollBy(direction: 1 | -1) {
@@ -36,6 +45,7 @@ export function RailSection({ eyebrow, title, href, children }: RailSectionProps
           </h2>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          {railId ? <PinButton railId={railId} title={title} /> : null}
           {href ? (
             <Link href={href} className="eyebrow px-1 py-3 hover:underline">
               View all

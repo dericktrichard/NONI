@@ -4,6 +4,7 @@ import { Explore } from "@/components/characters/explore";
 import { GuestStrip } from "@/components/home/guest-strip";
 import { HomeHero } from "@/components/home/home-hero";
 import { LiveStrip } from "@/components/home/live-strip";
+import { PinnedRails } from "@/components/home/pinned-rails";
 import { RailSection } from "@/components/home/rail";
 import { RailCard, RailMore } from "@/components/home/rail-card";
 import { fetchCharacters } from "@/lib/data/characters";
@@ -74,27 +75,32 @@ export default async function Home() {
   const overviewNode = (
     <>
       <GuestStrip />
-      {rails.map((rail) => (
-        <RailSection
-          key={rail.id}
-          eyebrow={rail.eyebrow}
-          title={rail.title}
-          href={rail.href}
-        >
-          {rail.items.map(({ c, position }) => (
-            <RailCard key={c.id} c={c} position={position} />
-          ))}
-          <RailMore
-            images={rail.items
-              .slice(0, 4)
-              .flatMap(({ c }) =>
-                c.imageUrl ? [{ src: c.imageUrl, name: c.name }] : [],
-              )}
-            href={rail.href}
-            label={rail.id === "top" ? "Full ranking" : `All ${rail.title}`}
-          />
-        </RailSection>
-      ))}
+      <PinnedRails
+        rails={rails.map((rail) => ({
+          id: rail.id,
+          node: (
+            <RailSection
+              railId={rail.id}
+              eyebrow={rail.eyebrow}
+              title={rail.title}
+              href={rail.href}
+            >
+              {rail.items.map(({ c, position }) => (
+                <RailCard key={c.id} c={c} position={position} />
+              ))}
+              <RailMore
+                images={rail.items
+                  .slice(0, 4)
+                  .flatMap(({ c }) =>
+                    c.imageUrl ? [{ src: c.imageUrl, name: c.name }] : [],
+                  )}
+                href={rail.href}
+                label={rail.id === "top" ? "Full ranking" : `All ${rail.title}`}
+              />
+            </RailSection>
+          ),
+        }))}
+      />
     </>
   );
 
