@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { authProxyRewrites } from "./src/lib/firebase/auth-proxy";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -31,10 +32,16 @@ const nextConfig: NextConfig = {
       { source: "/ranking/:media", destination: "/?media=:media", permanent: true },
     ];
   },
+  /** The sign-in handler runs on our own domain, so Google shows NONI instead of the Firebase address */
+  async rewrites() {
+    return authProxyRewrites(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
+  },
   async headers() {
     const fresh = [{ key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" }];
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Firebase loads its sign-in frame from our own domain, so it may be framed by our own pages
+      { source: "/__/auth/:path*", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
       { source: "/sw.js", headers: fresh },
       { source: "/offline.html", headers: fresh },
     ];
