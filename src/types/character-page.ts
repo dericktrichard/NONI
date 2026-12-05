@@ -16,6 +16,7 @@ export interface CharacterView {
   tags: string[];
   imageUrl: string | null;
   imageCredit: string | null;
+  imageSource?: string | null;
   tier: string;
   speed: string;
   score: number;

@@ -19,7 +19,7 @@ const lead = z
 
 /** The character form's fields, without images. Lists may be left out. `lead` says where the baseline came from. */
 export const importRowSchema = createCharacterSchema
-  .omit({ imageUrl: true, imageCredit: true })
+  .omit({ imageUrl: true, imageCredit: true, imageSource: true })
   .partial({ aliases: true, tags: true, hax: true, resistances: true })
   .extend({ lead: lead.optional() })
   .strict();

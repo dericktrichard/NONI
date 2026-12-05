@@ -23,7 +23,14 @@ const LIST_LIMIT = 1000;
 function assertCharacterInput(
   input: Pick<
     CreateCharacterInput,
-    "attackPotency" | "durability" | "speed" | "hax" | "resistances" | "imageUrl"
+    | "attackPotency"
+    | "durability"
+    | "speed"
+    | "hax"
+    | "resistances"
+    | "imageUrl"
+    | "imageCredit"
+    | "imageSource"
   >,
 ): void {
   const abilities = [...input.hax, ...input.resistances];
@@ -41,6 +48,10 @@ function assertCharacterInput(
     !input.imageUrl.startsWith(`${getR2Env().publicUrl}/characters/`)
   ) {
     throw new HttpError(400, "Upload the image through the form.");
+  }
+
+  if (input.imageUrl !== null && (!input.imageCredit || !input.imageSource)) {
+    throw new HttpError(400, "Add the credit and the source link for the image.");
   }
 }
 
@@ -89,6 +100,7 @@ export async function createCharacter(input: CreateCharacterInput): Promise<stri
         ...doc,
         imageUrl: input.imageUrl,
         imageCredit: input.imageCredit,
+        imageSource: input.imageUrl ? input.imageSource : null,
         rank: count + 1,
         createdAt: now,
         updatedAt: now,
@@ -156,6 +168,7 @@ export async function updateCharacter(
     seed,
     imageUrl: input.imageUrl,
     imageCredit: input.imageCredit,
+    imageSource: input.imageUrl ? input.imageSource : null,
     updatedAt: Timestamp.now(),
   });
 
@@ -261,6 +274,10 @@ export async function getCharacterForEdit(
     imageCredit:
       typeof snapshot.get("imageCredit") === "string"
         ? snapshot.get("imageCredit")
+        : null,
+    imageSource:
+      typeof snapshot.get("imageSource") === "string"
+        ? snapshot.get("imageSource")
         : null,
   };
 }

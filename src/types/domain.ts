@@ -73,6 +73,8 @@ export interface CharacterDoc {
   evidence: number;
   imageUrl: string | null;
   imageCredit: string | null;
+  /** Where the image came from. https only. */
+  imageSource?: string | null;
   createdAt: FirestoreTime;
   updatedAt: FirestoreTime;
 }

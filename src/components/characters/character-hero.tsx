@@ -31,7 +31,22 @@ export function CharacterHero({ c }: { c: CharacterView }) {
             className="aspect-2/3 w-full"
           />
           {c.imageCredit ? (
-            <p className="eyebrow mt-2 wrap-break-word">Image: {c.imageCredit}</p>
+            <p className="eyebrow mt-2 wrap-break-word">
+              Image: {c.imageCredit}
+              {c.imageSource?.startsWith("https://") ? (
+                <>
+                  {" "}
+                  <a
+                    href={c.imageSource}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="underline underline-offset-4"
+                  >
+                    Source
+                  </a>
+                </>
+              ) : null}
+            </p>
           ) : null}
         </div>
 
