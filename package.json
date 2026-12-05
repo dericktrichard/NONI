@@ -16,6 +16,7 @@
     "plus": "tsx --env-file=.env.local scripts/plus.ts",
     "wipe": "tsx --env-file=.env.local scripts/wipe-characters.ts",
     "backup": "tsx --env-file=.env.local scripts/backup.ts",
+    "codes": "tsx --env-file=.env.local scripts/codes.ts",
     "verify": "npm run lint && npm test && node -e \"require('fs').rmSync('.next/dev/types',{recursive:true,force:true})\" && tsc --noEmit && next build"
   },
   "overrides": {

@@ -18,6 +18,8 @@ export const COL = {
   listReports: "listReports",
   settings: "settings",
   banks: "characterBanks",
+  /** Admin-only character codes. No client rule matches it, so the default deny applies. */
+  codes: "characterCodes",
 } as const;
 
 /** Canonical matchup ID: the same pair always maps to the same document */

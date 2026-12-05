@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { assignCodes } from "@/lib/codes/store";
 import { createCharacter } from "@/lib/data/admin-characters";
 import { HttpError } from "@/lib/data/feats";
+import { adminDb } from "@/lib/firebase/admin";
 import { guardWrite } from "@/lib/security/guard";
 import { createCharacterSchema } from "@/lib/validation/character";
 
@@ -20,6 +22,10 @@ export async function POST(request: Request) {
 
   try {
     const id = await createCharacter(guarded.body);
+    // Admin-only image code. A failure never undoes the character: npm run codes fills gaps.
+    await assignCodes(adminDb(), [{ slug: id, group: guarded.body.entity ?? id }]).catch((error) =>
+      console.error("code assignment failed", error),
+    );
     return NextResponse.json({ id }, { status: 201, headers: NO_STORE });
   } catch (error) {
     if (error instanceof HttpError) {
