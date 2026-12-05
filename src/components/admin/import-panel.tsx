@@ -26,6 +26,8 @@ interface Reply {
 }
 
 const MAX_BYTES = 400_000;
+const MAX_SHEET_BYTES = 1_000_000;
+const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 const KINDS: Record<
   Kind,
@@ -140,7 +142,43 @@ function ImportTab({ kind }: { kind: Kind }) {
     }
   }
 
+  /** An Excel file is converted on the server into the same JSON, which then shows in the box */
+  async function readSheet(file: File) {
+    if (file.size > MAX_SHEET_BYTES) {
+      setError("The Excel file must be under 1 MB.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setReview(null);
+    setCreated(null);
+    try {
+      const response = await fetch("/api/admin/characters/from-sheet", {
+        method: "POST",
+        headers: { "content-type": XLSX_TYPE },
+        body: file,
+      });
+      const json = (await response.json().catch(() => null)) as {
+        text?: string;
+        error?: string;
+      } | null;
+      if (!response.ok || typeof json?.text !== "string") {
+        setError(json?.error ?? "Could not read that file.");
+        return;
+      }
+      setText(json.text);
+    } catch {
+      setError("Network error. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function readFile(file: File) {
+    if (kind === "characters" && file.name.toLowerCase().endsWith(".xlsx")) {
+      await readSheet(file);
+      return;
+    }
     if (file.size > MAX_BYTES) {
       setError("The file must be under 400 KB.");
       return;
@@ -184,10 +222,10 @@ function ImportTab({ kind }: { kind: Kind }) {
       </ol>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Field label="JSON file">
+        <Field label={kind === "characters" ? "JSON or Excel file" : "JSON file"}>
           <input
             type="file"
-            accept="application/json,.json"
+            accept={kind === "characters" ? "application/json,.json,.xlsx" : "application/json,.json"}
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) void readFile(file);
@@ -195,7 +233,11 @@ function ImportTab({ kind }: { kind: Kind }) {
             }}
             className="file:bg-muted block w-full text-sm file:mr-3 file:border file:px-3 file:py-2"
           />
-          <p className="text-muted-foreground mt-2 text-xs">Up to 400 KB per file.</p>
+          <p className="text-muted-foreground mt-2 text-xs">
+            {kind === "characters"
+              ? "JSON up to 400 KB, or an Excel file up to 1 MB. Up to 200 characters per file."
+              : "Up to 400 KB per file."}
+          </p>
         </Field>
 
         <Field label="Or paste it here">
