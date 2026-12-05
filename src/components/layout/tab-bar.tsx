@@ -1,5 +1,6 @@
 "use client";
 
+import { House } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavAvatar } from "@/components/auth/nav-avatar";
@@ -28,6 +29,7 @@ export function TabBar() {
       active: pathname.startsWith("/play") || pathname.startsWith("/matchups"),
     },
     { href: "/battle", label: "Battle", active: pathname.startsWith("/battle") },
+    { href: "/", label: "Home", active: pathname === "/", home: true },
     { href: "/leaderboard", label: "Board", active: pathname.startsWith("/leaderboard") },
   ];
   const meActive = user?.handle ? pathname === `/u/${user.handle}` : false;
@@ -37,16 +39,17 @@ export function TabBar() {
       aria-label="Mobile"
       className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:hidden"
     >
-      <div className="acrylic grid grid-cols-4">
-        {tabs.map(({ href, label, active }) => (
+      <div className="acrylic grid grid-cols-5">
+        {tabs.map(({ href, label, active, home }) => (
           <Link
             key={href}
             href={href}
+            aria-label={home ? "Home" : undefined}
             aria-current={active ? "page" : undefined}
             className={cn(TAB, active && "text-foreground")}
           >
             {active ? <Mark /> : null}
-            {label}
+            {home ? <House className="size-5" aria-hidden /> : label}
           </Link>
         ))}
 
