@@ -48,6 +48,7 @@ function toCharacter(id: string, d: DocumentData): CharacterView {
     tags: Array.isArray(d.tags) ? d.tags.map(String) : [],
     imageUrl: typeof d.imageUrl === "string" ? d.imageUrl : null,
     imageCredit: typeof d.imageCredit === "string" ? d.imageCredit : null,
+    imageSource: typeof d.imageSource === "string" ? d.imageSource : null,
     tier: String(d.tier ?? ""),
     speed: String(d.speed ?? ""),
     score: Number(d.score) || 0,

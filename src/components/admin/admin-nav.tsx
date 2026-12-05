@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/admin/moderation", label: "Moderation", exact: false, admin: false },
   { href: "/admin/characters", label: "Characters", exact: false, admin: true },
   { href: "/admin/import", label: "Import", exact: false, admin: true },
+  { href: "/admin/images", label: "Images", exact: false, admin: true },
   { href: "/admin/notice", label: "Notice", exact: false, admin: true },
 ];
 

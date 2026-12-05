@@ -4,6 +4,7 @@ import { LIMITS } from "@/config/limits";
 import { MEDIA_TYPES } from "@/config/media";
 import { MAX_DIMENSION, MIN_DIMENSION } from "@/config/scales";
 import { SLUG_RE } from "@/lib/firebase/paths";
+import { sourceField } from "@/lib/validation/image-meta";
 import { hasHiddenChars } from "@/lib/validation/text";
 import type { MediaType } from "@/types/character";
 
@@ -37,6 +38,7 @@ export const createCharacterSchema = z
     resistances: abilities,
     imageUrl: z.string().max(2048).nullable(),
     imageCredit: text(1, 200).nullable(),
+    imageSource: sourceField.nullable().default(null),
   })
   .strict();
 

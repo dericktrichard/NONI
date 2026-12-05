@@ -126,6 +126,7 @@ export function CharacterForm({ initial }: { initial?: CharacterEditData }) {
   );
   const [imageUrl, setImageUrl] = useState<string | null>(initial?.imageUrl ?? null);
   const [credit, setCredit] = useState(initial?.imageCredit ?? "");
+  const [source, setSource] = useState(initial?.imageSource ?? "");
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -203,7 +204,13 @@ export function CharacterForm({ initial }: { initial?: CharacterEditData }) {
       resistances: toAbilities(resistances),
       imageUrl,
       imageCredit: imageUrl && credit.trim() ? credit.trim() : null,
+      imageSource: imageUrl && source.trim() ? source.trim() : null,
     };
+
+    if (imageUrl && (!credit.trim() || !source.trim())) {
+      setError("Add the credit and the source link for the image.");
+      return;
+    }
 
     setBusy(true);
     setError(null);
@@ -423,11 +430,21 @@ export function CharacterForm({ initial }: { initial?: CharacterEditData }) {
             />
           </Field>
           {uploading ? <p className="eyebrow">Uploading</p> : null}
-          <Field label="Credit and source">
+          <Field label="Credit (who made it)">
             <input
               value={credit}
               onChange={(e) => setCredit(e.target.value)}
               maxLength={200}
+              className={controlClass}
+            />
+          </Field>
+          <Field label="Source link (https)">
+            <input
+              type="url"
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+              maxLength={300}
+              placeholder="https://"
               className={controlClass}
             />
           </Field>

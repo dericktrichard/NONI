@@ -19,6 +19,7 @@ export interface CharacterEditData {
   resistances: HaxClaim[];
   imageUrl: string | null;
   imageCredit: string | null;
+  imageSource?: string | null;
 }
 
 export interface CharacterListItem {
