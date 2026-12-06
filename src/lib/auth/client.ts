@@ -1,15 +1,18 @@
 import {
   GoogleAuthProvider,
+  getRedirectResult,
   createUserWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase/client";
 import { SessionError } from "@/lib/auth/errors";
+import { GOOGLE_REDIRECT_FLAG } from "@/lib/auth/events";
 
 async function exchange(user: User): Promise<void> {
   const idToken = await user.getIdToken(true);
@@ -30,9 +33,23 @@ async function finish(user: User): Promise<void> {
   }
 }
 
+/** Leaves the page for Google and comes back, so there is no popup. A browser with no tab storage cannot remember the trip, so it falls back to the popup. */
 export async function signInWithGoogle(): Promise<void> {
-  const { user } = await signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider());
-  await finish(user);
+  const provider = new GoogleAuthProvider();
+  try {
+    window.sessionStorage.setItem(GOOGLE_REDIRECT_FLAG, "1");
+  } catch {
+    const { user } = await signInWithPopup(getFirebaseAuth(), provider);
+    await finish(user);
+    return;
+  }
+  await signInWithRedirect(getFirebaseAuth(), provider);
+}
+
+/** Called once on the page load after the trip to Google */
+export async function completeGoogleRedirect(): Promise<void> {
+  const result = await getRedirectResult(getFirebaseAuth());
+  if (result) await finish(result.user);
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<void> {

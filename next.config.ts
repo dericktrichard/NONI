@@ -3,6 +3,8 @@ import { authProxyRewrites } from "./src/lib/firebase/auth-proxy";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
+  // Keeps window.opener for popups we open, such as the sign-in fallback
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
