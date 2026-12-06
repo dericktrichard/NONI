@@ -96,7 +96,7 @@ export function CharacterHero({ c }: { c: CharacterView }) {
             {c.imageUrl ? (
               <ReportCharacterImage slug={c.id} />
             ) : (
-              <SuggestCharacterImage slug={c.id} />
+              <SuggestCharacterImage slug={c.id} realPerson={c.media === "real-world"} />
             )}
           </div>
         </div>

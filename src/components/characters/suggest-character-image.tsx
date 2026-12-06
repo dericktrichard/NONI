@@ -8,7 +8,13 @@ import { OPEN_SIGN_IN } from "@/lib/auth/events";
 import { shrinkImage } from "@/lib/images/shrink";
 
 /** For a character with no image. The suggestion waits for a moderator before it shows. */
-export function SuggestCharacterImage({ slug }: { slug: string }) {
+export function SuggestCharacterImage({
+  slug,
+  realPerson = false,
+}: {
+  slug: string;
+  realPerson?: boolean;
+}) {
   const { state } = useSession();
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -114,6 +120,12 @@ export function SuggestCharacterImage({ slug }: { slug: string }) {
           className={controlClass}
         />
       </Field>
+      {realPerson ? (
+        <p className="text-muted-foreground text-xs">
+          This is a real person. Use only your own photo, or one with an open licence such as
+          CC BY, and name the licence in the credit.
+        </p>
+      ) : null}
       <label className="flex items-start gap-2 text-sm">
         <input
           type="checkbox"

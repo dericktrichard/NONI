@@ -9,6 +9,7 @@ export const MEDIA_LABELS: Record<MediaType, string> = {
   manhua: "Manhua",
   donghua: "Donghua",
   "live-action": "Live action",
+  "real-world": "Real world",
 };
 
 export const MEDIA_TYPES = Object.keys(MEDIA_LABELS) as MediaType[];

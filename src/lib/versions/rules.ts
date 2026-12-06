@@ -1,6 +1,7 @@
 import type { MediaType } from "@/types/character";
 
 export const MEDIUM_LABEL: Record<MediaType, string> = {
+  "real-world": "Real world",
   anime: "Anime",
   manga: "Manga",
   comic: "Comics",
