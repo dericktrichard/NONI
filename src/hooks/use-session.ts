@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { GOOGLE_REDIRECT_FLAG, OPEN_SIGN_IN } from "@/lib/auth/events";
 
 export type SessionUser = {
   uid: string;
@@ -43,6 +44,25 @@ async function request(): Promise<SessionState> {
   return { status: "ready", user: null };
 }
 
+/** Finishes a Google sign-in when this load follows the trip to Google. The sign-in code is only loaded then. */
+async function finishRedirect(): Promise<void> {
+  try {
+    if (window.sessionStorage.getItem(GOOGLE_REDIRECT_FLAG) !== "1") return;
+  } catch {
+    return;
+  }
+  try {
+    const { completeGoogleRedirect } = await import("@/lib/auth/client");
+    await completeGoogleRedirect();
+  } catch {
+    window.dispatchEvent(new Event(OPEN_SIGN_IN));
+  } finally {
+    try {
+      window.sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG);
+    } catch {}
+  }
+}
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => {
@@ -58,7 +78,7 @@ export function useSession() {
   useEffect(() => {
     if (started) return;
     started = true;
-    void request().then(publish);
+    void finishRedirect().then(request).then(publish);
   }, []);
 
   const refresh = useCallback(async () => {
