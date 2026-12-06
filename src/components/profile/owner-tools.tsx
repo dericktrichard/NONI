@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DeleteAccountForm } from "@/components/profile/delete-account-form";
 import { ListBuilder } from "@/components/lists/list-builder";
+import { ExportData } from "@/components/profile/export-data";
 import { FlairShop } from "@/components/profile/flair-shop";
 import { PlusPanel } from "@/components/profile/plus-panel";
 import { ProfileEditor } from "@/components/profile/profile-editor";
@@ -172,6 +173,13 @@ export function OwnerTools({
             <p className="eyebrow mb-2">Leaderboards</p>
             <div className="border p-4">
               <StandingToggle initial={onBoards} />
+            </div>
+          </section>
+
+          <section aria-label="Your data">
+            <p className="eyebrow mb-2">Your data</p>
+            <div className="border p-4">
+              <ExportData />
             </div>
           </section>
 
