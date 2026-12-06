@@ -11,6 +11,8 @@ export const GLAZE = {
   claim: { base: 20, bonus: 5, maxStreak: 7, minAgeMs: 24 * 60 * 60 * 1000 },
   /** Payout curve for climb stakes, with a scale per kind of bracket (tuned so the average stake loses about a tenth) */
   climb: { curve: 2, scale: { fair: 0.78, hard: 1.35, random: 1.05 } },
+  /** One-time bonus, a share of the milestone itself, the first time the earned balance reaches it */
+  milestones: { at: [1_000, 10_000, 100_000], rate: 0.1 },
 } as const;
 
 export type Stake = (typeof GLAZE.stakes)[number];
@@ -100,6 +102,12 @@ export function claimAmount(streak: number): number {
   const { base, bonus, maxStreak } = GLAZE.claim;
   return base + bonus * (Math.min(Math.max(streak, 1), maxStreak) - 1);
 }
+
+/** Milestones an earned balance has reached, smallest first */
+export const milestonesReached = (earned: number): number[] =>
+  GLAZE.milestones.at.filter((at) => earned >= at);
+
+export const milestoneBonus = (at: number): number => Math.round(at * GLAZE.milestones.rate);
 
 /** Spending uses bought Glaze first, then earned. Null when the amount is invalid or more than the player has. */
 export function splitSpend(

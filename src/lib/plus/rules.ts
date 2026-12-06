@@ -3,7 +3,7 @@ export const PLUS = {
   welcomeBought: 1000,
   homeBanner: { price: 1000, days: 30 },
   /** Daily limits while Plus is active. The daily winnings cap is the same for everyone. */
-  limits: { practiceCap: 15, stakesPerDay: 3, climbRuns: 3 },
+  limits: { practiceCap: 30, stakesPerDay: 3, climbRuns: 4 },
 } as const;
 
 const DAY_MS = 24 * 60 * 60 * 1000;

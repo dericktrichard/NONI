@@ -11,8 +11,8 @@ import {
 
 describe("Plus limits", () => {
   it("raises the daily numbers", () => {
-    expect(limitsFor(false)).toEqual({ practiceCap: 10, stakesPerDay: 2, climbRuns: 2 });
-    expect(limitsFor(true)).toEqual({ practiceCap: 15, stakesPerDay: 3, climbRuns: 3 });
+    expect(limitsFor(false)).toEqual({ practiceCap: 20, stakesPerDay: 2, climbRuns: 3 });
+    expect(limitsFor(true)).toEqual({ practiceCap: 30, stakesPerDay: 3, climbRuns: 4 });
   });
 
   it("lets Plus stake a third match", () => {
@@ -24,17 +24,17 @@ describe("Plus limits", () => {
   });
 
   it("pays practice wins up to the Plus cap", () => {
-    expect(practiceReward({ won: true, repeat: false, earnedToday: 12 })).toBe(0);
+    expect(practiceReward({ won: true, repeat: false, earnedToday: 20 })).toBe(0);
     expect(
-      practiceReward({ won: true, repeat: false, earnedToday: 12, plus: true }),
+      practiceReward({ won: true, repeat: false, earnedToday: 29, plus: true }),
     ).toBe(1);
     expect(
-      practiceReward({ won: true, repeat: false, earnedToday: 15, plus: true }),
+      practiceReward({ won: true, repeat: false, earnedToday: 30, plus: true }),
     ).toBe(0);
   });
 
-  it("allows a third rewarded tournament run for Plus", () => {
-    const run = { wins: 2, size: 8, champion: false, repeat: false, runsToday: 2 };
+  it("allows a fourth rewarded tournament run for Plus", () => {
+    const run = { wins: 2, size: 8, champion: false, repeat: false, runsToday: 3 };
     expect(climbReward(run)).toBe(0);
     expect(climbReward({ ...run, plus: true })).toBe(2);
   });
@@ -44,7 +44,7 @@ describe("Plus limits", () => {
     expect(todayFor(EMPTY_DAILY, true)).toMatchObject({
       plus: true,
       stakesLeft: 3,
-      climbRunsLeft: 3,
+      climbRunsLeft: 4,
       limits: { stakesPerDay: 3 },
     });
     expect(todayFor(EMPTY_DAILY, false).limits?.stakesPerDay).toBe(2);

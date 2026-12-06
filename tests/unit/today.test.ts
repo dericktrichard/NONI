@@ -6,9 +6,9 @@ describe("today", () => {
     expect(todayOf(EMPTY_DAILY)).toEqual({
       matchmade: false,
       stakesLeft: 2,
-      practiceLeft: 10,
+      practiceLeft: 20,
       winsLeft: 150,
-      climbRunsLeft: 2,
+      climbRunsLeft: 3,
     });
   });
 
@@ -18,7 +18,7 @@ describe("today", () => {
       matches: 3,
       staked: 5,
       net: 200,
-      practice: 12,
+      practice: 25,
       climbRuns: 4,
     });
     expect(today).toEqual({

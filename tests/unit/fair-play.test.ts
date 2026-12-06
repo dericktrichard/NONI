@@ -22,13 +22,14 @@ describe("matchup keys", () => {
 });
 
 describe("practice", () => {
-  it("pays 1 for a fresh win and nothing for a loss or repeat", () => {
-    expect(practiceReward({ won: true, repeat: false, earnedToday: 0 })).toBe(1);
+  it("pays 2 for a fresh win and nothing for a loss or repeat", () => {
+    expect(practiceReward({ won: true, repeat: false, earnedToday: 0 })).toBe(2);
     expect(practiceReward({ won: false, repeat: false, earnedToday: 0 })).toBe(0);
     expect(practiceReward({ won: true, repeat: true, earnedToday: 0 })).toBe(0);
   });
   it("stops at the daily cap", () => {
-    expect(practiceReward({ won: true, repeat: false, earnedToday: 10 })).toBe(0);
+    expect(practiceReward({ won: true, repeat: false, earnedToday: 20 })).toBe(0);
+    expect(practiceReward({ won: true, repeat: false, earnedToday: 19 })).toBe(1);
   });
 });
 
@@ -62,17 +63,17 @@ describe("tournament reward", () => {
     ).toBe(2);
     expect(
       climbReward({ wins: 3, size: 8, champion: true, repeat: false, runsToday: 0 }),
-    ).toBe(13);
+    ).toBe(18);
     expect(
       climbReward({ wins: 4, size: 16, champion: true, repeat: false, runsToday: 1 }),
-    ).toBe(24);
+    ).toBe(34);
   });
-  it("pays nothing for repeats or after two runs", () => {
+  it("pays nothing for repeats or after three runs", () => {
     expect(
       climbReward({ wins: 3, size: 8, champion: true, repeat: true, runsToday: 0 }),
     ).toBe(0);
     expect(
-      climbReward({ wins: 3, size: 8, champion: true, repeat: false, runsToday: 2 }),
+      climbReward({ wins: 3, size: 8, champion: true, repeat: false, runsToday: 3 }),
     ).toBe(0);
   });
 });

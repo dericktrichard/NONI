@@ -6,6 +6,8 @@ import {
   climbSettlement,
   dayKey,
   isStake,
+  milestoneBonus,
+  milestonesReached,
   nextStreak,
   splitSpend,
   stakeMultiplier,
@@ -108,6 +110,18 @@ describe("daily claim", () => {
 
   it("keys days in UTC", () => {
     expect(dayKey(new Date("2026-11-08T23:59:59Z"))).toBe("2026-11-08");
+  });
+});
+
+describe("milestones", () => {
+  it("lists every milestone the earned balance has reached", () => {
+    expect(milestonesReached(999)).toEqual([]);
+    expect(milestonesReached(1000)).toEqual([1000]);
+    expect(milestonesReached(25_000)).toEqual([1000, 10_000]);
+  });
+
+  it("pays a tenth of the milestone", () => {
+    expect([1000, 10_000, 100_000].map(milestoneBonus)).toEqual([100, 1000, 10_000]);
   });
 });
 

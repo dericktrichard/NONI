@@ -1,5 +1,10 @@
 import "server-only";
-import { FieldValue, type DocumentSnapshot } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  type DocumentReference,
+  type DocumentSnapshot,
+  type Transaction,
+} from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 import { HttpError } from "@/lib/data/feats";
@@ -7,6 +12,8 @@ import {
   GLAZE,
   claimAmount,
   dayKey,
+  milestoneBonus,
+  milestonesReached,
   nextStreak,
   splitSpend,
   type Settlement,
@@ -38,6 +45,43 @@ export interface Wallet {
 
 const amountOf = (value: unknown, fallback: number): number =>
   typeof value === "number" ? value : fallback;
+
+/** Milestones the new earned balance has reached and that were not paid yet. Reads only, so call it before any write. */
+async function dueMilestones(
+  tx: Transaction,
+  userRef: DocumentReference,
+  earned: number,
+): Promise<number[]> {
+  const reached = milestonesReached(earned);
+  if (reached.length === 0) return [];
+  const entries = await Promise.all(
+    reached.map((at) => tx.get(userRef.collection(LEDGER).doc(`milestone-${at}`))),
+  );
+  return reached.filter((_, i) => !entries[i]!.exists);
+}
+
+/** Pays each due milestone once. The ledger entry is named after the milestone, so a retry cannot pay twice. Returns the new earned balance. */
+function payMilestones(
+  tx: Transaction,
+  userRef: DocumentReference,
+  due: readonly number[],
+  from: number,
+): number {
+  let balance = from;
+  for (const at of due) {
+    const bonus = milestoneBonus(at);
+    balance += bonus;
+    tx.set(userRef.collection(LEDGER).doc(`milestone-${at}`), {
+      amount: bonus,
+      wanted: bonus,
+      stake: 0,
+      reason: `milestone ${at}`,
+      balanceAfter: balance,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+  }
+  return balance;
+}
 
 function readWallet(user: DocumentSnapshot, today: string): Wallet {
   const earned = amountOf(user.get("glaze"), GLAZE.start);
@@ -100,9 +144,11 @@ export async function settleGlaze(
     if (settlement.delta === 0) return unchanged;
 
     const next = Math.max(0, earned + settlement.delta);
+    const due = settlement.delta > 0 ? await dueMilestones(tx, userRef, next) : [];
+    const final = payMilestones(tx, userRef, due, next);
     tx.set(
       userRef,
-      { glaze: next, updatedAt: FieldValue.serverTimestamp() },
+      { glaze: final, updatedAt: FieldValue.serverTimestamp() },
       { merge: true },
     );
     tx.set(entryRef, {
@@ -114,14 +160,14 @@ export async function settleGlaze(
       createdAt: FieldValue.serverTimestamp(),
     });
 
-    return { change: next - earned, balance: next + bought, earned: next, capped: false };
+    return { change: next - earned, balance: final + bought, earned: final, capped: false };
   });
 }
 
 /** One claim per UTC day. The ledger entry is named after the day, so a retry cannot pay twice. */
 export async function claimDaily(
   uid: string,
-): Promise<{ amount: number; streak: number; balance: number }> {
+): Promise<{ amount: number; streak: number; balance: number; bonus: number }> {
   const db = adminDb();
   const userRef = db.collection(COL.users).doc(uid);
   const today = dayKey(new Date());
@@ -144,10 +190,11 @@ export async function claimDaily(
       throw new HttpError(409, "Already claimed today. Come back tomorrow.");
 
     const next = wallet.earned + wallet.claimAmount;
+    const final = payMilestones(tx, userRef, await dueMilestones(tx, userRef, next), next);
     tx.set(
       userRef,
       {
-        glaze: next,
+        glaze: final,
         glazeClaimDay: today,
         glazeStreak: wallet.streak,
         updatedAt: FieldValue.serverTimestamp(),
@@ -166,7 +213,8 @@ export async function claimDaily(
     return {
       amount: wallet.claimAmount,
       streak: wallet.streak,
-      balance: next + wallet.bought,
+      balance: final + wallet.bought,
+      bonus: final - next,
     };
   });
 }
