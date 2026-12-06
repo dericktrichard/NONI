@@ -4,6 +4,7 @@ import { AwsClient } from "aws4fetch";
 import { getR2Env } from "@/lib/env.r2";
 
 const USER_KEY = /^users\/[A-Za-z0-9_-]+\/(avatar|banner)\/[0-9a-f]{20}\.webp$/;
+const CHARACTER_KEY = /^characters\/[a-z0-9]+(?:-[a-z0-9]+)*\/[0-9a-f]{20}\.webp$/;
 
 function connect() {
   const env = getR2Env();
@@ -49,15 +50,20 @@ export const putImage = (slug: string, data: Buffer) =>
 export const putUserImage = (uid: string, kind: "avatar" | "banner", data: Buffer) =>
   put(`users/${uid}/${kind}/${digest(data)}.webp`, data);
 
-/** Deletes an image this app stored for a user. Any other address is ignored. */
-export async function deleteUserImage(url: string): Promise<void> {
+async function remove(url: string, allowed: RegExp): Promise<void> {
   const { env, client, object } = connect();
   if (!url.startsWith(`${env.publicUrl}/`)) return;
   const key = url.slice(env.publicUrl.length + 1);
-  if (!USER_KEY.test(key)) return;
+  if (!allowed.test(key)) return;
 
   const signed = await client.sign(object(key), { method: "DELETE" });
   const response = await fetch(signed.url, { method: "DELETE", headers: signed.headers });
   if (!response.ok && response.status !== 404)
     throw new Error(`R2 delete failed with status ${response.status}`);
 }
+
+/** Deletes an image this app stored for a user. Any other address is ignored. */
+export const deleteUserImage = (url: string) => remove(url, USER_KEY);
+
+/** Deletes a character image this app stored. Any other address is ignored. */
+export const deleteCharacterImage = (url: string) => remove(url, CHARACTER_KEY);
