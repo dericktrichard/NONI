@@ -3,10 +3,10 @@ import { fanPoints as wantedPoints, type BattleKind } from "@/lib/standing/rules
 
 /** Every number of the anti-farming rules. Days are UTC days. */
 export const FAIR = {
-  practice: { win: 1, dailyCap: 10 },
+  practice: { win: 2, dailyCap: 20 },
   staked: { perDay: 2, netWinCap: 150 },
   fan: { perCharacterDay: 12 },
-  climb: { perRound: 1, title: { 8: 10, 16: 20 }, runsPerDay: 2 },
+  climb: { perRound: 1, title: { 8: 15, 16: 30 }, runsPerDay: 3 },
 } as const;
 
 /** The daily numbers that depend on Plus. The winnings cap and fan caps are the same for everyone. */

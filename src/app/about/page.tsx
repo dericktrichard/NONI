@@ -150,7 +150,9 @@ const SECTIONS: DocSection[] = [
           {GLAZE.start}. Practice wins earn a little Glaze, up to a daily limit, and a
           practice loss costs nothing. A daily claim adds {GLAZE.claim.base} Glaze, rising
           to {GLAZE.claim.base + GLAZE.claim.bonus * (GLAZE.claim.maxStreak - 1)} on a
-          seven day streak. You can also stake{" "}
+          seven day streak. The first time your earned Glaze reaches{" "}
+          {GLAZE.milestones.at.map((at) => at.toLocaleString("en-US")).join(", ")}, you
+          get a one-time {GLAZE.milestones.rate * 100}% bonus. You can also stake{" "}
           {GLAZE.stakes.filter((stake) => stake > 0).join(", ")} Glaze before a battle: a
           win pays more the longer the odds, and a loss costs the stake.
         </p>
