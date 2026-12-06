@@ -26,3 +26,10 @@ export function submitBlock(state: SubmitState): { status: number; message: stri
   }
   return null;
 }
+
+/** A stored file can go when nobody else still waits on it and the character does not show it */
+export const fileIsFree = (input: {
+  url: string;
+  characterUrl: unknown;
+  heldByOthers: boolean;
+}): boolean => !input.heldByOthers && input.characterUrl !== input.url;
