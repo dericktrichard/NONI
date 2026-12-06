@@ -20,6 +20,10 @@ export const COL = {
   banks: "characterBanks",
   /** Admin-only character codes. No client rule matches it, so the default deny applies. */
   codes: "characterCodes",
+  /** Reports about character images. Server-only, so the default deny applies. */
+  imageReports: "characterImageReports",
+  /** Images suggested by readers, waiting for review. Server-only. */
+  imageSubmissions: "characterImageSubmissions",
 } as const;
 
 /** Canonical matchup ID: the same pair always maps to the same document */

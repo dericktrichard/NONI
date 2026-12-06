@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Field, controlClass } from "@/components/ui/fields";
-import { fitInside, planFiles } from "@/lib/images/batch";
+import { planFiles } from "@/lib/images/batch";
+import { shrinkImage } from "@/lib/images/shrink";
 
-const BOX = { width: 640, height: 960 };
-const QUALITY = 0.82;
 const WORKERS = 3;
 /** The server allows 60 requests a minute from one address, so uploads start about a second apart */
 const SPACING_MS = 1100;
@@ -20,27 +19,6 @@ interface Row {
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** Shrinks in the browser, because a request over about 4.5 MB is refused by the host */
-async function shrink(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  try {
-    const size = fitInside(bitmap.width, bitmap.height, BOX.width, BOX.height);
-    const canvas = document.createElement("canvas");
-    canvas.width = size.width;
-    canvas.height = size.height;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("no canvas");
-    context.drawImage(bitmap, 0, 0, size.width, size.height);
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/webp", QUALITY),
-    );
-    if (!blob) throw new Error("no image");
-    return blob;
-  } finally {
-    bitmap.close();
-  }
-}
 
 const LABELS: Record<State, string> = {
   waiting: "Waiting",
@@ -136,7 +114,7 @@ export function ImageUploader() {
 
         patch(index, { state: "working" });
         try {
-          const blob = await shrink(files[index]!);
+          const blob = await shrinkImage(files[index]!);
           patch(index, await send(blob, plan[index]!.code!));
         } catch {
           patch(index, { state: "failed", note: "Could not read that image." });

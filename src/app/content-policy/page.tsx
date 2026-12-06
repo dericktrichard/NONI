@@ -53,6 +53,35 @@ const SECTIONS: DocSection[] = [
     ),
   },
   {
+    id: "real",
+    title: "Real people",
+    body: (
+      <ul>
+        <li>
+          Real-world characters are public professional figures, such as athletes. They
+          must be adults, and we do not add private individuals.
+        </li>
+        <li>
+          Their ranking is an entertainment estimate from public, sourced feats. It is
+          not a statement of fact about the person.
+        </li>
+        <li>
+          Nothing about a person&apos;s private life, health or conduct, and no feat that
+          accuses someone of wrongdoing.
+        </li>
+        <li>
+          Photos of real people must be your own or openly licensed, such as CC BY or CC
+          BY-SA, with the licence named in the credit and a link to the source. Other
+          photos are removed.
+        </li>
+        <li>
+          If you are the person, or act for them, and want a page corrected or removed,
+          write to {mail}.
+        </li>
+      </ul>
+    ),
+  },
+  {
     id: "images",
     title: "Profile images",
     body: (

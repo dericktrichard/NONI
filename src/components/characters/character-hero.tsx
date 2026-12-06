@@ -6,6 +6,8 @@ import { cn, formatScore, pad2 } from "@/lib/utils";
 import type { CharacterView } from "@/types/character-page";
 import { FavouriteButton } from "./favourite-button";
 import { Portrait } from "./portrait";
+import { ReportCharacterImage } from "./report-character-image";
+import { SuggestCharacterImage } from "./suggest-character-image";
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -91,6 +93,11 @@ export function CharacterHero({ c }: { c: CharacterView }) {
               text={`${c.name} is ranked ${c.rank ? `#${c.rank}` : "unranked"} on NONI.`}
               className="btn btn-line btn-sm"
             />
+            {c.imageUrl ? (
+              <ReportCharacterImage slug={c.id} />
+            ) : (
+              <SuggestCharacterImage slug={c.id} realPerson={c.media === "real-world"} />
+            )}
           </div>
         </div>
       </div>

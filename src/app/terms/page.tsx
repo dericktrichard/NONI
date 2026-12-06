@@ -52,13 +52,41 @@ const SECTIONS: DocSection[] = [
     ),
   },
   {
+    id: "images",
+    title: "Images you submit",
+    body: (
+      <ul>
+        <li>
+          Suggest an image only if you made it or have permission to share it. Credit the
+          creator and link to where it came from. Do not upload anyone&apos;s private
+          photo.
+        </li>
+        <li>
+          A suggested image is reviewed before it appears. We may reject or remove any
+          image, and we may stop an account from uploading, for example after repeated
+          copyright reports.
+        </li>
+        <li>
+          By submitting an image you confirm the above and let NONI store and display it
+          while it is on the site.
+        </li>
+        <li>
+          Rights holders can use Report image on the character page, or write to {mail}.
+          We review copyright reports first and remove images that should not be here.
+        </li>
+      </ul>
+    ),
+  },
+  {
     id: "rankings",
     title: "Rankings and verdicts",
     body: (
       <p>
-        NONI ranks fictional characters for entertainment and debate. Results come from
+        NONI ranks fictional characters, and a small set of public sports figures, for
+        entertainment and debate. Results come from
         community-verified evidence under fixed rules. They are not facts about the real
-        world and not statements by any creator or rights holder. We may change the rules
+        world, not statements by any creator or rights holder, and not statements about
+        any real person. We may change the rules
         and recompute rankings when we improve the engine.
       </p>
     ),

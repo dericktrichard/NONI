@@ -36,8 +36,8 @@ const SECTIONS: DocSection[] = [
           favourites and lists.
         </li>
         <li>
-          Contributions: feats and the proof links you submit, votes, arguments and
-          reports.
+          Contributions: feats and the proof links you submit, votes, arguments, reports
+          and images you suggest, with the credit and source link you give.
         </li>
         <li>
           Play: your Glaze balance and history, battle results, fan points, titles, and

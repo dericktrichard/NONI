@@ -1,5 +1,14 @@
 export type MediaType =
-  "anime" | "manga" | "comic" | "novel" | "manhwa" | "manhua" | "donghua" | "live-action";
+  | "anime"
+  | "manga"
+  | "comic"
+  | "novel"
+  | "manhwa"
+  | "manhua"
+  | "donghua"
+  | "live-action"
+  /** Public sports figures. The verse holds the sport, such as Football. */
+  | "real-world";
 
 /** Lightweight shape for list views. */
 export interface CharacterSummary {

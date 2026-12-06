@@ -22,6 +22,26 @@ export async function findImageTarget(code: string, replace: boolean): Promise<I
   return { status: "ready", slug };
 }
 
+/** Points the matchup cards that copy a character's image at a new one, or clears it */
+export async function syncMatchupImage(slug: string, url: string | null): Promise<void> {
+  const db = adminDb();
+  const matchups = await db
+    .collection(COL.matchups)
+    .where("characterIds", "array-contains", slug)
+    .limit(400)
+    .get();
+  if (matchups.empty) return;
+
+  const batch = db.batch();
+  for (const doc of matchups.docs) {
+    batch.update(
+      doc.ref,
+      doc.get("characterAId") === slug ? { aImageUrl: url } : { bImageUrl: url },
+    );
+  }
+  await batch.commit();
+}
+
 export interface SavedImage {
   slug: string;
   code: string;
@@ -41,23 +61,7 @@ export async function saveCharacterImage(saved: SavedImage): Promise<void> {
     updatedAt: Timestamp.now(),
   });
 
-  const matchups = await db
-    .collection(COL.matchups)
-    .where("characterIds", "array-contains", saved.slug)
-    .limit(400)
-    .get();
-  if (!matchups.empty) {
-    const batch = db.batch();
-    for (const doc of matchups.docs) {
-      batch.update(
-        doc.ref,
-        doc.get("characterAId") === saved.slug
-          ? { aImageUrl: saved.url }
-          : { bImageUrl: saved.url },
-      );
-    }
-    await batch.commit();
-  }
+  await syncMatchupImage(saved.slug, saved.url);
 
   await db
     .collection(COL.modLog)
