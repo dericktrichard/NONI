@@ -44,8 +44,9 @@ const SECTIONS: DocSection[] = [
           whether you chose to appear on leaderboards.
         </li>
         <li>
-          Technical: your IP address, used briefly to limit abuse, and a session cookie
-          that keeps you signed in.
+          Technical: your IP address, used briefly to limit abuse, a session cookie that
+          keeps you signed in, and, while you sign in with Google, a short-lived marker in
+          your browser tab so the sign-in can finish.
         </li>
       </ul>
     ),
@@ -125,8 +126,11 @@ const SECTIONS: DocSection[] = [
     body: (
       <p>
         We use one essential session cookie that keeps you signed in, and your browser
-        stores your light or dark theme choice. We do not use advertising or tracking
-        cookies.
+        stores your light or dark theme choice. While you sign in with Google, your
+        browser tab also keeps a short-lived marker so the sign-in can finish, and it is
+        removed straight after. We also keep a small copy of your handle and avatar in
+        your browser so your account shows quickly, and it is cleared when you sign out.
+        We do not use advertising or tracking cookies.
       </p>
     ),
   },
@@ -139,14 +143,17 @@ const SECTIONS: DocSection[] = [
           We keep your data while your account exists. You can delete your account
           yourself from Settings on your profile: type DELETE to confirm, after signing
           in within the last 30 minutes. We then remove your profile, handle, lists,
-          favourites, Glaze history and sign-in. You can also ask us by email.
+          favourites, Glaze history, image suggestions and reports, and sign-in. You can
+          also ask us by email.
         </p>
         <p>
           Feats, arguments and votes you added to the shared record stay, but they are
           no longer linked to any profile: they show only a pseudonym, because rankings
           depend on them. We keep a moderation log entry that
-          records an account was deleted, without identifying it, and we may keep limited
-          records where the law requires or to protect against abuse.
+          records an account was deleted, without identifying it. Moderation records of
+          decisions about images may keep an internal account identifier, which no longer
+          points to anyone. We may also keep limited records where the law requires or to
+          protect against abuse.
         </p>
       </>
     ),
@@ -158,8 +165,9 @@ const SECTIONS: DocSection[] = [
       <>
         <p>
           You can ask to see the data we hold about you, correct it, delete it, restrict
-          or object to how we use it, receive a copy, and withdraw consent you gave.
-          Deleting your account is self-service in Settings. For anything else, email{" "}
+          or object to how we use it, receive a copy, and withdraw consent you gave. You
+          can download a copy of your data and delete your account yourself in Settings.
+          For anything else, email{" "}
           {mail} and we will respond promptly and within the time the law requires.
         </p>
         <p>

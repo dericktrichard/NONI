@@ -105,6 +105,11 @@ const SECTIONS: DocSection[] = [
           daily claim let you earn again.
         </li>
         <li>
+          One-time milestone bonuses are paid in Glaze when your earned Glaze first
+          reaches set levels. Like the daily claim, this is earned Glaze: you can stake it
+          or spend it.
+        </li>
+        <li>
           We may correct or reverse balances after a bug or abuse, and we may change
           rewards, payouts and daily caps.
         </li>

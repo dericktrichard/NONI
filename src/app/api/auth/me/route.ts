@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 import { cleanPins } from "@/lib/home/pins";
+import { isActive } from "@/lib/plus/rules";
 import { readLook } from "@/lib/profile/look";
 import { roleOf } from "@/lib/security/roles";
 import { readSession } from "@/lib/security/session";
@@ -24,6 +25,7 @@ export async function GET() {
   let avatarUrl: string | null = null;
   let avatarName: string | null = null;
   let pins: string[] = [];
+  let plus = false;
   try {
     const doc = await adminDb().collection(COL.users).doc(user.uid).get();
     const stored = doc.get("handle");
@@ -32,8 +34,14 @@ export async function GET() {
     avatarUrl = look.avatarUrl;
     avatarName = look.avatarName;
     pins = cleanPins(doc.get("pinnedRails"));
-  } catch {
-    handle = null;
+    plus = isActive(doc.get("plusUntil"), Date.now());
+  } catch (error) {
+    // A failed read must never look like a new account, or the person is asked to pick a handle again
+    console.error("auth me read failed", error);
+    return NextResponse.json(
+      { error: "Try again shortly." },
+      { status: 503, headers: HEADERS },
+    );
   }
 
   return NextResponse.json(
@@ -45,6 +53,7 @@ export async function GET() {
       avatarUrl,
       avatarName,
       pins,
+      plus,
     },
     { headers: HEADERS },
   );

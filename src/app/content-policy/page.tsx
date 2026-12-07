@@ -17,7 +17,8 @@ const SECTIONS: DocSection[] = [
     body: (
       <p>
         Short text from our users (feats, arguments, lists and bios), avatars and banners
-        that users upload, links to proof, and character images with credits. We link to
+        that users upload, links to proof, and character images with credits, including
+        images readers suggest, which are reviewed before they appear. We link to
         original works rather than copying them.
       </p>
     ),
@@ -105,7 +106,8 @@ const SECTIONS: DocSection[] = [
     body: (
       <>
         <p>
-          Every feat, argument, list and profile image has a report button. Moderators
+          Every feat, argument, list, character image and profile image has a report
+          button. Moderators
           review reports and can hide or restore content. Every moderator action is
           logged.
         </p>
