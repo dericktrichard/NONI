@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { GOOGLE_REDIRECT_FLAG, OPEN_SIGN_IN } from "@/lib/auth/events";
+import { HINT_KEY, parseHint, serializeHint } from "@/lib/auth/hint";
 
 export type SessionUser = {
   uid: string;
@@ -12,6 +13,8 @@ export type SessionUser = {
   avatarName: string | null;
   /** Pinned home rails, at most two */
   pins?: string[];
+  /** NONI Plus is active */
+  plus?: boolean;
 };
 export type SessionState =
   { status: "loading" } | { status: "ready"; user: SessionUser | null };
@@ -27,6 +30,23 @@ function publish(next: SessionState) {
   listeners.forEach((listener) => listener());
 }
 
+/** A small copy of the last signed-in header, so the avatar starts loading before the server answers */
+function saveHint(user: SessionUser | null) {
+  try {
+    const saved = serializeHint(user);
+    if (saved) window.localStorage.setItem(HINT_KEY, saved);
+    else window.localStorage.removeItem(HINT_KEY);
+  } catch {}
+}
+
+function loadHint(): SessionUser | null {
+  try {
+    return parseHint(window.localStorage.getItem(HINT_KEY));
+  } catch {
+    return null;
+  }
+}
+
 async function request(): Promise<SessionState> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
@@ -36,6 +56,7 @@ async function request(): Promise<SessionState> {
         continue;
       }
       const user = response.ok ? ((await response.json()) as SessionUser | null) : null;
+      if (response.ok) saveHint(user);
       return { status: "ready", user };
     } catch {
       return { status: "ready", user: null };
@@ -78,6 +99,8 @@ export function useSession() {
   useEffect(() => {
     if (started) return;
     started = true;
+    const hint = loadHint();
+    if (hint) publish({ status: "ready", user: hint });
     void finishRedirect().then(request).then(publish);
   }, []);
 
