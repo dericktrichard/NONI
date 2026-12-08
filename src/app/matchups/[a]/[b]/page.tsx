@@ -29,9 +29,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return { title: "Matchup not found" };
 
   const names = { a: data.a.name, b: data.b.name };
+  const title = `${names.a} vs ${names.b}: who wins?`;
+  const description = `${verdictText(data.result, names)}. See the full breakdown on NONI.`;
+  // Both orders of a pair are the same matchup, so one address is the canonical one
+  const path = `/matchups/${a < b ? a : b}/${a < b ? b : a}`;
   return {
-    title: `${names.a} vs ${names.b}`,
-    description: `${verdictText(data.result, names)}. See the full breakdown on NONI.`,
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { title, description, siteName: "NONI", type: "website", url: path },
   };
 }
 

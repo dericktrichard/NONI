@@ -6,6 +6,8 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { NavTracker } from "@/components/layout/nav-tracker";
 import { TabBar } from "@/components/layout/tab-bar";
+import { jsonLd, websiteData } from "@/lib/seo/json-ld";
+import { siteUrl } from "@/lib/seo/site-url";
 
 const display = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -33,10 +35,12 @@ const garamond = EB_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: { default: "NONI", template: "%s | NONI" },
-  description: "Cross-media powerscaling, backed by evidence.",
+  title: { default: "NONI: cross-media powerscaling backed by evidence", template: "%s | NONI" },
+  description:
+    "Rank and compare characters across anime, comics, games and more. Every ranking rests on cited feats, fixed rules and community verification.",
   applicationName: "NONI",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  alternates: { canonical: "./" },
   openGraph: { siteName: "NONI", type: "website" },
   twitter: { card: "summary_large_image" },
 };
@@ -61,6 +65,10 @@ export default function RootLayout({
       className={`${display.variable} ${sans.variable} ${mono.variable} ${garamond.variable}`}
     >
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(websiteData(siteUrl())) }}
+        />
         <ThemeProvider>
           <a
             href="#main"

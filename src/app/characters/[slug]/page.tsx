@@ -14,6 +14,8 @@ import { getBank } from "@/lib/data/banks";
 import { getTopFans } from "@/lib/data/standing";
 import { getVersions } from "@/lib/data/versions";
 import { OtherVersions } from "@/components/characters/other-versions";
+import { breadcrumbData, jsonLd } from "@/lib/seo/json-ld";
+import { siteUrl } from "@/lib/seo/site-url";
 
 export const revalidate = 60;
 
@@ -24,11 +26,21 @@ const getPage = cache(fetchCharacterPage);
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const data = await getPage(slug);
-  if (!data) return { title: "Not found | NONI" };
+  if (!data) return { title: "Not found", robots: { index: false, follow: false } };
   const { character } = data;
+  const title = `${character.name} (${character.verse}): tier and feats`;
+  const description = `${character.name} from ${character.verse}: tier ${character.tier}, ${character.speed}. See the verified feats and how it ranks on NONI.`;
   return {
-    title: `${character.name} | NONI`,
-    description: `${character.name} from ${character.verse}: tier ${character.tier}, ${character.speed}.`,
+    title,
+    description,
+    alternates: { canonical: `/characters/${slug}` },
+    openGraph: {
+      title,
+      description,
+      siteName: "NONI",
+      type: "website",
+      url: `/characters/${slug}`,
+    },
     ...(character.draft ? { robots: { index: false, follow: false } } : {}),
   };
 }
@@ -45,6 +57,17 @@ export default async function CharacterPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-6 pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(
+            breadcrumbData(siteUrl(), [
+              { name: "Explore", path: "/" },
+              { name: data.character.name, path: `/characters/${slug}` },
+            ]),
+          ),
+        }}
+      />
       <PageTop
         back={{ href: "/", label: "Explore" }}
         trail={[
