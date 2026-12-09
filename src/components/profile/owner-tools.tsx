@@ -1,12 +1,11 @@
 "use client";
 
-import { Pencil, Settings } from "lucide-react";
+import { Gavel, Pencil, Settings, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DeleteAccountForm } from "@/components/profile/delete-account-form";
 import { ListBuilder } from "@/components/lists/list-builder";
-import { ExportData } from "@/components/profile/export-data";
 import { FlairShop } from "@/components/profile/flair-shop";
 import { PlusPanel } from "@/components/profile/plus-panel";
 import { ProfileEditor } from "@/components/profile/profile-editor";
@@ -18,13 +17,14 @@ import { signOutEverywhere } from "@/lib/auth/client";
 import type { UserList } from "@/lib/data/lists";
 import type { OwnProfile } from "@/lib/data/profile";
 import type { Look } from "@/lib/profile/look";
+import type { Role } from "@/lib/security/roles";
 import { OPEN_LISTS } from "@/lib/ui/events";
 
 interface OwnerToolsProps {
   profile: OwnProfile;
   look: Look;
   verified: boolean;
-  staff: boolean;
+  role: Role;
   lists: UserList[];
   onBoards: boolean;
 }
@@ -59,7 +59,7 @@ export function OwnerTools({
   profile,
   look,
   verified,
-  staff,
+  role,
   lists,
   onBoards,
 }: OwnerToolsProps) {
@@ -102,6 +102,22 @@ export function OwnerTools({
   return (
     <>
       <div className="flex items-center gap-2">
+        {role !== "user" ? (
+          <Link
+            href={role === "admin" ? "/admin" : "/admin/moderation"}
+            aria-label={role === "admin" ? "Admin" : "Moderator"}
+            className="btn btn-line btn-sm inline-flex items-center gap-2"
+          >
+            {role === "admin" ? (
+              <ShieldCheck className="size-4" aria-hidden />
+            ) : (
+              <Gavel className="size-4" aria-hidden />
+            )}
+            <span className="hidden sm:inline">
+              {role === "admin" ? "Admin" : "Moderator"}
+            </span>
+          </Link>
+        ) : null}
         <button
           type="button"
           aria-label="Edit profile"
@@ -176,13 +192,6 @@ export function OwnerTools({
             </div>
           </section>
 
-          <section aria-label="Your data">
-            <p className="eyebrow mb-2">Your data</p>
-            <div className="border p-4">
-              <ExportData />
-            </div>
-          </section>
-
           <section id="plus-section" aria-label="NONI Plus">
             <PlusPanel />
           </section>
@@ -192,11 +201,6 @@ export function OwnerTools({
             className="flex flex-wrap items-center justify-between gap-2"
           >
             <div className="flex flex-wrap gap-2">
-              {staff ? (
-                <Link href="/admin" className="btn btn-line btn-sm">
-                  Admin
-                </Link>
-              ) : null}
               <button
                 type="button"
                 className="btn btn-sm border-red-600! bg-red-600! text-white! hover:bg-red-700!"

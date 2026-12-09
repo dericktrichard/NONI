@@ -5,7 +5,7 @@ import { LEGAL } from "@/config/legal";
 export const metadata: Metadata = {
   title: "Terms of use",
   description:
-    "The rules for using NONI, including accounts, content, Glaze and fair play.",
+    "The rules for using NONI, including accounts, content, Glaze, purchases and fair play.",
 };
 
 const mail = <a href={`mailto:${LEGAL.contact}`}>{LEGAL.contact}</a>;
@@ -114,8 +114,8 @@ const SECTIONS: DocSection[] = [
           rewards, payouts and daily caps.
         </li>
         <li>
-          If we ever offer Glaze for sale we will update these terms first and ask you to
-          accept them.
+          Glaze packs can be bought on the terms of sale below. Bought Glaze is spend-only
+          and still has no cash value.
         </li>
         <li>
           Some Glaze is spend-only, for example a welcome bonus with NONI Plus. It can be
@@ -142,10 +142,49 @@ const SECTIONS: DocSection[] = [
         </p>
         <p>
           When Plus ends the extra limits and the home banner stop. Glaze you already
-          earned or spent is not affected. We may change what Plus includes. How it is
-          offered, and what it costs, will be set out here before it is sold.
+          earned or spent is not affected. We may change what Plus includes. Plus is a
+          one-off pass for a fixed number of days and does not renew by itself.
         </p>
       </>
+    ),
+  },
+  {
+    id: "sale",
+    title: "Terms of sale",
+    body: (
+      <ul>
+        <li>
+          You must be 18 or older to buy. Plus and Glaze packs are digital items for use on
+          NONI only.
+        </li>
+        <li>
+          The price is shown before you pay, in US dollars or, in Kenya, shillings. It
+          depends on the country your connection appears to be in.
+        </li>
+        <li>
+          Payments are handled by Paystack. We never see or store your card or M-PESA
+          details.
+        </li>
+        <li>
+          An item is added to your account when the payment is confirmed, usually within a
+          minute. Plus is a one-off pass and does not renew by itself.
+        </li>
+        <li>
+          Items are delivered at once, so purchases are not refundable after delivery,
+          except where the law says otherwise. If you were charged and did not receive your
+          item, or were charged twice, write to {mail} within 14 days and we will fix it or
+          refund you.
+        </li>
+        <li>
+          If a payment is refunded or reversed by your bank, we take back what it bought as
+          far as it is still unspent, and we may pause purchases on the account.
+        </li>
+        <li>
+          Bought Glaze has no cash value, cannot be exchanged for money, and is not returned
+          once spent.
+        </li>
+        <li>Nothing here limits rights you have under Kenyan consumer law.</li>
+      </ul>
     ),
   },
   {
@@ -203,7 +242,8 @@ const SECTIONS: DocSection[] = [
       <p>
         You can stop using NONI at any time and delete your account yourself from
         Settings, as described in the privacy policy. Deleting it removes your Glaze
-        and anything you bought with it, and cannot be undone. Feats and arguments you
+        and anything you bought with it, and cannot be undone. It does not refund
+        payments. Feats and arguments you
         posted stay in the shared record without your name. We may suspend or end
         accounts that break these terms.
       </p>

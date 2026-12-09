@@ -102,9 +102,14 @@ function readWallet(user: DocumentSnapshot, today: string): Wallet {
   };
 }
 
-export async function getWallet(uid: string): Promise<Wallet> {
+/** `opensAt` is set only while a new account's first daily claim is still locked */
+export async function getWallet(uid: string): Promise<Wallet & { opensAt?: number }> {
   const snap = await adminDb().collection(COL.users).doc(uid).get();
-  return readWallet(snap, dayKey(new Date()));
+  const wallet = readWallet(snap, dayKey(new Date()));
+  const created = snap.get("createdAt") as { toMillis?: () => number } | undefined;
+  const opens =
+    typeof created?.toMillis === "function" ? created.toMillis() + GLAZE.claim.minAgeMs : 0;
+  return opens > Date.now() ? { ...wallet, opensAt: opens } : wallet;
 }
 
 export async function getBalance(uid: string): Promise<number> {

@@ -10,6 +10,23 @@ export interface Grant {
 }
 
 /**
+ * What a grant changes on an account. Shared by the admin script and by payments, so a purchase and a
+ * gift behave the same way.
+ */
+export function planGrant(
+  data: { plusUntil?: unknown; plusWelcome?: unknown; glaze?: unknown; bought?: unknown },
+  now: number,
+  days: number,
+): { until: number; welcome: boolean; earned: number; bought: number } {
+  return {
+    until: extendUntil(data.plusUntil, now, days),
+    welcome: data.plusWelcome !== true,
+    earned: typeof data.glaze === "number" ? data.glaze : GLAZE.start,
+    bought: typeof data.bought === "number" ? data.bought : 0,
+  };
+}
+
+/**
  * Starts or extends Plus. Used by the admin script now and by payments later.
  * The welcome Glaze is added once per account, whatever the number of grants.
  */
@@ -27,12 +44,7 @@ export async function grantPlus(
     if (!user.exists)
       throw new Error("That account has no profile yet. They must sign in once.");
 
-    const until = extendUntil(user.get("plusUntil"), now, days);
-    const welcome = user.get("plusWelcome") !== true;
-    const earned =
-      typeof user.get("glaze") === "number" ? (user.get("glaze") as number) : GLAZE.start;
-    const bought =
-      typeof user.get("bought") === "number" ? (user.get("bought") as number) : 0;
+    const { until, welcome, earned, bought } = planGrant(user.data() ?? {}, now, days);
 
     tx.set(
       userRef,

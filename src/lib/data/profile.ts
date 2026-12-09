@@ -84,6 +84,7 @@ export async function saveProfile(
         handle,
         bio: input.bio,
         ...visibility,
+        ...(current === null && input.private !== true ? { boards: true } : {}),
         ...(current !== null ? { handleChangedAt: now } : {}),
         ...(user.exists ? {} : { createdAt: now }),
       },

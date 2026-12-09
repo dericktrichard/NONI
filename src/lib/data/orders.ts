@@ -1,0 +1,228 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { FieldValue, Timestamp, type DocumentSnapshot } from "firebase-admin/firestore";
+import { HttpError } from "@/lib/data/feats";
+import { adminDb } from "@/lib/firebase/admin";
+import { adminAuth } from "@/lib/firebase/admin-auth";
+import { COL } from "@/lib/firebase/paths";
+import { GLAZE } from "@/lib/glaze/rules";
+import {
+  PRODUCTS,
+  isProductId,
+  quote,
+  reversal,
+  type ProductId,
+} from "@/lib/pay/catalog";
+import { payConfig, type PayConfig } from "@/lib/pay/config";
+import { initialize, verify } from "@/lib/pay/paystack";
+import { PLUS } from "@/lib/plus/rules";
+import { planGrant } from "@/lib/plus/grant";
+import { siteUrl } from "@/lib/seo/site-url";
+
+const LEDGER = "ledger";
+
+const amountOf = (value: unknown, fallback: number): number =>
+  typeof value === "number" ? value : fallback;
+
+/** Two capital letters or nothing, so a header can never put odd text in an order */
+const countryOf = (value: string | null): string | null =>
+  value && /^[A-Za-z]{2}$/.test(value) ? value.toUpperCase() : null;
+
+/** Creates a pending order and returns the hosted checkout address. Nothing is granted yet. */
+export async function startCheckout(
+  uid: string,
+  product: ProductId,
+  country: string | null,
+): Promise<string> {
+  const config = payConfig();
+  if (!config) throw new HttpError(503, "Payments are not open yet.");
+
+  const db = adminDb();
+  const user = await db.collection(COL.users).doc(uid).get();
+  if (typeof user.get("handle") !== "string")
+    throw new HttpError(409, "Choose a handle first.");
+  if (user.get("payFlag"))
+    throw new HttpError(403, "Purchases are paused on this account. Write to us.");
+
+  const email = (await adminAuth().getUser(uid)).email;
+  if (!email) throw new HttpError(409, "Your account needs an email address to pay.");
+
+  const code = countryOf(country);
+  const price = quote(product, code);
+  const reference = `noni_${randomUUID().replace(/-/g, "")}`;
+  const orderRef = db.collection(COL.orders).doc(reference);
+
+  await orderRef.create({
+    uid,
+    product,
+    amount: price.amount,
+    currency: price.currency,
+    region: price.region,
+    country: code,
+    status: "pending",
+    createdAt: Timestamp.now(),
+  });
+
+  try {
+    return await initialize(config.secret, {
+      email,
+      amount: price.amount,
+      currency: price.currency,
+      reference,
+      callback: `${siteUrl()}/pay/return`,
+      product,
+      uid,
+    });
+  } catch (error) {
+    await orderRef.update({ status: "failed" }).catch(() => undefined);
+    throw error;
+  }
+}
+
+async function findOrder(references: readonly string[]): Promise<DocumentSnapshot | null> {
+  for (const reference of references) {
+    const snap = await adminDb().collection(COL.orders).doc(reference).get();
+    if (snap.exists) return snap;
+  }
+  return null;
+}
+
+/**
+ * A payment was announced. Ask Paystack, compare with what we asked for, then grant once.
+ * Repeating the same announcement does nothing: the order status and the ledger id both stop it.
+ */
+export async function settlePaid(
+  references: readonly string[],
+  config: PayConfig,
+): Promise<void> {
+  const order = await findOrder(references);
+  if (!order) {
+    console.error("payment for an unknown order", references);
+    return;
+  }
+  if (order.get("status") !== "pending") return;
+
+  const check = await verify(config.secret, order.id);
+  if (
+    !check.paid ||
+    check.amount !== order.get("amount") ||
+    check.currency !== order.get("currency")
+  ) {
+    console.error("payment does not match its order", order.id);
+    await order.ref.update({ status: "review", updatedAt: Timestamp.now() });
+    return;
+  }
+
+  const db = adminDb();
+  const userRef = db.collection(COL.users).doc(String(order.get("uid")));
+  const entryRef = userRef.collection(LEDGER).doc(`order-${order.id}`);
+
+  await db.runTransaction(async (tx) => {
+    const [fresh, user, entry] = await Promise.all([
+      tx.get(order.ref),
+      tx.get(userRef),
+      tx.get(entryRef),
+    ]);
+    const product = fresh.get("product");
+    if (fresh.get("status") !== "pending" || entry.exists || !isProductId(product)) return;
+    if (!user.exists) {
+      tx.update(order.ref, { status: "review", updatedAt: Timestamp.now() });
+      return;
+    }
+
+    const item = PRODUCTS[product];
+    const now = Date.now();
+    const earned = amountOf(user.get("glaze"), GLAZE.start);
+    const bought = amountOf(user.get("bought"), 0);
+    let nextBought = bought;
+    const changes: Record<string, unknown> = { updatedAt: FieldValue.serverTimestamp() };
+
+    if (item.kind === "glaze") {
+      nextBought += item.glaze;
+    } else {
+      const plan = planGrant(user.data() ?? {}, now, item.days);
+      changes.plusUntil = plan.until;
+      if (plan.welcome) {
+        changes.plusWelcome = true;
+        nextBought += PLUS.welcomeBought;
+        tx.set(userRef.collection(LEDGER).doc("plus-welcome"), {
+          amount: PLUS.welcomeBought,
+          wanted: PLUS.welcomeBought,
+          stake: 0,
+          reason: "plus welcome",
+          balanceAfter: earned + nextBought,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+      }
+    }
+
+    changes.bought = nextBought;
+    tx.set(userRef, changes, { merge: true });
+    tx.set(entryRef, {
+      amount: item.kind === "glaze" ? item.glaze : 0,
+      wanted: item.kind === "glaze" ? item.glaze : 0,
+      stake: 0,
+      reason: `purchase ${product}`,
+      balanceAfter: earned + nextBought,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    tx.update(order.ref, { status: "paid", paidAt: Timestamp.now() });
+  });
+}
+
+/**
+ * A refund or chargeback. Takes back what is still there: unspent bought Glaze, or 30 days of Plus.
+ * A chargeback also pauses further purchases on the account until someone looks at it.
+ */
+export async function reverseOrder(
+  references: readonly string[],
+  kind: "refund" | "dispute",
+): Promise<void> {
+  const order = await findOrder(references);
+  if (!order) {
+    console.error("reversal for an unknown order", references);
+    return;
+  }
+
+  const db = adminDb();
+  const userRef = db.collection(COL.users).doc(String(order.get("uid")));
+  const entryRef = userRef.collection(LEDGER).doc(`reverse-${order.id}`);
+
+  await db.runTransaction(async (tx) => {
+    const [fresh, user, entry] = await Promise.all([
+      tx.get(order.ref),
+      tx.get(userRef),
+      tx.get(entryRef),
+    ]);
+    const product = fresh.get("product");
+    if (fresh.get("status") !== "paid" || entry.exists || !isProductId(product)) return;
+
+    const earned = amountOf(user.get("glaze"), GLAZE.start);
+    const taken = reversal(product, {
+      bought: amountOf(user.get("bought"), 0),
+      plusUntil: amountOf(user.get("plusUntil"), 0),
+    });
+    tx.set(
+      userRef,
+      {
+        bought: taken.bought,
+        plusUntil: taken.plusUntil,
+        ...(kind === "dispute" ? { payFlag: "dispute" } : {}),
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+    tx.set(entryRef, {
+      amount: -taken.took,
+      wanted: -taken.took,
+      stake: 0,
+      reason: `${kind} ${product}`,
+      balanceAfter: earned + taken.bought,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    tx.update(order.ref, {
+      status: kind === "refund" ? "refunded" : "disputed",
+      updatedAt: Timestamp.now(),
+    });
+  });
+}

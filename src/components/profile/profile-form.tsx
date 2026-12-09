@@ -30,7 +30,7 @@ const PRIVACY = [
 interface ProfileFormProps {
   initial: OwnProfile;
   verified: boolean;
-  onSaved?: () => void;
+  onSaved?: (saved: { private: boolean }) => void;
   /** undefined keeps the button inside the form, an element moves it there, null shows none */
   slot?: HTMLElement | null;
 }
@@ -73,7 +73,7 @@ export function ProfileForm({ initial, verified, onSaved, slot }: ProfileFormPro
         error?: string;
       } | null;
       if (response.ok && data?.handle) {
-        onSaved?.();
+        onSaved?.({ private: hidden });
         router.replace(`/u/${data.handle}`);
         router.refresh();
         return;

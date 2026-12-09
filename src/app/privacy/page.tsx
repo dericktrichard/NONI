@@ -41,7 +41,7 @@ const SECTIONS: DocSection[] = [
         </li>
         <li>
           Play: your Glaze balance and history, battle results, fan points, titles, and
-          whether you chose to appear on leaderboards.
+          whether you appear on leaderboards.
         </li>
         <li>
           Technical: your IP address, used briefly to limit abuse, a session cookie that
@@ -65,8 +65,9 @@ const SECTIONS: DocSection[] = [
           abuse. This is our legitimate interest.
         </li>
         <li>
-          To show you on leaderboards and fan lists. We only do this if you switch it on,
-          and you can withdraw that choice at any time.
+          To show you on leaderboards and fan lists. Public profiles are on them by
+          default, and you can switch this off at any time. Private profiles are never
+          shown.
         </li>
       </ul>
     ),
@@ -78,8 +79,8 @@ const SECTIONS: DocSection[] = [
       <>
         <p>
           Public: your handle, bio, avatar and banner, favourites, public lists, and the
-          feats and arguments you post. Leaderboard rows and fan badges are public only if
-          you opted in.
+          feats and arguments you post. Leaderboard rows and fan badges are public for public
+          profiles that have not switched them off.
         </p>
         <p>Never public: your email address and your account identifier.</p>
       </>
@@ -100,6 +101,11 @@ const SECTIONS: DocSection[] = [
             data above.
           </li>
           <li>Cloudflare to store and deliver images.</li>
+          <li>
+            Paystack to take payments. Card and M-PESA details go to Paystack and not to us.
+            We keep a record of each order, with the item, amount and reference, as an
+            accounting record.
+          </li>
           <li>Our hosting provider to serve the site.</li>
         </ul>
         <p>
