@@ -24,6 +24,8 @@ export const COL = {
   imageReports: "characterImageReports",
   /** Images suggested by readers, waiting for review. Server-only. */
   imageSubmissions: "characterImageSubmissions",
+  /** Payment orders. Server-only, so the default deny applies. */
+  orders: "orders",
 } as const;
 
 /** Canonical matchup ID: the same pair always maps to the same document */

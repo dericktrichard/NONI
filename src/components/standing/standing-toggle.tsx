@@ -47,7 +47,7 @@ export function StandingToggle({
             Show me on leaderboards and fan lists
           </span>
           <span className="text-muted-foreground block text-xs">
-            Your handle and avatar appear on public boards. Off by default.
+            Your handle and avatar appear on public boards. On by default for public profiles.
           </span>
         </span>
       </button>

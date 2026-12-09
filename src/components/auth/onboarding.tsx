@@ -156,7 +156,7 @@ function AvatarStep({ user, refresh, onNext }: AvatarStepProps) {
   );
 }
 
-function ReadyStep({ onDone }: { onDone: () => void }) {
+function ReadyStep({ onDone, boards }: { onDone: () => void; boards: boolean }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-4 border p-4">
@@ -191,7 +191,7 @@ function ReadyStep({ onDone }: { onDone: () => void }) {
 
       <div className="border p-4">
         <p className="eyebrow mb-3">Optional</p>
-        <StandingToggle initial={false} />
+        <StandingToggle initial={boards} />
       </div>
 
       <button type="button" className="btn btn-solid w-full" onClick={onDone}>
@@ -211,6 +211,8 @@ interface OnboardingProps {
 
 export function Onboarding({ open, user, onClose, onSignOut, refresh }: OnboardingProps) {
   const [chosen, setChosen] = useState<Step | null>(null);
+  /** New public profiles start on the boards; a private choice in the handle step turns that off */
+  const [boards, setBoards] = useState(true);
   const step: Step =
     chosen ?? (!user?.handle ? "handle" : !user.avatarUrl ? "avatar" : "ready");
   const index = STEPS.findIndex((item) => item.key === step);
@@ -238,7 +240,8 @@ export function Onboarding({ open, user, onClose, onSignOut, refresh }: Onboardi
               <ProfileForm
                 initial={{ handle: null, bio: "", cooldownDays: 0, private: false }}
                 verified={user.verified}
-                onSaved={() => {
+                onSaved={(saved) => {
+                  setBoards(!saved.private);
                   setChosen("avatar");
                   void refresh();
                 }}
@@ -254,7 +257,7 @@ export function Onboarding({ open, user, onClose, onSignOut, refresh }: Onboardi
           ) : step === "avatar" ? (
             <AvatarStep user={user} refresh={refresh} onNext={() => setChosen("ready")} />
           ) : (
-            <ReadyStep onDone={close} />
+            <ReadyStep boards={boards} onDone={close} />
           )}
         </>
       ) : null}

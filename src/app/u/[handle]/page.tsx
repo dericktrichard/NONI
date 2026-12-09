@@ -149,7 +149,7 @@ export default async function ProfilePage({ params }: Props) {
                 profile={own}
                 look={profile.look}
                 verified={viewer.email_verified === true}
-                staff={staff}
+                role={roleOf(viewer)}
                 lists={ownLists}
                 onBoards={onBoards}
               />

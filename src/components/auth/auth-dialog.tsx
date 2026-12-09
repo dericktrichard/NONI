@@ -5,7 +5,9 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { controlClass } from "@/components/ui/fields";
 import { Modal } from "@/components/ui/modal";
 import { describeAuthError } from "@/lib/auth/errors";
+import { VerifyPanel } from "@/components/auth/verify-panel";
 import {
+  abandonVerification,
   requestPasswordReset,
   signInWithEmail,
   signInWithGoogle,
@@ -30,8 +32,13 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   function handleClose() {
+    if (verifying) {
+      setVerifying(false);
+      void abandonVerification().catch(() => {});
+    }
     setPassword("");
     setShow(false);
     setMessage(null);
@@ -39,11 +46,15 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
     onClose();
   }
 
-  async function run(task: () => Promise<void>) {
+  async function run(task: () => Promise<unknown>) {
     setBusy(true);
     setMessage(null);
     try {
-      await task();
+      const outcome = await task();
+      if (outcome === "verify") {
+        setVerifying(true);
+        return;
+      }
       await onSignedIn();
     } catch (error) {
       const text = describeAuthError(error);
@@ -95,6 +106,17 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
     }
   }
 
+  async function finishVerify() {
+    setVerifying(false);
+    setPassword("");
+    await onSignedIn();
+  }
+
+  function backToForm() {
+    setVerifying(false);
+    void abandonVerification().catch(() => {});
+  }
+
   function switchMode(next: Mode) {
     setMode(next);
     setMessage(null);
@@ -104,6 +126,10 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
 
   return (
     <Modal narrow slim open={open} onClose={handleClose} title="Account">
+      {verifying ? (
+        <VerifyPanel email={email} onVerified={finishVerify} onBack={backToForm} />
+      ) : (
+        <>
       <div
         className="grid grid-cols-2 border-b"
         role="group"
@@ -181,7 +207,10 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
               autoComplete={signup ? "new-password" : "current-password"}
               maxLength={128}
               required
-              className={cn(controlClass, "pr-11")}
+              className={cn(
+                controlClass,
+                "pr-11 [&::-ms-clear]:hidden [&::-ms-reveal]:hidden",
+              )}
             />
             <button
               type="button"
@@ -233,6 +262,8 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
           Forgot password
         </button>
       ) : null}
+        </>
+      )}
     </Modal>
   );
 }

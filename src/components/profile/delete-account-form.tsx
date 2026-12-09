@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ExportData } from "@/components/profile/export-data";
 
 interface DeleteAccountFormProps {
   onCancel: () => void;
@@ -54,6 +55,13 @@ export function DeleteAccountForm({ onCancel, onDeleted }: DeleteAccountFormProp
             Your feats, arguments and votes stay in the record so rankings do not move.
             They no longer point to any person.
           </p>
+        </div>
+      </div>
+
+      <div className="border">
+        <p className="eyebrow border-b p-3">Want a copy first?</p>
+        <div className="p-3">
+          <ExportData />
         </div>
       </div>
 

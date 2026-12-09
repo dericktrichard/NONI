@@ -52,21 +52,63 @@ export async function completeGoogleRedirect(): Promise<void> {
   if (result) await finish(result.user);
 }
 
-export async function signInWithEmail(email: string, password: string): Promise<void> {
-  const { user } = await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
-  await finish(user);
+/** "verify" means the email is not confirmed yet: no session is made until it is */
+export type EmailOutcome = "done" | "verify";
+
+/** Asks for the visitor to land back on the site, and falls back to the plain link if the address is not allowed */
+async function sendVerification(user: User, strict: boolean): Promise<void> {
+  try {
+    await sendEmailVerification(user, { url: `${window.location.origin}/` });
+  } catch (error) {
+    try {
+      await sendEmailVerification(user);
+    } catch (second) {
+      if (strict) throw second ?? error;
+    }
+  }
 }
 
-export async function signUpWithEmail(email: string, password: string): Promise<void> {
+export async function signInWithEmail(
+  email: string,
+  password: string,
+): Promise<EmailOutcome> {
+  const { user } = await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
+  if (!user.emailVerified) return "verify";
+  await finish(user);
+  return "done";
+}
+
+export async function signUpWithEmail(
+  email: string,
+  password: string,
+): Promise<EmailOutcome> {
   const { user } = await createUserWithEmailAndPassword(
     getFirebaseAuth(),
     email,
     password,
   );
-  try {
-    await sendEmailVerification(user);
-  } catch {}
+  await sendVerification(user, false);
+  return "verify";
+}
+
+export async function resendVerification(): Promise<void> {
+  const user = getFirebaseAuth().currentUser;
+  if (!user) throw new SessionError();
+  await sendVerification(user, true);
+}
+
+/** True once the email is confirmed and the session is made. The check reads the account fresh from Firebase. */
+export async function confirmVerified(): Promise<boolean> {
+  const user = getFirebaseAuth().currentUser;
+  if (!user) return false;
+  await user.reload();
+  if (!user.emailVerified) return false;
   await finish(user);
+  return true;
+}
+
+export async function abandonVerification(): Promise<void> {
+  await signOut(getFirebaseAuth());
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {

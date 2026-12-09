@@ -21,6 +21,55 @@ function Cell({ label, place, unit }: { label: string; place: Place; unit: strin
   );
 }
 
+function JoinBoards({ handle, onJoined }: { handle: string; onJoined: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function join() {
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/standing", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ on: true }),
+      });
+      if (response.ok) {
+        onJoined();
+        return;
+      }
+      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      setError(data?.error ?? "Could not join the boards.");
+    } catch {
+      setError("Network error. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 border p-3">
+      <p className="text-sm">You are not on the boards.</p>
+      <button
+        type="button"
+        className="btn btn-solid btn-sm"
+        disabled={busy}
+        onClick={() => void join()}
+      >
+        {busy ? "Joining" : "Join the boards"}
+      </button>
+      {error ? (
+        <p role="alert" className="w-full text-sm font-medium">
+          {error}{" "}
+          <Link href={`/u/${handle}`} className="underline underline-offset-4">
+            Go to your profile
+          </Link>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 /** A slim line about the signed-in visitor. The "show me on boards" switch lives in profile settings. */
 export function MyStanding() {
   const { state } = useSession();
@@ -41,6 +90,14 @@ export function MyStanding() {
   }, [signedIn]);
 
   const strip = "flex flex-wrap items-center gap-3 border p-3";
+  const reload = () => {
+    void fetch("/api/standing/me", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((next: Standing | null) => {
+        if (next) setData(next);
+      })
+      .catch(() => {});
+  };
 
   if (state.status === "loading")
     return <div className="h-14 w-full border sm:w-80" aria-hidden />;
@@ -77,16 +134,7 @@ export function MyStanding() {
 
   if (!data) return <div className="h-14 w-full border sm:w-80" aria-hidden />;
 
-  if (!data.boards) {
-    return (
-      <div className={strip}>
-        <p className="text-sm">You are not on the boards.</p>
-        <Link href={`/u/${user.handle}`} className="btn btn-line btn-sm">
-          Your profile
-        </Link>
-      </div>
-    );
-  }
+  if (!data.boards) return <JoinBoards handle={user.handle} onJoined={reload} />;
 
   return (
     <dl className="flex divide-x border">

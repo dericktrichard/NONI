@@ -174,8 +174,9 @@ const SECTIONS: DocSection[] = [
       <p>
         Playing with a character earns you fan points for them: {FAN.hero} when they are
         your tournament fighter and {FAN.team} for each team slot. The top fan of a
-        character wears that character no. 1 fan badge. Leaderboards and fan lists only
-        show players who switch them on, and you can switch them off at any time.
+        character wears that character no. 1 fan badge. Leaderboards and fan lists show
+        players with a public profile. They are on by default, and you can switch them
+        off at any time.
       </p>
     ),
   },

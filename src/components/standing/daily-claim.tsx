@@ -7,6 +7,8 @@ interface ClaimState {
   canClaim: boolean;
   claimAmount: number;
   streak: number;
+  /** Whole hours until a new account's first claim opens, or null when it is open */
+  opensIn: number | null;
 }
 
 export function DailyClaim() {
@@ -19,12 +21,16 @@ export function DailyClaim() {
     let live = true;
     fetch("/api/glaze", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: ClaimState | null) => {
+      .then((data: (Omit<ClaimState, "opensIn"> & { opensAt?: number }) | null) => {
         if (live && data)
           setState({
             canClaim: data.canClaim,
             claimAmount: data.claimAmount,
             streak: data.streak,
+            opensIn:
+              typeof data.opensAt === "number" && data.opensAt > Date.now()
+                ? Math.ceil((data.opensAt - Date.now()) / 3_600_000)
+                : null,
           });
       })
       .catch(() => undefined);
@@ -70,16 +76,18 @@ export function DailyClaim() {
       <div className="min-w-0">
         <p className="eyebrow">Daily Glaze</p>
         <p className="text-muted-foreground mt-1 text-sm">
-          {state.canClaim
-            ? `Claim ${state.claimAmount} Glaze. Day ${state.streak} of your streak.`
-            : `Claimed. Streak day ${state.streak}. Come back tomorrow for more.`}
+          {state.opensIn !== null
+            ? `Your first claim opens in about ${state.opensIn} ${state.opensIn === 1 ? "hour" : "hours"}.`
+            : state.canClaim
+              ? `Claim ${state.claimAmount} Glaze. Day ${state.streak} of your streak.`
+              : `Claimed. Streak day ${state.streak}. Come back tomorrow for more.`}
         </p>
       </div>
-      {state.canClaim ? (
+      {state.canClaim || state.opensIn !== null ? (
         <button
           type="button"
           className="btn btn-solid btn-sm"
-          disabled={busy}
+          disabled={busy || state.opensIn !== null}
           onClick={() => void claim()}
         >
           Claim
