@@ -44,6 +44,7 @@ export async function exportAccount(uid: string) {
       .orderBy("createdAt", "desc"),
     arguments: db.collectionGroup(COL.arguments).where("authorId", "==", uid),
     votes: db.collectionGroup(COL.votes).where("uid", "==", uid),
+    orders: db.collection(COL.orders).where("uid", "==", uid),
   };
 
   const [user, signIn, ...found] = await Promise.all([

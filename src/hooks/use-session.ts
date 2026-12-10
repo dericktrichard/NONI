@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { GOOGLE_REDIRECT_FLAG, OPEN_SIGN_IN } from "@/lib/auth/events";
 import { HINT_KEY, parseHint, serializeHint } from "@/lib/auth/hint";
+import { isPending } from "@/lib/auth/pending";
 
 export type SessionUser = {
   uid: string;
@@ -84,6 +85,15 @@ async function finishRedirect(): Promise<void> {
   }
 }
 
+/** Finishes a sign-up that was waiting for its email link, so coming back from the link needs no second sign-in */
+async function finishVerification(): Promise<void> {
+  if (!isPending()) return;
+  try {
+    const { confirmVerified } = await import("@/lib/auth/client");
+    await confirmVerified();
+  } catch {}
+}
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => {
@@ -101,7 +111,7 @@ export function useSession() {
     started = true;
     const hint = loadHint();
     if (hint) publish({ status: "ready", user: hint });
-    void finishRedirect().then(request).then(publish);
+    void finishRedirect().then(finishVerification).then(request).then(publish);
   }, []);
 
   const refresh = useCallback(async () => {
