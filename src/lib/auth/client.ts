@@ -13,6 +13,8 @@ import {
 import { getFirebaseAuth } from "@/lib/firebase/client";
 import { SessionError } from "@/lib/auth/errors";
 import { GOOGLE_REDIRECT_FLAG } from "@/lib/auth/events";
+import { clearPending, markPending } from "@/lib/auth/pending";
+import { canRedirect } from "@/lib/auth/redirect";
 
 async function exchange(user: User): Promise<void> {
   const idToken = await user.getIdToken(true);
@@ -33,17 +35,27 @@ async function finish(user: User): Promise<void> {
   }
 }
 
-/** Leaves the page for Google and comes back, so there is no popup. A browser with no tab storage cannot remember the trip, so it falls back to the popup. */
+/**
+ * Leaves the page for Google and comes back, so there is no popup. That only works when the sign-in
+ * handler is on this same site, and when the tab can remember the trip. Otherwise it uses the popup.
+ */
 export async function signInWithGoogle(): Promise<void> {
+  const auth = getFirebaseAuth();
   const provider = new GoogleAuthProvider();
-  try {
-    window.sessionStorage.setItem(GOOGLE_REDIRECT_FLAG, "1");
-  } catch {
-    const { user } = await signInWithPopup(getFirebaseAuth(), provider);
-    await finish(user);
-    return;
+  if (canRedirect(auth.config.authDomain, window.location.host)) {
+    let remembered = true;
+    try {
+      window.sessionStorage.setItem(GOOGLE_REDIRECT_FLAG, "1");
+    } catch {
+      remembered = false;
+    }
+    if (remembered) {
+      await signInWithRedirect(auth, provider);
+      return;
+    }
   }
-  await signInWithRedirect(getFirebaseAuth(), provider);
+  const { user } = await signInWithPopup(auth, provider);
+  await finish(user);
 }
 
 /** Called once on the page load after the trip to Google */
@@ -73,7 +85,10 @@ export async function signInWithEmail(
   password: string,
 ): Promise<EmailOutcome> {
   const { user } = await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
-  if (!user.emailVerified) return "verify";
+  if (!user.emailVerified) {
+    markPending();
+    return "verify";
+  }
   await finish(user);
   return "done";
 }
@@ -88,6 +103,7 @@ export async function signUpWithEmail(
     password,
   );
   await sendVerification(user, false);
+  markPending();
   return "verify";
 }
 
@@ -100,14 +116,21 @@ export async function resendVerification(): Promise<void> {
 /** True once the email is confirmed and the session is made. The check reads the account fresh from Firebase. */
 export async function confirmVerified(): Promise<boolean> {
   const user = getFirebaseAuth().currentUser;
-  if (!user) return false;
+  if (!user) {
+    // Another tab may have finished the sign-in already
+    clearPending();
+    const response = await fetch("/api/auth/me", { cache: "no-store" });
+    return response.ok && (await response.json()) !== null;
+  }
   await user.reload();
   if (!user.emailVerified) return false;
   await finish(user);
+  clearPending();
   return true;
 }
 
 export async function abandonVerification(): Promise<void> {
+  clearPending();
   await signOut(getFirebaseAuth());
 }
 

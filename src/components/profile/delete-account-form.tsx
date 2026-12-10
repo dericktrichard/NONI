@@ -46,14 +46,16 @@ export function DeleteAccountForm({ onCancel, onDeleted }: DeleteAccountFormProp
         <div className="border">
           <p className="eyebrow border-b p-3">Deleted</p>
           <p className="p-3">
-            Your profile, handle, Glaze, lists, favourites, fan points and sign-in.
+            Your profile, handle, all Glaze (bought Glaze too), any NONI Plus time, lists,
+            favourites, fan points and sign-in. Payments are not refunded.
           </p>
         </div>
         <div className="border">
           <p className="eyebrow border-b p-3">Kept, with no link to you</p>
           <p className="p-3">
             Your feats, arguments and votes stay in the record so rankings do not move.
-            They no longer point to any person.
+            They no longer point to any person. A record of each payment (item, amount
+            and date) is also kept for accounting, with no name or email.
           </p>
         </div>
       </div>

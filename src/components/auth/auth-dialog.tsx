@@ -39,6 +39,7 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
       setVerifying(false);
       void abandonVerification().catch(() => {});
     }
+    setEmail("");
     setPassword("");
     setShow(false);
     setMessage(null);
@@ -56,6 +57,8 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
         return;
       }
       await onSignedIn();
+      setEmail("");
+      setPassword("");
     } catch (error) {
       const text = describeAuthError(error);
       if (text) setMessage({ kind: "error", text });
@@ -108,6 +111,7 @@ export function AuthDialog({ open, onClose, onSignedIn }: AuthDialogProps) {
 
   async function finishVerify() {
     setVerifying(false);
+    setEmail("");
     setPassword("");
     await onSignedIn();
   }

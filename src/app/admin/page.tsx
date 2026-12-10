@@ -143,6 +143,11 @@ export default async function AdminHome() {
                 title: "Notice",
                 text: "The message under the home navigation.",
               },
+              {
+                href: "/admin/orders",
+                title: "Orders",
+                text: "Payments, refunds and chargebacks.",
+              },
             ].map((tile) => (
               <li key={tile.href}>
                 <Link

@@ -33,7 +33,7 @@ export function ExportData() {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-muted-foreground min-w-0 flex-1 text-sm">
         A copy of your data as a file: profile, Glaze history, favourites, lists, feats,
-        arguments and votes.
+        arguments, votes and purchases.
       </p>
       <button
         type="button"

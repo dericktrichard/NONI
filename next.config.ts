@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { authProxyRewrites } from "./src/lib/firebase/auth-proxy";
+import { buildCsp } from "./src/lib/security/csp";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -40,8 +41,20 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const fresh = [{ key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" }];
+    /** Watches only, until CSP_ENFORCE=1 is set */
+    const csp = {
+      key:
+        process.env.CSP_ENFORCE === "1"
+          ? "Content-Security-Policy"
+          : "Content-Security-Policy-Report-Only",
+      value: buildCsp({
+        imageOrigin: imageHost?.origin ?? null,
+        dev: process.env.NODE_ENV !== "production",
+        preview: process.env.VERCEL_ENV === "preview",
+      }),
+    };
     return [
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", headers: [...securityHeaders, csp] },
       // Firebase loads its sign-in frame from our own domain, so it may be framed by our own pages
       { source: "/__/auth/:path*", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
       { source: "/sw.js", headers: fresh },

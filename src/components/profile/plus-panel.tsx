@@ -5,6 +5,7 @@ import { postJson } from "@/lib/battle/client";
 import type { PlusState } from "@/lib/data/plus";
 import { PLUS } from "@/lib/plus/rules";
 import { BuyPanel } from "./buy-panel";
+import { OrderHistory } from "./order-history";
 
 const date = (ms: number) =>
   new Date(ms).toLocaleDateString("en-GB", {
@@ -141,6 +142,8 @@ export function PlusPanel() {
           )}
 
           <BuyPanel />
+
+          <OrderHistory />
 
           {active ? <Perks /> : null}
         </div>
