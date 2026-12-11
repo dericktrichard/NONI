@@ -5,7 +5,7 @@ import { isPublished } from "@/lib/import/published";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 
-const FAVOURITES = "favourites";
+export const FAVOURITES = "favourites";
 const MAX_FAVOURITES = 50;
 const PROFILE_SHOWN = 12;
 

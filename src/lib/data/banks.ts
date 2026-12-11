@@ -12,8 +12,8 @@ import { PAGE, type Page } from "@/lib/paging/rules";
 import { rankRows, weekKey } from "@/lib/standing/rules";
 import type { BoardRow } from "@/lib/standing/types";
 
-const LEDGER = "ledger";
-const CONTRIBUTORS = "contributors";
+export const LEDGER = "ledger";
+export const CONTRIBUTORS = "contributors";
 const MAX_BANKS = 60;
 const KEEP_MS = 60_000;
 

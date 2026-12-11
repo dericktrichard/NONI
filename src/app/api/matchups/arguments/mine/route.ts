@@ -45,7 +45,7 @@ export async function GET(request: Request) {
       const value = snap.exists ? Number(snap.get("value")) : 0;
       if (value === 1 || value === -1) votes[ids[index]] = value;
     });
-    return reply({ votes });
+    return reply({ votes, own: ids.includes(user.uid) ? user.uid : null });
   } catch (error) {
     console.error("argument mine failed", error);
     return reply({ error: "Something went wrong." }, 500);
