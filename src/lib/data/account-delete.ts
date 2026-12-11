@@ -1,6 +1,7 @@
 import "server-only";
 import { FieldValue } from "firebase-admin/firestore";
 import { removeImageItems } from "@/lib/data/account-images";
+import { cleanUpPlay } from "@/lib/data/account-play";
 import { setBoards } from "@/lib/data/standing";
 import { adminDb } from "@/lib/firebase/admin";
 import { adminAuth } from "@/lib/firebase/admin-auth";
@@ -9,7 +10,7 @@ import { COL } from "@/lib/firebase/paths";
 const BATCH = 400;
 
 /**
- * Removes the person. The log entry holds no id, handle or email: profile, handle, Glaze ledger, favourites, lists, image suggestions and reports, and sign-in.
+ * Removes the person. The log entry holds no id, handle or email: profile, handle, Glaze ledger, favourites (and the fan count they added), fan points, bank contributor rows, lists, image suggestions and reports, and sign-in.
  * Feats, arguments and votes stay. They only hold an opaque id and a pseudonym, and the id
  * no longer points to anyone once the account is gone.
  */
@@ -30,6 +31,7 @@ export async function deleteAccount(uid: string): Promise<{ handle: string | nul
   }
 
   const imageItems = await removeImageItems(uid);
+  const play = await cleanUpPlay(uid);
 
   if (handle !== null) {
     const handleRef = db.collection(COL.handles).doc(handle);
@@ -54,6 +56,9 @@ export async function deleteAccount(uid: string): Promise<{ handle: string | nul
       initiator: "self",
       listsDeleted: lists.size,
       imageItemsDeleted: imageItems,
+      favouritesReleased: play.favourites,
+      fanRowsDeleted: play.fanRows,
+      bankRowsDeleted: play.bankRows,
       at: FieldValue.serverTimestamp(),
     })
     .catch((error) => console.error("account delete log failed", error));

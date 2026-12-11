@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ReportButton } from "@/components/feats/report-button";
+import { OwnArgumentTools } from "@/components/matchups/own-argument-tools";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { OPEN_SIGN_IN } from "@/lib/auth/events";
 import type { ArgumentView } from "@/lib/data/matchup-page";
@@ -23,6 +24,7 @@ const voteButton =
 export function ArgumentList({ items, names, slugs }: ArgumentListProps) {
   const [overrides, setOverrides] = useState<Record<string, Tally>>({});
   const [mine, setMine] = useState<Mine>({});
+  const [ownId, setOwnId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -35,8 +37,10 @@ export function ArgumentList({ items, names, slugs }: ArgumentListProps) {
       cache: "no-store",
     })
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: { votes?: Mine } | null) => {
-        if (active && data?.votes) setMine(data.votes);
+      .then((data: { votes?: Mine; own?: string | null } | null) => {
+        if (!active) return;
+        if (data?.votes) setMine(data.votes);
+        setOwnId(data?.own ?? null);
       })
       .catch(() => undefined);
     return () => {
@@ -145,6 +149,7 @@ export function ArgumentList({ items, names, slugs }: ArgumentListProps) {
                 <p className="eyebrow">
                   Argues for {names[item.side]} / {item.authorName} /{" "}
                   {item.createdAt.slice(0, 10)}
+                  {item.edited ? " / edited" : ""}
                 </p>
                 <p className="mt-2 text-sm whitespace-pre-line">{item.body}</p>
                 <ul className="mt-3 space-y-1">
@@ -163,10 +168,14 @@ export function ArgumentList({ items, names, slugs }: ArgumentListProps) {
                     </li>
                   ))}
                 </ul>
-                <ReportButton
-                  endpoint="/api/matchups/arguments/report"
-                  target={{ a: slugs.a, b: slugs.b, argumentId: item.id }}
-                />
+                {item.id === ownId ? (
+                  <OwnArgumentTools a={slugs.a} b={slugs.b} body={item.body} />
+                ) : (
+                  <ReportButton
+                    endpoint="/api/matchups/arguments/report"
+                    target={{ a: slugs.a, b: slugs.b, argumentId: item.id }}
+                  />
+                )}
               </div>
             </li>
           );

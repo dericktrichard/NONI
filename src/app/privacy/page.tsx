@@ -149,7 +149,8 @@ const SECTIONS: DocSection[] = [
           We keep your data while your account exists. You can delete your account
           yourself from Settings on your profile: type DELETE to confirm, after signing
           in within the last 30 minutes. We then remove your profile, handle, lists,
-          favourites, Glaze history, image suggestions and reports, and sign-in. You can
+          favourites, Glaze history, fan points, bank contributions, image suggestions and
+          reports, and sign-in. You can
           also ask us by email.
         </p>
         <p>

@@ -16,7 +16,7 @@ import {
 } from "@/lib/standing/rules";
 import type { Badge, BoardKey, BoardRow, Standing } from "@/lib/standing/types";
 
-const FANS = "fans";
+export const FANS = "fans";
 const LIMIT = 50;
 export const FIELD: Record<BoardKey, string> = {
   glaze: "glaze",

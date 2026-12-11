@@ -77,7 +77,7 @@ async function note(adminUid: string, action: string, reference: string): Promis
       targetType: "order",
       action,
       reference,
-      moderatorUid: adminUid,
+      actorUid: adminUid,
       at: FieldValue.serverTimestamp(),
     })
     .catch((error) => console.error("order log failed", error));

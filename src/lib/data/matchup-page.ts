@@ -49,6 +49,7 @@ export interface ArgumentView {
   downvotes: number;
   citations: Array<{ characterId: string; featId: string; title: string }>;
   createdAt: string;
+  edited: boolean;
 }
 
 export interface CitableFeat {
@@ -118,6 +119,7 @@ async function fetchArguments(a: string, b: string): Promise<ArgumentView[]> {
             }))
           : [],
         createdAt: created?.toDate ? created.toDate().toISOString() : "",
+        edited: doc.get("editedAt") != null,
       });
     }
     return views;
