@@ -1,0 +1,130 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { FavouriteButton } from "@/components/characters/favourite-button";
+import { Portrait } from "@/components/characters/portrait";
+import { IdolTierBadge } from "@/components/idols/tier-badge";
+import { ReachTable } from "@/components/idols/reach-table";
+import { PageTop } from "@/components/layout/page-top";
+import { ShareButton } from "@/components/share/share-button";
+import { formatAudience } from "@/lib/belief/view";
+import { fetchIdol } from "@/lib/data/idols";
+import { breadcrumbData, jsonLd } from "@/lib/seo/json-ld";
+import { siteUrl } from "@/lib/seo/site-url";
+import { pad2 } from "@/lib/utils";
+
+export const revalidate = 300;
+
+type Props = { params: Promise<{ slug: string }> };
+
+const getIdol = cache(fetchIdol);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const idol = await getIdol(slug);
+  if (!idol) return { title: "Not found", robots: { index: false, follow: false } };
+  const title = `${idol.name}: belief tier and reach`;
+  const description = `${idol.name} (${idol.categoryName}) is ${idol.tier} tier on NONI with about ${formatAudience(idol.audience)} believers, from public audience numbers.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/idols/${slug}` },
+    openGraph: { title, description, siteName: "NONI", type: "website", url: `/idols/${slug}` },
+  };
+}
+
+function Stat({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="bg-background p-4">
+      <dt className="eyebrow">{label}</dt>
+      <dd className="font-display mt-1 text-2xl leading-tight font-semibold tabular-nums wrap-break-word">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+export default async function IdolPage({ params }: Props) {
+  const { slug } = await params;
+  const idol = await getIdol(slug);
+  if (!idol) notFound();
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 pt-6 pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(
+            breadcrumbData(siteUrl(), [
+              { name: "Idols", path: "/idols" },
+              { name: idol.name, path: `/idols/${slug}` },
+            ]),
+          ),
+        }}
+      />
+      <PageTop
+        back={{ href: "/idols", label: "Idols" }}
+        trail={[{ label: "Idols", href: "/idols" }, { label: idol.categoryName }, { label: idol.name }]}
+      />
+
+      <section className="grid grid-cols-[6.5rem_1fr] gap-4 sm:grid-cols-[11rem_1fr] sm:gap-8">
+        <div>
+          <Portrait
+            name={idol.name}
+            src={idol.imageUrl}
+            sizes="176px"
+            priority
+            className="aspect-2/3 w-full"
+          />
+          {idol.imageCredit ? (
+            <p className="eyebrow mt-2 wrap-break-word">Image: {idol.imageCredit}</p>
+          ) : null}
+        </div>
+        <div className="flex min-w-0 flex-col">
+          <p className="eyebrow">{idol.categoryName} / Idols</p>
+          <h1 className="font-display mt-2 text-3xl leading-[0.95] font-semibold tracking-tight sm:text-6xl">
+            {idol.name}
+          </h1>
+          {idol.aliases.length > 0 ? (
+            <p className="text-muted-foreground mt-3 text-sm">Also known as {idol.aliases.join(", ")}</p>
+          ) : null}
+          {idol.summary ? <p className="mt-3 max-w-xl text-sm">{idol.summary}</p> : null}
+          <div className="mt-5 flex flex-wrap items-start gap-2 sm:mt-auto sm:pt-5">
+            <FavouriteButton characterId={idol.id} endpoint="/api/idols/favourite" />
+            <ShareButton
+              title={`${idol.name} on NONI`}
+              text={`${idol.name} is ranked #${idol.rank} among idols on NONI.`}
+              className="btn btn-line btn-sm"
+            />
+          </div>
+        </div>
+      </section>
+
+      <dl className="bg-border mt-6 grid grid-cols-2 gap-px border sm:grid-cols-4">
+        <Stat label="Rank">{pad2(idol.rank)}</Stat>
+        <Stat label="Belief">{idol.score.toLocaleString("en-US")}</Stat>
+        <Stat label="Tier">
+          <IdolTierBadge tier={idol.tier} index={idol.tierIndex} />
+        </Stat>
+        <Stat label="Believers">{formatAudience(idol.audience)}</Stat>
+      </dl>
+
+      <section className="mt-10" aria-label="Where the numbers come from">
+        <h2 className="font-display text-xl font-semibold">Where the numbers come from</h2>
+        <div className="mt-4">
+          <ReachTable reach={idol.reach} />
+        </div>
+        <p className="text-muted-foreground mt-3 text-sm">
+          {idol.points.toLocaleString("en-US")} points from audience
+          {idol.bonus > 0 ? `, plus ${idol.bonus} from NONI favourites` : ""}.
+        </p>
+      </section>
+
+      <p className="text-muted-foreground mt-10 max-w-2xl text-sm">
+        These are public audience counts read from the sources above on the dates shown.
+        Belief is an entertainment ranking of popularity. It is not a statement about the
+        person.
+      </p>
+    </div>
+  );
+}

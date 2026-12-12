@@ -11,7 +11,14 @@ interface FavouriteState {
   fans: number;
 }
 
-export function FavouriteButton({ characterId }: { characterId: string }) {
+/** `endpoint` lets the same button serve idols, whose route has the same shape */
+export function FavouriteButton({
+  characterId,
+  endpoint = "/api/favourites",
+}: {
+  characterId: string;
+  endpoint?: string;
+}) {
   const { state } = useSession();
   const user = state.status === "ready" ? state.user : null;
   const uid = user?.uid ?? null;
@@ -23,7 +30,7 @@ export function FavouriteButton({ characterId }: { characterId: string }) {
   useEffect(() => {
     if (!uid) return;
     let live = true;
-    fetch(`/api/favourites?characterId=${encodeURIComponent(characterId)}`, {
+    fetch(`${endpoint}?characterId=${encodeURIComponent(characterId)}`, {
       cache: "no-store",
     })
       .then((response) => (response.ok ? response.json() : null))
@@ -34,7 +41,7 @@ export function FavouriteButton({ characterId }: { characterId: string }) {
     return () => {
       live = false;
     };
-  }, [uid, characterId]);
+  }, [uid, characterId, endpoint]);
 
   const current = uid ? known : null;
   const favourited = current?.favourited ?? false;
@@ -52,7 +59,7 @@ export function FavouriteButton({ characterId }: { characterId: string }) {
     setBusy(true);
     setNotice(null);
     try {
-      const response = await fetch("/api/favourites", {
+      const response = await fetch(endpoint, {
         method: "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ characterId, value: !favourited }),

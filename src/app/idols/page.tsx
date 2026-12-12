@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import { IdolBoard } from "@/components/idols/idol-board";
+import { TIERS } from "@/lib/belief/rules";
+import { formatAudience } from "@/lib/belief/view";
+import { fetchIdolBoard } from "@/lib/data/idols";
+
+/** One read per ranked idol, at most every ten minutes */
+export const revalidate = 600;
+
+export const metadata: Metadata = {
+  title: "Idols",
+  description:
+    "Singers, bands and creators ranked by belief: how many people follow them, from public audience numbers.",
+  alternates: { canonical: "/idols" },
+};
+
+export default async function IdolsPage() {
+  const items = await fetchIdolBoard();
+
+  return (
+    <IdolBoard items={items}>
+      <section className="mt-16 border-t pt-6" aria-label="How belief works">
+        <h1 className="font-display text-xl font-semibold">How idols are ranked</h1>
+        <p className="text-muted-foreground mt-3 max-w-2xl text-sm">
+          Idols are not fighters. Their power is belief: the more people follow them, the
+          stronger they are. They are ranked only against each other, from public audience
+          numbers.
+        </p>
+        <ul className="text-muted-foreground mt-3 max-w-2xl list-disc space-y-1 pl-5 text-sm">
+          <li>
+            Audience is the biggest platform in full plus a quarter of the others, because
+            the same fan often follows on several.
+          </li>
+          <li>Every tenfold in audience adds 1,000 points.</li>
+          <li>
+            NONI favourites add a small bonus of up to 300 points, so readers cannot lift an
+            idol past a far bigger one.
+          </li>
+          <li>
+            Tiers start at:{" "}
+            {TIERS.map((tier) =>
+              tier.from === 0
+                ? `${tier.name}`
+                : `${tier.name} ${formatAudience(Math.round(10 ** (tier.from / 1000)))}`,
+            ).join(", ")}
+            .
+          </li>
+        </ul>
+      </section>
+    </IdolBoard>
+  );
+}

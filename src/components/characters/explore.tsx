@@ -2,19 +2,23 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { ChevronLeft } from "lucide-react";
+import { hasSubcategories } from "@/config/media";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { CharacterPage } from "@/lib/data/summary";
 import {
   exploreHref,
   facetKey,
+  parentOf,
   parseExplore,
   stateHref,
   type View,
 } from "@/lib/explore/params";
 import { cn } from "@/lib/utils";
+import { takeOverviewScroll } from "@/lib/explore/arrive";
 import { ExploreFilterBar, ExploreToolbar, type ChipKey } from "./explore-controls";
 import { ExploreResults } from "./explore-results";
+import { SubcategoryBar } from "./subcategory-bar";
 
 interface ExploreProps {
   hero: React.ReactNode;
@@ -34,6 +38,16 @@ export function Explore({ hero, overview, initial }: ExploreProps) {
   const state = useMemo(() => parseExplore(params), [params]);
   const { mode, facet, view } = state;
   const toOverview = useRef(false);
+  const router = useRouter();
+
+  // Arriving from another page (Idols) asks for the same spot the Overview chip scrolls to
+  useEffect(() => {
+    if (!takeOverviewScroll()) return;
+    const frame = requestAnimationFrame(() =>
+      document.getElementById("overview-start")?.scrollIntoView({ block: "start" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     if (mode !== "overview" || !toOverview.current) return;
@@ -41,16 +55,17 @@ export function Explore({ hero, overview, initial }: ExploreProps) {
     document.getElementById("overview-start")?.scrollIntoView({ block: "start" });
   }, [mode]);
 
+  const parent = parentOf(state);
   const active: ChipKey | null =
     mode === "overview"
       ? "overview"
-      : facet.kind === "media"
-        ? facet.media
-        : facet.kind === "all"
-          ? "all"
-          : null;
+      : (parent ?? (facet.kind === "all" ? "all" : null));
 
   function select(key: ChipKey) {
+    if (key === "idols") {
+      router.push("/idols");
+      return;
+    }
     const href =
       key === "overview"
         ? "/"
@@ -59,6 +74,13 @@ export function Explore({ hero, overview, initial }: ExploreProps) {
           : exploreHref({ media: key }, view);
     if (key === "overview") toOverview.current = true;
     go(href, { scroll: key !== "overview" });
+  }
+
+  function chooseSub(id: string | null) {
+    if (!parent) return;
+    go(exploreHref(id ? { media: parent, verse: id } : { media: parent }, view), {
+      scroll: false,
+    });
   }
 
   function chooseTier(group: number | null) {
@@ -113,6 +135,14 @@ export function Explore({ hero, overview, initial }: ExploreProps) {
           onSelect={select}
           onView={changeView}
         />
+        {mode === "list" && parent && hasSubcategories(parent) ? (
+          <SubcategoryBar
+            key={parent}
+            media={parent}
+            active={facet.kind === "verse" ? facet.verseId : null}
+            onSelect={chooseSub}
+          />
+        ) : null}
 
         <div
           id="overview-start"

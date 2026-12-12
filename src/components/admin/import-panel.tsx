@@ -8,7 +8,7 @@ import type { PlannedFeat } from "@/lib/import/feats";
 import type { PlannedRow } from "@/lib/import/rows";
 import { cn } from "@/lib/utils";
 
-type Kind = "characters" | "feats";
+type Kind = "characters" | "feats" | "idols";
 type Status = "new" | "exists" | "invalid";
 
 interface Line {
@@ -59,12 +59,21 @@ const KINDS: Record<
     doneLabel: "See them in the queue",
     commit: (count) => (count > 0 ? `Import ${count} as pending feats` : "Import"),
   },
+  idols: {
+    label: "Idols",
+    endpoint: "/api/admin/idols/import",
+    newLabel: "New draft",
+    done: (count) => `Created ${count} idol drafts.`,
+    doneHref: "/admin/import?tab=idols",
+    doneLabel: "Import more",
+    commit: (count) => (count > 0 ? `Import ${count} as drafts` : "Import"),
+  },
 };
 
 const STEPS = ["Choose a file", "Preview", "Import"];
 
 function toLine(kind: Kind, item: PlannedRow | PlannedFeat): Line {
-  if (kind === "characters") {
+  if (kind !== "feats") {
     const row = item as PlannedRow;
     return {
       index: row.index,
@@ -355,6 +364,9 @@ export function ImportPanel({ initial }: { initial: Kind }) {
       </div>
       <div className={cn(kind !== "feats" && "hidden")}>
         <ImportTab kind="feats" />
+      </div>
+      <div className={cn(kind !== "idols" && "hidden")}>
+        <ImportTab kind="idols" />
       </div>
     </div>
   );
