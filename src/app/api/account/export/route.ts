@@ -4,7 +4,12 @@ import { guardRequest, type Rule } from "@/lib/security/guard";
 
 export const runtime = "nodejs";
 
-const RULE: Rule = { scope: "account-export", limit: 3, windowMs: 60 * 60_000 };
+const RULE: Rule = {
+  scope: "account-export",
+  limit: 3,
+  windowMs: 60 * 60_000,
+  allowUnverified: true,
+};
 
 export async function POST(request: Request) {
   const checked = await guardRequest(request, RULE);

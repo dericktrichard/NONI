@@ -16,6 +16,7 @@
     "plus": "tsx --env-file=.env.local scripts/plus.ts",
     "boards": "tsx --conditions=react-server --env-file=.env.local scripts/boards.ts",
     "order": "tsx --conditions=react-server --env-file=.env.local scripts/order.ts",
+    "orphans": "tsx --conditions=react-server --env-file=.env.local scripts/orphans.ts",
     "wipe": "tsx --env-file=.env.local scripts/wipe-characters.ts",
     "backup": "tsx --env-file=.env.local scripts/backup.ts",
     "codes": "tsx --env-file=.env.local scripts/codes.ts",

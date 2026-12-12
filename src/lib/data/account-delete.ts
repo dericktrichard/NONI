@@ -6,6 +6,7 @@ import { setBoards } from "@/lib/data/standing";
 import { adminDb } from "@/lib/firebase/admin";
 import { adminAuth } from "@/lib/firebase/admin-auth";
 import { COL } from "@/lib/firebase/paths";
+import { deleteUserImage } from "@/lib/storage/r2";
 
 const BATCH = 400;
 
@@ -40,6 +41,16 @@ export async function deleteAccount(uid: string): Promise<{ handle: string | nul
   }
 
   await db.recursiveDelete(userRef);
+
+  /* Uploaded pictures are files too, and are public by address, so they go with the account */
+  for (const field of ["avatarKey", "bannerKey"]) {
+    const held = user.get(field);
+    if (typeof held === "string") {
+      await deleteUserImage(held).catch((error) =>
+        console.error("account image delete failed", error),
+      );
+    }
+  }
 
   const auth = adminAuth();
   await auth.revokeRefreshTokens(uid).catch(() => undefined);
