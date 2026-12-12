@@ -6,6 +6,7 @@ import { isSameOrigin } from "@/lib/security/origin";
 import { consume } from "@/lib/security/rate-limit";
 import { createMemoryLimiter } from "@/lib/security/rate-limit-core";
 import { hasRole } from "@/lib/security/roles";
+import { blocksUnverified } from "@/lib/security/verified";
 import { getSessionUser, readSession } from "@/lib/security/session";
 
 export interface Rule {
@@ -13,6 +14,8 @@ export interface Rule {
   limit: number;
   windowMs: number;
   role?: "moderator" | "admin";
+  /** Only for actions on the person's own data, such as downloading or deleting it */
+  allowUnverified?: boolean;
 }
 
 export type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
@@ -39,7 +42,8 @@ export async function guardRequest(request: Request, rule: Rule): Promise<Checke
     return fail(503, "The sign-in check is slow right now. Try again in a moment.", 5);
   if (session.status === "none") return fail(401, "Sign in required.");
   const user = session.user;
-  if (user.email_verified !== true) return fail(403, "Verify your email first.");
+  if (blocksUnverified(user.email_verified, rule.allowUnverified))
+    return fail(403, "Verify your email first.");
   if (rule.role && !hasRole(user, rule.role)) return fail(403, "Forbidden.");
 
   try {

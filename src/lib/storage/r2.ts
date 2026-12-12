@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { AwsClient } from "aws4fetch";
 import { getR2Env } from "@/lib/env.r2";
+import { parseList, type StoredObject } from "@/lib/storage/orphans";
 
 const USER_KEY = /^users\/[A-Za-z0-9_-]+\/(avatar|banner)\/[0-9a-f]{20}\.webp$/;
 const CHARACTER_KEY = /^characters\/[a-z0-9]+(?:-[a-z0-9]+)*\/[0-9a-f]{20}\.webp$/;
@@ -67,3 +68,25 @@ export const deleteUserImage = (url: string) => remove(url, USER_KEY);
 
 /** Deletes a character image this app stored. Any other address is ignored. */
 export const deleteCharacterImage = (url: string) => remove(url, CHARACTER_KEY);
+
+/** Every image file this app stored, for the orphan sweep */
+export async function listStored(): Promise<StoredObject[]> {
+  const { env, client } = connect();
+  const base = `https://${env.accountId}.r2.cloudflarestorage.com/${env.bucket}`;
+  const found: StoredObject[] = [];
+
+  for (const prefix of ["characters/", "users/"]) {
+    let token: string | null = null;
+    do {
+      const query = new URLSearchParams({ "list-type": "2", prefix, "max-keys": "1000" });
+      if (token) query.set("continuation-token", token);
+      const signed = await client.sign(`${base}?${query}`, { method: "GET" });
+      const response = await fetch(signed.url, { headers: signed.headers });
+      if (!response.ok) throw new Error(`R2 list failed with status ${response.status}`);
+      const page = parseList(await response.text());
+      found.push(...page.objects);
+      token = page.next;
+    } while (token);
+  }
+  return found;
+}

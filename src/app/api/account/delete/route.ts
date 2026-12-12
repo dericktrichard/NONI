@@ -9,7 +9,12 @@ import { deleteAccountSchema, signedInRecently } from "@/lib/validation/account"
 export const runtime = "nodejs";
 
 const NO_STORE = { "Cache-Control": "no-store" };
-const RULE: Rule = { scope: "account-delete", limit: 3, windowMs: 60 * 60_000 };
+const RULE: Rule = {
+  scope: "account-delete",
+  limit: 3,
+  windowMs: 60 * 60_000,
+  allowUnverified: true,
+};
 
 const refuse = (status: number, error: string) =>
   NextResponse.json({ error }, { status, headers: NO_STORE });
