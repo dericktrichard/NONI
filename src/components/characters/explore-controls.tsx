@@ -8,7 +8,7 @@ import { OPEN_SEARCH } from "@/lib/ui/events";
 import { cn } from "@/lib/utils";
 import type { MediaType } from "@/types/character";
 
-export type ChipKey = "overview" | "all" | MediaType;
+export type ChipKey = "overview" | "all" | MediaType | "idols";
 
 /** Strongest first: Boundless, Extradimensional, Multiversal, Cosmic, and so on down */
 const TIER_OPTIONS = Object.entries(TIER_GROUPS)
@@ -19,11 +19,17 @@ const ACTIVE =
   "border-foreground bg-foreground text-background [box-shadow:inset_0_-2px_0_var(--color-accent)]";
 
 interface ToolbarProps {
-  tier: number | null;
-  onTier: (group: number | null) => void;
+  tier?: number | null;
+  /** Left out where power scales do not apply, like idols */
+  onTier?: (group: number | null) => void;
+  label?: string;
 }
 
-export function ExploreToolbar({ tier, onTier }: ToolbarProps) {
+export function ExploreToolbar({
+  tier = null,
+  onTier,
+  label = "Search characters or verses",
+}: ToolbarProps) {
   return (
     <div className="flex flex-col gap-2 pb-3 sm:flex-row">
       <button
@@ -32,31 +38,33 @@ export function ExploreToolbar({ tier, onTier }: ToolbarProps) {
         className="text-muted-foreground hover:border-foreground hover:text-foreground flex h-11 min-w-0 shrink-0 items-center gap-3 border px-3 text-left text-sm transition-colors sm:flex-1"
       >
         <Search className="size-4 shrink-0" aria-hidden />
-        <span className="flex-1 truncate">Search characters or verses</span>
+        <span className="flex-1 truncate">{label}</span>
         <kbd className="eyebrow hidden border px-1.5 sm:block">/</kbd>
       </button>
 
-      <div className="relative shrink-0 sm:w-56">
-        <select
-          value={tier === null ? "" : String(tier)}
-          onChange={(event) =>
-            onTier(event.target.value === "" ? null : Number(event.target.value))
-          }
-          aria-label="Filter by power scale"
-          className="bg-background focus:border-foreground h-11 w-full appearance-none border pr-10 pl-3 text-sm outline-none"
-        >
-          <option value="">All power scales</option>
-          {TIER_OPTIONS.map(({ group, name }) => (
-            <option key={group} value={group}>
-              {`Tier ${group}: ${name}`}
-            </option>
-          ))}
-        </select>
-        <ChevronDown
-          className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2"
-          aria-hidden
-        />
-      </div>
+      {onTier ? (
+        <div className="relative shrink-0 sm:w-56">
+          <select
+            value={tier === null ? "" : String(tier)}
+            onChange={(event) =>
+              onTier(event.target.value === "" ? null : Number(event.target.value))
+            }
+            aria-label="Filter by power scale"
+            className="bg-background focus:border-foreground h-11 w-full appearance-none border pr-10 pl-3 text-sm outline-none"
+          >
+            <option value="">All power scales</option>
+            {TIER_OPTIONS.map(({ group, name }) => (
+              <option key={group} value={group}>
+                {`Tier ${group}: ${name}`}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2"
+            aria-hidden
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -73,6 +81,7 @@ const CHIPS: Array<{ key: ChipKey; label: string }> = [
   { key: "overview", label: "Overview" },
   { key: "all", label: "All" },
   ...MEDIA_TYPES.map((type) => ({ key: type as ChipKey, label: MEDIA_LABELS[type] })),
+  { key: "idols", label: "Idols" },
 ];
 
 /** Floats just under the nav while scrolling: where to look, and how to lay it out */

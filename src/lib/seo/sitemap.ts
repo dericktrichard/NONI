@@ -6,6 +6,7 @@ export const STATIC_PATHS = [
   "/leaderboard",
   "/matchups",
   "/play",
+  "/idols",
   "/about",
   "/privacy",
   "/terms",
@@ -14,9 +15,17 @@ export const STATIC_PATHS = [
 
 /** The sitemap standard allows 50,000 addresses; we stay well under it */
 export const MAX_CHARACTERS = 5000;
+export const MAX_IDOLS = 1000;
 
-export function buildSitemap(base: string, slugs: readonly string[]): MetadataRoute.Sitemap {
-  const unique = [...new Set(slugs.filter((slug) => slug.length > 0))].slice(0, MAX_CHARACTERS);
+const clean = (slugs: readonly string[], max: number) =>
+  [...new Set(slugs.filter((slug) => slug.length > 0))].slice(0, max);
+
+export function buildSitemap(
+  base: string,
+  slugs: readonly string[],
+  idolSlugs: readonly string[] = [],
+): MetadataRoute.Sitemap {
+  const unique = clean(slugs, MAX_CHARACTERS);
   return [
     ...STATIC_PATHS.map((path) => ({
       url: base + path,
@@ -25,6 +34,10 @@ export function buildSitemap(base: string, slugs: readonly string[]): MetadataRo
     ...unique.map((slug) => ({
       url: base + "/characters/" + encodeURIComponent(slug),
       priority: 0.8,
+    })),
+    ...clean(idolSlugs, MAX_IDOLS).map((slug) => ({
+      url: base + "/idols/" + encodeURIComponent(slug),
+      priority: 0.7,
     })),
   ];
 }

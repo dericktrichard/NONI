@@ -3,6 +3,7 @@ import type { DocumentSnapshot } from "firebase-admin/firestore";
 import { bankSlugFromReason, chunk } from "@/lib/account/cleanup";
 import { CONTRIBUTORS, LEDGER } from "@/lib/data/banks";
 import { FAVOURITES } from "@/lib/data/favourites";
+import { IDOL_FAVOURITES } from "@/lib/data/idol-favourites";
 import { FANS } from "@/lib/data/standing";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
@@ -31,6 +32,25 @@ async function releaseFavourites(uid: string): Promise<number> {
         if (!character.exists) continue;
         const fans = Number(character.get("fanCount")) || 0;
         tx.update(character.ref, { fanCount: Math.max(0, fans - 1) });
+      }
+    });
+  }
+  return snap.size;
+}
+
+/** Same for idols: each favourite counted one believer toward the capped bonus */
+async function releaseIdolFavourites(uid: string): Promise<number> {
+  const db = adminDb();
+  const snap = await db.collection(COL.users).doc(uid).collection(IDOL_FAVOURITES).get();
+  for (const part of chunk(snap.docs, FAVOURITE_CHUNK)) {
+    await db.runTransaction(async (tx) => {
+      const idols = await Promise.all(
+        part.map((doc) => tx.get(db.collection(COL.idols).doc(doc.id))),
+      );
+      for (const idol of idols) {
+        if (!idol.exists) continue;
+        const fans = Number(idol.get("favourites")) || 0;
+        tx.update(idol.ref, { favourites: Math.max(0, fans - 1) });
       }
     });
   }
@@ -89,7 +109,9 @@ export async function cleanUpPlay(uid: string): Promise<PlayCleanup> {
       return 0;
     });
   return {
-    favourites: await step("favourites", () => releaseFavourites(uid)),
+    favourites:
+      (await step("favourites", () => releaseFavourites(uid))) +
+      (await step("idol favourites", () => releaseIdolFavourites(uid))),
     fanRows: await step("fans", () => removeFanRows(uid)),
     bankRows: await step("banks", () => removeBankRows(uid)),
   };

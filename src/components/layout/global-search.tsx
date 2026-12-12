@@ -7,8 +7,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Portrait } from "@/components/characters/portrait";
 import { TierBadge } from "@/components/characters/tier-badge";
+import { IdolTierBadge } from "@/components/idols/tier-badge";
 import { ProfileAvatar } from "@/components/profile/banner";
 import { useCharacterSearch } from "@/hooks/use-character-search";
+import { useIdolSearch } from "@/hooks/use-idol-search";
 import { usePeopleSearch } from "@/hooks/use-people-search";
 import { peopleTerm } from "@/lib/people/term";
 import { OPEN_SEARCH } from "@/lib/ui/events";
@@ -19,6 +21,7 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
   const router = useRouter();
   const { change, results, list, failed } = useCharacterSearch();
   const { people, search } = usePeopleSearch();
+  const { idols, find } = useIdolSearch();
   const [typed, setTyped] = useState("");
   const [active, setActive] = useState(0);
 
@@ -27,17 +30,21 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
   const shared = sharedEntities(characters);
   const targets = [
     ...characters.map((c) => `/characters/${c.id}`),
+    ...idols.map((i) => `/idols/${i.id}`),
     ...people.map((p) => `/u/${p.handle}`),
   ];
   const noCharacters = !mention && results !== null && results.length === 0;
   const empty =
-    people.length === 0 && (mention ? peopleTerm(typed) !== null : noCharacters);
+    people.length === 0 &&
+    idols.length === 0 &&
+    (mention ? peopleTerm(typed) !== null : noCharacters);
 
   function onChange(value: string) {
     setActive(0);
     setTyped(value);
     change(value.trim().startsWith("@") ? "" : value);
     search(value);
+    find(mention ? "" : value);
   }
 
   function onKeyDown(event: React.KeyboardEvent) {
@@ -67,8 +74,8 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
           maxLength={60}
-          placeholder="Search characters, verses or @people"
-          aria-label="Search characters, verses or people"
+          placeholder="Search characters, idols or @people"
+          aria-label="Search characters, idols or people"
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="search"
@@ -131,19 +138,61 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
             </>
           ) : null}
 
+          {idols.length > 0 ? (
+            <>
+              <p className={cn("eyebrow border-b px-4 py-2", characters.length > 0 && "border-t")}>
+                Idols
+              </p>
+              <ul className="divide-y">
+                {idols.map((idol, index) => {
+                  const position = characters.length + index;
+                  return (
+                    <li key={idol.id}>
+                      <Link
+                        href={`/idols/${idol.id}`}
+                        onClick={onDone}
+                        onMouseEnter={() => setActive(position)}
+                        className={cn(
+                          "flex items-center gap-3 p-3",
+                          position === active && "bg-muted",
+                        )}
+                      >
+                        <Portrait
+                          name={idol.name}
+                          src={idol.imageUrl}
+                          sizes="40px"
+                          className="aspect-2/3 w-9 shrink-0"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="font-display block truncate text-base font-semibold">
+                            {idol.name}
+                          </span>
+                          <span className="eyebrow block truncate">
+                            {idol.categoryName} / Idols
+                          </span>
+                        </span>
+                        <IdolTierBadge tier={idol.tier} index={idol.tierIndex} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ) : null}
+
           {people.length > 0 ? (
             <>
               <p
                 className={cn(
                   "eyebrow border-b px-4 py-2",
-                  characters.length > 0 && "border-t",
+                  (characters.length > 0 || idols.length > 0) && "border-t",
                 )}
               >
                 People
               </p>
               <ul className="divide-y">
                 {people.map((person, index) => {
-                  const position = characters.length + index;
+                  const position = characters.length + idols.length + index;
                   return (
                     <li key={person.handle}>
                       <Link

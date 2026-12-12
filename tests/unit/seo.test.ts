@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { robotsRules } from "@/lib/seo/robots";
 import { siteUrl } from "@/lib/seo/site-url";
-import { MAX_CHARACTERS, buildSitemap } from "@/lib/seo/sitemap";
+import { MAX_CHARACTERS, MAX_IDOLS, buildSitemap } from "@/lib/seo/sitemap";
 
 describe("siteUrl", () => {
   it("strips trailing slashes and falls back to localhost", () => {
@@ -43,5 +43,17 @@ describe("buildSitemap", () => {
     const many = Array.from({ length: MAX_CHARACTERS + 10 }, (_, i) => "c" + i);
     const urls = buildSitemap("https://n.example", many).filter((e) => e.url.includes("/characters/"));
     expect(urls).toHaveLength(MAX_CHARACTERS);
+  });
+  it("lists the idol ranking and each idol once", () => {
+    const urls = buildSitemap("https://n.example", ["a"], ["zed", "zed", ""]).map((e) => e.url);
+    expect(urls).toContain("https://n.example/idols");
+    expect(urls.filter((u) => u.endsWith("/idols/zed"))).toHaveLength(1);
+    expect(urls.some((u) => u.endsWith("/idols/"))).toBe(false);
+  });
+  it("has no idol pages when there are none, and caps them", () => {
+    expect(buildSitemap("https://n.example", ["a"]).some((e) => e.url.includes("/idols/"))).toBe(false);
+    const many = Array.from({ length: MAX_IDOLS + 5 }, (_, i) => "i" + i);
+    const urls = buildSitemap("https://n.example", [], many).filter((e) => e.url.includes("/idols/"));
+    expect(urls).toHaveLength(MAX_IDOLS);
   });
 });

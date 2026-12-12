@@ -19,10 +19,10 @@ export default async function AdminImportPage({
     <>
       <AdminHeader
         title="Import"
-        text="Add many characters or feats from a JSON file. Preview shows what would happen and writes nothing. Characters arrive as unranked drafts and feats arrive as pending, never verified."
+        text="Add many characters, feats or idols from a JSON file. Preview shows what would happen and writes nothing. Characters and idols arrive as unpublished drafts and feats arrive as pending, never verified."
       />
       <ExportCharacters />
-      <ImportPanel initial={tab === "feats" ? "feats" : "characters"} />
+      <ImportPanel initial={tab === "feats" || tab === "idols" ? tab : "characters"} />
     </>
   );
 }

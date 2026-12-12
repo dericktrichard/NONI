@@ -6,7 +6,7 @@ import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 
 export const FAVOURITES = "favourites";
-const MAX_FAVOURITES = 50;
+export const MAX_FAVOURITES = 50;
 const PROFILE_SHOWN = 12;
 
 export interface FavouriteCard {

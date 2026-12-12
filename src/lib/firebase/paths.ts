@@ -26,6 +26,8 @@ export const COL = {
   imageSubmissions: "characterImageSubmissions",
   /** Payment orders. Server-only, so the default deny applies. */
   orders: "orders",
+  /** Idols ranked by belief (audience). Server-only, so the default deny applies. */
+  idols: "idols",
 } as const;
 
 /** Canonical matchup ID: the same pair always maps to the same document */
