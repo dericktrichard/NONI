@@ -72,7 +72,7 @@ export function Footer() {
             <InstallButton />
             <p className="eyebrow flex items-center gap-2">
               <span className="bg-accent size-1.5" aria-hidden />
-              Beta
+              Live
             </p>
           </div>
         </div>

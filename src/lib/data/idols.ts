@@ -75,6 +75,7 @@ export async function rerankIdols(db: Firestore = adminDb()): Promise<{ total: n
       name: String(doc.get("name") ?? doc.id),
       reach: readReach(doc.get("reach")),
       favourites: Number(doc.get("favourites")) || 0,
+      doubts: Number(doc.get("doubts")) || 0,
       rank: typeof doc.get("beliefRank") === "number" ? (doc.get("beliefRank") as number) : null,
       score: typeof doc.get("score") === "number" ? (doc.get("score") as number) : null,
     }));

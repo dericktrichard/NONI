@@ -2,6 +2,8 @@
  * Belief: an idol's power is how many people believe in them. Fixed rules, so the same numbers always give the same place.
  * Idols are ranked only against each other and never enter the fighter rankings, matchups or battles.
  */
+import { doubtPenalty } from "@/lib/belief/doubt";
+
 export const PLATFORMS = [
   "youtube",
   "tiktok",
@@ -81,11 +83,15 @@ export interface Belief {
   tier: string;
 }
 
-export function beliefOf(reach: readonly { count: number }[], favourites = 0): Belief {
+export function beliefOf(
+  reach: readonly { count: number }[],
+  favourites = 0,
+  doubts = 0,
+): Belief {
   const audience = Math.round(audienceOf(reach));
   const points = pointsOf(audience);
   const bonus = noniBonus(favourites);
-  const score = points + bonus;
+  const score = points + bonus - doubtPenalty(points + bonus, favourites, doubts);
   const { index, name } = tierFor(score);
   return { audience, points, bonus, score, tierIndex: index, tier: name };
 }

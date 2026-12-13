@@ -7,7 +7,10 @@ import { IdolTierBadge } from "@/components/idols/tier-badge";
 import { ReachTable } from "@/components/idols/reach-table";
 import { PageTop } from "@/components/layout/page-top";
 import { ShareButton } from "@/components/share/share-button";
+import { DoubtButton } from "@/components/idols/doubt-button";
+import { DOUBT, doubtPenalty } from "@/lib/belief/doubt";
 import { formatAudience } from "@/lib/belief/view";
+import { getDoubtCount } from "@/lib/data/idol-doubts";
 import { fetchIdol } from "@/lib/data/idols";
 import { breadcrumbData, jsonLd } from "@/lib/seo/json-ld";
 import { siteUrl } from "@/lib/seo/site-url";
@@ -48,6 +51,8 @@ export default async function IdolPage({ params }: Props) {
   const { slug } = await params;
   const idol = await getIdol(slug);
   if (!idol) notFound();
+  const doubts = await getDoubtCount(slug);
+  const penalty = doubtPenalty(idol.points + idol.bonus, idol.favourites, doubts);
 
   return (
     <div className="mx-auto max-w-5xl px-4 pt-6 pb-24">
@@ -77,7 +82,22 @@ export default async function IdolPage({ params }: Props) {
             className="aspect-2/3 w-full"
           />
           {idol.imageCredit ? (
-            <p className="eyebrow mt-2 wrap-break-word">Image: {idol.imageCredit}</p>
+            <p className="eyebrow mt-2 wrap-break-word">
+              Image: {idol.imageCredit}
+              {idol.imageSource ? (
+                <>
+                  {" "}
+                  <a
+                    href={idol.imageSource}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="underline underline-offset-4"
+                  >
+                    Source
+                  </a>
+                </>
+              ) : null}
+            </p>
           ) : null}
         </div>
         <div className="flex min-w-0 flex-col">
@@ -91,6 +111,7 @@ export default async function IdolPage({ params }: Props) {
           {idol.summary ? <p className="mt-3 max-w-xl text-sm">{idol.summary}</p> : null}
           <div className="mt-5 flex flex-wrap items-start gap-2 sm:mt-auto sm:pt-5">
             <FavouriteButton characterId={idol.id} endpoint="/api/idols/favourite" />
+            <DoubtButton slug={idol.id} />
             <ShareButton
               title={`${idol.name} on NONI`}
               text={`${idol.name} is ranked #${idol.rank} among idols on NONI.`}
@@ -117,6 +138,22 @@ export default async function IdolPage({ params }: Props) {
         <p className="text-muted-foreground mt-3 text-sm">
           {idol.points.toLocaleString("en-US")} points from audience
           {idol.bonus > 0 ? `, plus ${idol.bonus} from NONI favourites` : ""}.
+        </p>
+      </section>
+
+      <section className="mt-10" aria-label="Doubt">
+        <h2 className="font-display text-xl font-semibold">Doubt</h2>
+        <p className="text-muted-foreground mt-2 max-w-2xl text-sm">
+          Players can doubt an idol. It is the opposite of belief, and it can lower the score by
+          at most {Math.round(DOUBT.cap * 100)}%, so it can never erase a real audience.{" "}
+          {doubts === 0
+            ? "Nobody has doubted this idol yet."
+            : `${doubts} ${doubts === 1 ? "player doubts" : "players doubt"} ${idol.name}${penalty > 0 ? `, which takes about ${penalty.toLocaleString("en-US")} points off belief` : ""}.`}{" "}
+          Doubt is counted at the daily recount, and it has no comments, only a count.
+        </p>
+        <p className="text-muted-foreground mt-2 max-w-2xl text-xs">
+          The idea of belief that fear can weaken is inspired by the trust and fear values in the
+          donghua To Be Hero X. NONI is not affiliated with it.
         </p>
       </section>
 

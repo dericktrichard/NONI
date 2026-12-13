@@ -13,6 +13,7 @@ import { OwnerTools } from "@/components/profile/owner-tools";
 import { ProfileTitle } from "@/components/profile/profile-title";
 import { ReportImageButton } from "@/components/profile/report-image-button";
 import { SectionLabel } from "@/components/profile/section-label";
+import { StaffTag } from "@/components/profile/staff-tag";
 import { Badges } from "@/components/standing/badges";
 import { GlazePanel } from "@/components/standing/glaze-panel";
 import { getActivityStats, listOwnFeats, uidForHandle } from "@/lib/data/activity";
@@ -137,6 +138,7 @@ export default async function ProfilePage({ params }: Props) {
             <div className="min-w-0 flex-1 pt-2">
               <h1 className="truncate font-mono text-sm leading-tight tracking-wider lowercase sm:text-base">
                 @{profile.handle}
+                {profile.staff ? <StaffTag role={profile.staff} /> : null}
               </h1>
               <ProfileTitle look={profile.look} />
               {profile.bio ? <Bio text={profile.bio} /> : null}
