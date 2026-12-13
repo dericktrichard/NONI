@@ -3,6 +3,8 @@ import { IdolBoard } from "@/components/idols/idol-board";
 import { TIERS } from "@/lib/belief/rules";
 import { formatAudience } from "@/lib/belief/view";
 import { fetchIdolBoard } from "@/lib/data/idols";
+import { itemListData, jsonLd } from "@/lib/seo/json-ld";
+import { siteUrl } from "@/lib/seo/site-url";
 
 /** One read per ranked idol, at most every ten minutes */
 export const revalidate = 600;
@@ -18,7 +20,19 @@ export default async function IdolsPage() {
   const items = await fetchIdolBoard();
 
   return (
-    <IdolBoard items={items}>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(
+            itemListData(
+              siteUrl(),
+              items.slice(0, 20).map((idol) => ({ name: idol.name, path: `/idols/${idol.id}` })),
+            ),
+          ),
+        }}
+      />
+      <IdolBoard items={items}>
       <section className="mt-16 border-t pt-6" aria-label="How belief works">
         <h1 className="font-display text-xl font-semibold">How idols are ranked</h1>
         <p className="text-muted-foreground mt-3 max-w-2xl text-sm">
@@ -47,6 +61,7 @@ export default async function IdolsPage() {
           </li>
         </ul>
       </section>
-    </IdolBoard>
+      </IdolBoard>
+    </>
   );
 }
