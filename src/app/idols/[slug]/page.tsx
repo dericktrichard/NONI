@@ -12,7 +12,7 @@ import { DOUBT, doubtPenalty } from "@/lib/belief/doubt";
 import { formatAudience } from "@/lib/belief/view";
 import { getDoubtCount } from "@/lib/data/idol-doubts";
 import { fetchIdol } from "@/lib/data/idols";
-import { breadcrumbData, jsonLd } from "@/lib/seo/json-ld";
+import { breadcrumbData, idolData, jsonLd } from "@/lib/seo/json-ld";
 import { siteUrl } from "@/lib/seo/site-url";
 import { pad2 } from "@/lib/utils";
 
@@ -66,6 +66,10 @@ export default async function IdolPage({ params }: Props) {
             ]),
           ),
         }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(idolData(siteUrl(), idol)) }}
       />
       <PageTop
         back={{ href: "/idols", label: "Idols" }}
