@@ -32,6 +32,7 @@ export async function exportAccount(uid: string) {
   const queries: Record<string, Query> = {
     glazeLedger: userRef.collection("ledger").orderBy("createdAt", "desc"),
     favourites: userRef.collection("favourites"),
+    idolFavourites: userRef.collection("idolFavourites"),
     notices: userRef.collection("notices"),
     daily: userRef.collection("daily"),
     lists: db.collection(COL.lists).where("ownerUid", "==", uid),
