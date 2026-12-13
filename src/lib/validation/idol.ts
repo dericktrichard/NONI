@@ -4,7 +4,7 @@ import { PLATFORMS } from "@/lib/belief/rules";
 import { SLUG_RE } from "@/lib/firebase/paths";
 import { hasHiddenChars } from "@/lib/validation/text";
 
-const text = (min: number, max: number) =>
+export const text = (min: number, max: number) =>
   z
     .string()
     .trim()

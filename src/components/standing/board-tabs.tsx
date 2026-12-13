@@ -12,6 +12,8 @@ import { MyStanding } from "@/components/standing/my-standing";
 import { usePaged } from "@/hooks/use-paged";
 import { useReveal } from "@/hooks/use-reveal";
 import { useSession } from "@/hooks/use-session";
+import type { IdolSummary } from "@/lib/belief/view";
+import type { AuraRow } from "@/lib/data/aura";
 import type { BankRow } from "@/lib/data/banks";
 import type { FanGroup } from "@/lib/data/fan-groups";
 import type { PublicListEntry } from "@/lib/data/public-lists";
@@ -26,6 +28,8 @@ interface Loaded {
   champions?: BoardRow[];
   fans?: Page<FanGroup, number>;
   banks?: Page<BankRow, number>;
+  aura?: Page<AuraRow, number>;
+  idols?: Page<IdolSummary, number>;
   lists?: Page<PublicListEntry, string>;
 }
 
@@ -63,6 +67,18 @@ const TABS: ReadonlyArray<{
     hint: "Fans put Glaze into the banks of the characters they back. Banks never change a ranking.",
   },
   {
+    key: "aura",
+    label: "Aura",
+    unit: "aura",
+    hint: "How much presence a character has, voted by players from 0 to 10. This is not power and never changes a ranking.",
+  },
+  {
+    key: "idols",
+    label: "Idols",
+    unit: "belief",
+    hint: "Real public figures ranked by the size of their audience. Open one to see how the score is built.",
+  },
+  {
     key: "lists",
     label: "Lists",
     unit: "",
@@ -88,6 +104,12 @@ const loadBanksWeek = (offset: number) =>
 const listKey = (entry: PublicListEntry) => entry.list.id;
 const fanKey = (group: FanGroup) => group.slug;
 const bankKey = (row: BankRow) => row.slug;
+const auraKey = (row: AuraRow) => row.slug;
+const idolKey = (row: IdolSummary) => row.id;
+const loadIdols = (offset: number) =>
+  getPage<IdolSummary, number>(`/api/leaderboard/idols?offset=${offset}`);
+const loadAura = (offset: number) =>
+  getPage<AuraRow, number>(`/api/leaderboard/aura?offset=${offset}`);
 
 async function getJson(url: string): Promise<unknown> {
   const response = await fetch(url);
@@ -105,6 +127,10 @@ const fetchBanks = async () =>
   );
 const fetchLists = async () =>
   parsePage<PublicListEntry, string>(await getJson("/api/leaderboard/lists"), "string");
+const fetchAura = async () =>
+  parsePage<AuraRow, number>(await getJson("/api/leaderboard/aura?offset=0"), "number");
+const fetchIdols = async () =>
+  parsePage<IdolSummary, number>(await getJson("/api/leaderboard/idols?offset=0"), "number");
 /** The week view has no server page, so it starts empty and loads its first page when shown */
 const UNLOADED: Page<BankRow, number> = { items: [], next: 0 };
 
@@ -508,6 +534,106 @@ function BanksPanel({ initial }: { initial: Page<BankRow, number> }) {
   );
 }
 
+function AuraPanel({ initial }: { initial: Page<AuraRow, number> }) {
+  const paged = usePaged(initial, loadAura, auraKey);
+  if (paged.items.length === 0 && !paged.hasMore) {
+    return (
+      <Empty
+        title="No aura yet"
+        text="A character appears here once it has 5 votes. Give aura from any character page."
+      />
+    );
+  }
+  return (
+    <>
+      <ol className="mt-4 border">
+        {paged.items.map((row) => (
+          <li key={row.slug} className="border-b last:border-b-0">
+            <Link
+              href={`/characters/${row.slug}`}
+              className="hover:bg-muted grid grid-cols-[2rem_2.5rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 transition-colors"
+            >
+              <span className="tabular font-display flex items-center gap-1.5 text-lg font-semibold">
+                {row.rank === 1 ? <span className="bg-accent size-2" aria-hidden /> : null}
+                {row.rank}
+              </span>
+              <Portrait
+                name={row.name}
+                src={row.imageUrl}
+                sizes="40px"
+                className="aspect-2/3 w-8 border"
+              />
+              <span className="min-w-0 truncate text-sm font-medium">{row.name}</span>
+              <span className="text-right">
+                <span className="tabular font-display block text-lg font-semibold">
+                  {row.value.toFixed(1)}
+                </span>
+                <span className="eyebrow block">{row.votes} votes</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      <More
+        hasMore={paged.hasMore}
+        busy={paged.busy}
+        failed={paged.failed}
+        onMore={paged.more}
+      />
+    </>
+  );
+}
+
+function IdolsPanel({ initial }: { initial: Page<IdolSummary, number> }) {
+  const paged = usePaged(initial, loadIdols, idolKey);
+  if (paged.items.length === 0 && !paged.hasMore) {
+    return <Empty title="No idols yet" text="Ranked idols will show up here." />;
+  }
+  return (
+    <>
+      <ol className="mt-4 border">
+        {paged.items.map((row) => (
+          <li key={row.id} className="border-b last:border-b-0">
+            <Link
+              href={`/idols/${row.id}`}
+              className="hover:bg-muted grid grid-cols-[2rem_2.5rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 transition-colors"
+            >
+              <span className="tabular font-display flex items-center gap-1.5 text-lg font-semibold">
+                {row.rank === 1 ? <span className="bg-accent size-2" aria-hidden /> : null}
+                {row.rank}
+              </span>
+              <Portrait
+                name={row.name}
+                src={row.imageUrl}
+                sizes="40px"
+                className="aspect-2/3 w-8 border"
+              />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">{row.name}</span>
+                <span className="eyebrow block truncate">
+                  {row.categoryName} / {row.tier}
+                </span>
+              </span>
+              <span className="text-right">
+                <span className="tabular font-display block text-lg font-semibold">
+                  {row.score.toLocaleString("en-US")}
+                </span>
+                <span className="eyebrow block">belief</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      <More
+        hasMore={paged.hasMore}
+        busy={paged.busy}
+        failed={paged.failed}
+        onMore={paged.more}
+      />
+    </>
+  );
+}
+
 function ListEntry({ list, ownerHandle }: PublicListEntry) {
   const count = list.items.length;
   return (
@@ -682,6 +808,14 @@ export function BoardTabs({ glaze }: { glaze: BoardRow[] }) {
       ) : key === "fans" ? (
         <Lazy slot="fans" value={loaded.fans} fetcher={fetchFans} store={store}>
           {(page) => <FansPanel page={page} />}
+        </Lazy>
+      ) : key === "idols" ? (
+        <Lazy slot="idols" value={loaded.idols} fetcher={fetchIdols} store={store}>
+          {(page) => <IdolsPanel initial={page} />}
+        </Lazy>
+      ) : key === "aura" ? (
+        <Lazy slot="aura" value={loaded.aura} fetcher={fetchAura} store={store}>
+          {(page) => <AuraPanel initial={page} />}
         </Lazy>
       ) : key === "banks" ? (
         <Lazy slot="banks" value={loaded.banks} fetcher={fetchBanks} store={store}>

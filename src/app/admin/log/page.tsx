@@ -30,15 +30,23 @@ const when = (ms: number) =>
 export default async function AdminLogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string }>;
+  searchParams: Promise<{ type?: string; actor?: string }>;
 }) {
   const user = await getSessionUser();
   if (!user || !hasRole(user, "admin")) notFound();
 
-  const { type } = await searchParams;
-  const all = await recentLog();
+  const { type, actor } = await searchParams;
+  const everything = await recentLog();
+  const all = actor ? everything.filter((entry) => entry.actor === actor) : everything;
   const types = [...new Set(all.map((entry) => entry.type))].sort();
   const shown = type ? all.filter((entry) => entry.type === type) : all;
+  const href = (kind: string | null) => {
+    const query = new URLSearchParams();
+    if (kind) query.set("type", kind);
+    if (actor) query.set("actor", actor);
+    const text = query.toString();
+    return text ? `/admin/log?${text}` : "/admin/log";
+  };
 
   return (
     <>
@@ -47,11 +55,20 @@ export default async function AdminLogPage({
         text="What staff and the system changed: deletions, image decisions, imports, notices and order actions. The latest 200 entries."
       />
 
+      {actor ? (
+        <p className="text-muted-foreground mb-3 text-sm">
+          Only entries by {shortId(actor)}, within the latest 200.{" "}
+          <Link href="/admin/log" className="underline underline-offset-4">
+            Show everyone
+          </Link>
+        </p>
+      ) : null}
+
       <nav aria-label="Filter by kind" className="flex flex-wrap gap-2">
         {[null, ...types].map((kind) => (
           <Link
             key={kind ?? "all"}
-            href={kind ? `/admin/log?type=${encodeURIComponent(kind)}` : "/admin/log"}
+            href={href(kind)}
             aria-current={(type ?? null) === kind ? "page" : undefined}
             className={cn(
               "btn btn-line btn-sm",

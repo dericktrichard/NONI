@@ -193,11 +193,11 @@ const SECTIONS: DocSection[] = [
     ),
   },
   {
-    id: "beta",
-    title: "Beta",
+    id: "corrections",
+    title: "Corrections",
     body: (
       <p>
-        NONI is in beta. Rankings are only as good as the evidence behind them, so if you
+        Rankings are only as good as the evidence behind them, so if you
         spot a wrong claim, report the feat and a moderator will review it.
       </p>
     ),

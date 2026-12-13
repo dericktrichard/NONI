@@ -44,7 +44,12 @@ export default async function AdminIdolsPage() {
           {rows.map((row) => (
             <li key={row.slug} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3 text-sm">
               <span className="tabular w-8 font-semibold">{row.rank ?? "--"}</span>
-              <span className="min-w-0 flex-1 truncate font-medium">{row.name}</span>
+              <Link
+                href={`/admin/idols/${row.slug}`}
+                className="min-w-0 flex-1 truncate font-medium underline-offset-4 hover:underline"
+              >
+                {row.name}
+              </Link>
               <span className="eyebrow">{row.categoryName}</span>
               <span>{row.tier}</span>
               <span className="tabular">{row.score.toLocaleString("en-US")}</span>

@@ -14,6 +14,7 @@ const ITEMS = [
   { href: "/admin/notice", label: "Notice", exact: false, admin: true },
   { href: "/admin/orders", label: "Orders", exact: false, admin: true },
   { href: "/admin/log", label: "Log", exact: false, admin: true },
+  { href: "/admin/team", label: "Team", exact: false, admin: true },
 ];
 
 export function AdminNav({ admin }: { admin: boolean }) {

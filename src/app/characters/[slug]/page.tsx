@@ -8,8 +8,10 @@ import { FeatSection } from "@/components/feats/feat-section";
 import { AdminBar } from "@/components/admin/admin-bar";
 import { PageTop } from "@/components/layout/page-top";
 import { BankPanel } from "@/components/bank/bank-panel";
+import { AuraPanel } from "@/components/characters/aura-panel";
 import { TopFans } from "@/components/standing/top-fans";
 import { fetchCharacterPage } from "@/lib/data/character-page";
+import { getAuraSummary } from "@/lib/data/aura";
 import { getBank } from "@/lib/data/banks";
 import { getTopFans } from "@/lib/data/standing";
 import { getVersions } from "@/lib/data/versions";
@@ -49,10 +51,11 @@ export default async function CharacterPage({ params }: Props) {
   const { slug } = await params;
   const data = await getPage(slug);
   if (!data) notFound();
-  const [fans, bank, versions] = await Promise.all([
+  const [fans, bank, versions, aura] = await Promise.all([
     getTopFans(slug),
     getBank(slug),
     getVersions(slug, data.character.entity ?? slug),
+    getAuraSummary(slug),
   ]);
 
   return (
@@ -101,6 +104,7 @@ export default async function CharacterPage({ params }: Props) {
           <FeatSection characterId={data.character.id} initialFeats={data.feats} />
         </div>
         <CharacterAside c={data.character}>
+          <AuraPanel slug={slug} name={data.character.name} initial={aura} />
           <TopFans fans={fans} name={data.character.name} />
           <BankPanel slug={slug} name={data.character.name} bank={bank} />
         </CharacterAside>

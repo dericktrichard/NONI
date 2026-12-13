@@ -6,6 +6,7 @@ import { parseList, type StoredObject } from "@/lib/storage/orphans";
 
 const USER_KEY = /^users\/[A-Za-z0-9_-]+\/(avatar|banner)\/[0-9a-f]{20}\.webp$/;
 const CHARACTER_KEY = /^characters\/[a-z0-9]+(?:-[a-z0-9]+)*\/[0-9a-f]{20}\.webp$/;
+const IDOL_KEY = /^idols\/[a-z0-9]+(?:-[a-z0-9]+)*\/[0-9a-f]{20}\.webp$/;
 
 function connect() {
   const env = getR2Env();
@@ -51,6 +52,9 @@ export const putImage = (slug: string, data: Buffer) =>
 export const putUserImage = (uid: string, kind: "avatar" | "banner", data: Buffer) =>
   put(`users/${uid}/${kind}/${digest(data)}.webp`, data);
 
+export const putIdolImage = (slug: string, data: Buffer) =>
+  put(`idols/${slug}/${digest(data)}.webp`, data);
+
 async function remove(url: string, allowed: RegExp): Promise<void> {
   const { env, client, object } = connect();
   if (!url.startsWith(`${env.publicUrl}/`)) return;
@@ -68,6 +72,9 @@ export const deleteUserImage = (url: string) => remove(url, USER_KEY);
 
 /** Deletes a character image this app stored. Any other address is ignored. */
 export const deleteCharacterImage = (url: string) => remove(url, CHARACTER_KEY);
+
+/** Deletes an idol image this app stored. The orphan sweep does not list `idols/`, so replaced photos are deleted here. */
+export const deleteIdolImage = (url: string) => remove(url, IDOL_KEY);
 
 /** Every image file this app stored, for the orphan sweep */
 export async function listStored(): Promise<StoredObject[]> {

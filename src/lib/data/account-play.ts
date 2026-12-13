@@ -1,8 +1,11 @@
 import "server-only";
-import type { DocumentSnapshot } from "firebase-admin/firestore";
+import { FieldValue, type DocumentSnapshot } from "firebase-admin/firestore";
 import { bankSlugFromReason, chunk } from "@/lib/account/cleanup";
+import { auraScore, removeVote } from "@/lib/aura/rules";
+import { AURA_VOTES } from "@/lib/data/aura";
 import { CONTRIBUTORS, LEDGER } from "@/lib/data/banks";
 import { FAVOURITES } from "@/lib/data/favourites";
+import { IDOL_DOUBTS } from "@/lib/data/idol-doubts";
 import { IDOL_FAVOURITES } from "@/lib/data/idol-favourites";
 import { FANS } from "@/lib/data/standing";
 import { adminDb } from "@/lib/firebase/admin";
@@ -17,6 +20,8 @@ export interface PlayCleanup {
   favourites: number;
   fanRows: number;
   bankRows: number;
+  /** Doubts and aura votes taken back from idols and characters */
+  reactions?: number;
 }
 
 /** Each favourite counted one fan for its character. Give those back. */
@@ -52,6 +57,52 @@ async function releaseIdolFavourites(uid: string): Promise<number> {
         const fans = Number(idol.get("favourites")) || 0;
         tx.update(idol.ref, { favourites: Math.max(0, fans - 1) });
       }
+    });
+  }
+  return snap.size;
+}
+
+/** Each doubt counted once against an idol. Give those back. */
+async function releaseIdolDoubts(uid: string): Promise<number> {
+  const db = adminDb();
+  const snap = await db.collection(COL.users).doc(uid).collection(IDOL_DOUBTS).get();
+  for (const part of chunk(snap.docs, FAVOURITE_CHUNK)) {
+    await db.runTransaction(async (tx) => {
+      const idols = await Promise.all(
+        part.map((doc) => tx.get(db.collection(COL.idols).doc(doc.id))),
+      );
+      for (const idol of idols) {
+        if (!idol.exists) continue;
+        const doubts = Number(idol.get("doubts")) || 0;
+        tx.update(idol.ref, { doubts: Math.max(0, doubts - 1) });
+      }
+    });
+  }
+  return snap.size;
+}
+
+/** Takes each aura vote back out of its character's totals */
+async function releaseAura(uid: string): Promise<number> {
+  const db = adminDb();
+  const snap = await db.collection(COL.users).doc(uid).collection(AURA_VOTES).get();
+  for (const part of chunk(snap.docs, FAVOURITE_CHUNK)) {
+    await db.runTransaction(async (tx) => {
+      const characters = await Promise.all(
+        part.map((doc) => tx.get(db.collection(COL.characters).doc(doc.id))),
+      );
+      characters.forEach((character, index) => {
+        const value = part[index]?.get("value");
+        if (!character.exists || typeof value !== "number") return;
+        const tally = removeVote(value, {
+          sum: Number(character.get("auraSum")) || 0,
+          count: Number(character.get("auraCount")) || 0,
+        });
+        tx.update(character.ref, {
+          auraSum: tally.sum,
+          auraCount: tally.count,
+          auraScore: auraScore(tally) ?? FieldValue.delete(),
+        });
+      });
     });
   }
   return snap.size;
@@ -114,5 +165,8 @@ export async function cleanUpPlay(uid: string): Promise<PlayCleanup> {
       (await step("idol favourites", () => releaseIdolFavourites(uid))),
     fanRows: await step("fans", () => removeFanRows(uid)),
     bankRows: await step("banks", () => removeBankRows(uid)),
+    reactions:
+      (await step("idol doubts", () => releaseIdolDoubts(uid))) +
+      (await step("aura", () => releaseAura(uid))),
   };
 }

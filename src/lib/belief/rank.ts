@@ -5,6 +5,8 @@ export interface RankRow {
   name: string;
   reach: readonly Reach[];
   favourites: number;
+  /** Players who doubt this idol. Missing counts as none. */
+  doubts?: number;
   /** Place at the last recount, null when never ranked */
   rank: number | null;
   score: number | null;
@@ -18,7 +20,7 @@ export interface RankUpdate {
 /** The whole field in order. Returns only the documents whose place or score changed. Pure: no clock, no database. */
 export function planIdolRanks(rows: readonly RankRow[]): RankUpdate[] {
   const scored = rows
-    .map((row) => ({ row, belief: beliefOf(row.reach, row.favourites) }))
+    .map((row) => ({ row, belief: beliefOf(row.reach, row.favourites, row.doubts ?? 0) }))
     .sort((a, b) =>
       compareIdols(
         { score: a.belief.score, name: a.row.name, slug: a.row.slug },

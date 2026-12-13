@@ -214,10 +214,10 @@ const SECTIONS: DocSection[] = [
   },
   {
     id: "service",
-    title: "Beta and availability",
+    title: "Changes and availability",
     body: (
       <p>
-        NONI is in beta. We may change, pause or remove features, and we will try to give
+        We may change, pause or remove features, and we will try to give
         notice of changes that affect you. The service may be unavailable from time to
         time.
       </p>

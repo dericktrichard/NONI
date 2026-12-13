@@ -153,6 +153,11 @@ export default async function AdminHome() {
                 title: "Log",
                 text: "What staff and the system changed.",
               },
+              {
+                href: "/admin/team",
+                title: "Team",
+                text: "Moderators and what each one did.",
+              },
             ].map((tile) => (
               <li key={tile.href}>
                 <Link

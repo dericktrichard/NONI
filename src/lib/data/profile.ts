@@ -13,6 +13,7 @@ import {
   normalizeHandle,
 } from "@/lib/profile/handle";
 import { readLook, type Look } from "@/lib/profile/look";
+import { staffRole, type StaffRole } from "@/lib/team/rules";
 
 export interface PublicProfile {
   handle: string;
@@ -23,6 +24,8 @@ export interface PublicProfile {
   look: Look;
   favourites: FavouriteCard[];
   lists: UserList[];
+  /** Public mark for moderators and admins */
+  staff?: StaffRole | null;
   private: boolean;
 }
 
@@ -155,6 +158,7 @@ export async function getProfileByHandle(
     look: readLook(user.data() ?? {}),
     favourites,
     lists,
+    staff: staffRole(user.get("staff")),
     private: hidden,
   };
 }
