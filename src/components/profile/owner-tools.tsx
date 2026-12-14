@@ -106,7 +106,7 @@ export function OwnerTools({
           <Link
             href={role === "admin" ? "/admin" : "/admin/moderation"}
             aria-label={role === "admin" ? "Admin" : "Moderator"}
-            className="btn btn-line btn-sm inline-flex items-center gap-2"
+            className="btn btn-line btn-sm inline-flex min-h-10 min-w-10 items-center justify-center gap-2 sm:min-h-0 sm:min-w-0 bg-background/85 sm:bg-transparent"
           >
             {role === "admin" ? (
               <ShieldCheck className="size-4" aria-hidden />
@@ -121,7 +121,7 @@ export function OwnerTools({
         <button
           type="button"
           aria-label="Edit profile"
-          className="btn btn-line btn-sm inline-flex items-center gap-2"
+          className="btn btn-line btn-sm inline-flex min-h-10 min-w-10 items-center justify-center gap-2 sm:min-h-0 sm:min-w-0 bg-background/85 sm:bg-transparent"
           onClick={() => setOpen("edit")}
         >
           <Pencil className="size-4" aria-hidden />
@@ -130,7 +130,7 @@ export function OwnerTools({
         <button
           type="button"
           aria-label="Settings"
-          className="btn btn-line btn-sm inline-flex items-center gap-2"
+          className="btn btn-line btn-sm inline-flex min-h-10 min-w-10 items-center justify-center gap-2 sm:min-h-0 sm:min-w-0 bg-background/85 sm:bg-transparent"
           onClick={() => setOpen("settings")}
         >
           <Settings className="size-4" aria-hidden />

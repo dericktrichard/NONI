@@ -17,10 +17,8 @@ import { GLAZE } from "@/lib/glaze/rules";
 type Side = "a" | "b";
 
 const SIZES = BATTLE.teamSizes.map((n) => ({ value: n as number, label: `${n}v${n}` }));
-const STRENGTHS: Array<{ value: Difficulty; label: string }> = [
-  { value: "fair", label: "Fair" },
-  { value: "hard", label: "Hard" },
-];
+/** Every opponent is picked at random, so there is no strength setting */
+const difficulty: Difficulty = "fair";
 
 interface ClashGameProps {
   balance: number | null;
@@ -32,7 +30,6 @@ export function ClashGame({ balance, today, onSettled }: ClashGameProps) {
   const [size, setSize] = useState<number>(BATTLE.teamSizes[0]);
   const [teams, setTeams] = useState<Record<Side, BattleCard[]>>({ a: [], b: [] });
   const [target, setTarget] = useState<Side>("a");
-  const [difficulty, setDifficulty] = useState<Difficulty>("fair");
   const [stake, setStake] = useState(0);
   const [outcome, setOutcome] = useState<ClashOutcome | null>(null);
   const [pending, setPending] = useState<{ balance: number; today: Today } | null>(null);
@@ -151,12 +148,6 @@ export function ClashGame({ balance, today, onSettled }: ClashGameProps) {
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <Segmented label="Size" value={size} options={SIZES} onChange={changeSize} />
             <Segmented
-              label="Counters"
-              value={difficulty}
-              options={STRENGTHS}
-              onChange={setDifficulty}
-            />
-            <Segmented
               label="Stake"
               value={risk}
               onChange={setStake}
@@ -169,18 +160,17 @@ export function ClashGame({ balance, today, onSettled }: ClashGameProps) {
             />
           </div>
           <p className="text-muted-foreground text-xs">
-            Practice wins pay {FAIR.practice.win} Glaze, up to{" "}
-            {limits?.practiceCap ?? FAIR.practice.dailyCap} a day, and a loss costs
-            nothing. A stake pays by the odds and a lost stake is gone. {stakesLeft} of{" "}
-            {limits?.stakesPerDay ?? FAIR.staked.perDay} stakes left today. Repeating a
-            matchup pays nothing.
+            Free wins pay {FAIR.practice.win} Glaze, up to{" "}
+            {limits?.practiceCap ?? FAIR.practice.dailyCap} a day. A stake pays by the
+            odds and is lost if you lose. {stakesLeft} of{" "}
+            {limits?.stakesPerDay ?? FAIR.staked.perDay} stakes left today. Repeats pay
+            nothing.
           </p>
           {row("a", "Your team")}
           {matchmade ? (
             <p className="border p-3 text-sm">
               <span className="eyebrow block">Opponent</span>
-              The matchmaker picks your opponent after your first match each day, using
-              the Counters setting.
+              Picked for you after your first match each day.
             </p>
           ) : (
             row("b", "Opponent")

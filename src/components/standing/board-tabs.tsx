@@ -456,7 +456,7 @@ function BankItem({ row }: { row: BankRow }) {
           name={row.name}
           src={row.imageUrl}
           sizes="40px"
-          className="aspect-2/3 w-8 border"
+          className="aspect-square size-10 shrink-0 border"
         />
         <span className="min-w-0 truncate text-sm font-medium">{row.name}</span>
         <span className="text-right">
@@ -561,7 +561,7 @@ function AuraPanel({ initial }: { initial: Page<AuraRow, number> }) {
                 name={row.name}
                 src={row.imageUrl}
                 sizes="40px"
-                className="aspect-2/3 w-8 border"
+                className="aspect-square size-10 shrink-0 border"
               />
               <span className="min-w-0 truncate text-sm font-medium">{row.name}</span>
               <span className="text-right">
@@ -606,7 +606,7 @@ function IdolsPanel({ initial }: { initial: Page<IdolSummary, number> }) {
                 name={row.name}
                 src={row.imageUrl}
                 sizes="40px"
-                className="aspect-2/3 w-8 border"
+                className="aspect-square size-10 shrink-0 border"
               />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{row.name}</span>

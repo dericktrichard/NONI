@@ -18,12 +18,12 @@ const PRIVACY = [
   {
     hidden: false,
     label: "Public",
-    note: "Anyone can view your profile, Glaze and badges. You can join the leaderboards.",
+    note: "Anyone can view it. You can join the leaderboards.",
   },
   {
     hidden: true,
     label: "Private",
-    note: "Only you and moderators can see it. You are taken off the leaderboards.",
+    note: "Only you and moderators. Off the leaderboards.",
   },
 ] as const;
 
@@ -90,7 +90,7 @@ export function ProfileForm({ initial, verified, onSaved, slot }: ProfileFormPro
     <form id={formId} onSubmit={submit} className="space-y-6">
       {!verified ? (
         <p className="border-foreground bg-muted border-l-2 p-3 text-sm">
-          Verify your email and sign in again before saving your profile.
+          Verify your email and sign in again to save.
         </p>
       ) : null}
 
@@ -117,7 +117,7 @@ export function ProfileForm({ initial, verified, onSaved, slot }: ProfileFormPro
         ) : null}
         {locked ? (
           <span className="text-muted-foreground mt-1 block">
-            You can change your handle again in {initial.cooldownDays}{" "}
+            You can change it again in {initial.cooldownDays}{" "}
             {initial.cooldownDays === 1 ? "day" : "days"}.
           </span>
         ) : null}
@@ -144,7 +144,7 @@ export function ProfileForm({ initial, verified, onSaved, slot }: ProfileFormPro
       ) : null}
 
       <fieldset>
-        <legend className="eyebrow mb-2">Who can see your profile</legend>
+        <legend className="eyebrow mb-2">Visibility</legend>
         <div className="bg-border grid gap-px border sm:grid-cols-2">
           {PRIVACY.map((option) => (
             <button

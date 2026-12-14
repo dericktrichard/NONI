@@ -6,7 +6,7 @@ import { FAN } from "@/lib/standing/rules";
 export const metadata: Metadata = {
   title: "How it works",
   description:
-    "How a character earns its rank, how a matchup is decided, and what is left to chance.",
+    "How a character earns its rank, how a matchup is decided, what is left to chance, and how idols, aura and doubt work.",
 };
 
 const STEPS = [
@@ -62,7 +62,10 @@ const SECTIONS: DocSection[] = [
           and every moderator action is written to a log. You cannot vote on your own
           feat.
         </p>
-        <p>Only verified feats count. A pending feat has no effect on any ranking.</p>
+        <p>
+          Only verified feats count. A pending feat has no effect on any ranking.
+          Moderators and admins wear a small M or A mark on their profile.
+        </p>
       </>
     ),
   },
@@ -136,7 +139,67 @@ const SECTIONS: DocSection[] = [
         dice roll rather than a fixed result. The stronger fighter is favoured, yet even a
         long shot keeps a real chance, so upsets happen. Odds stay hidden until a fight is
         decided, and results are rolled on our server so they cannot be changed from your
-        device.
+        device. Opponents are picked at random, and a team can also be built to counter
+        another.
+      </p>
+    ),
+  },
+  {
+    id: "real-world",
+    title: "Real people",
+    body: (
+      <p>
+        The Real world category holds a small set of adult public figures, such as athletes.
+        They are ranked by the same rules, from public, sourced feats. Idols, below, are
+        ranked differently. For both, the result is an entertainment ranking and not a
+        statement of fact about the person.
+      </p>
+    ),
+  },
+  {
+    id: "idols",
+    title: "Idols and belief",
+    body: (
+      <>
+        <p>
+          Idols are public figures such as singers, bands and creators. They are not fighters
+          and never enter the fighter rankings, matchups or battles. Their power is belief:
+          how many people follow them, taken from public audience numbers. Each number on an
+          idol page shows where it was read and on what date.
+        </p>
+        <p>
+          The biggest platform counts in full and the others at a quarter, because the same
+          fan often follows on several. Every tenfold in audience adds 1,000 points. NONI
+          favourites add up to 300 points, so readers cannot lift an idol past a far bigger
+          one. Tiers run from Spark to Mythic, and ranks are recounted once a day.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "doubt",
+    title: "Doubt",
+    body: (
+      <p>
+        Players can doubt an idol. Doubt is the opposite of belief: it counts the players who
+        doubt an idol against the players who favourite them, and it can lower belief by at
+        most 20%, so it can never erase a real audience. It is a count only, with no comments
+        and no names, and each person has a daily limit. The idea of belief weakened by fear
+        is inspired by the trust and fear values in the donghua To Be Hero X. NONI is not
+        affiliated with it.
+      </p>
+    ),
+  },
+  {
+    id: "aura",
+    title: "Aura",
+    body: (
+      <p>
+        Aura is how much presence a character has, not how strong it is. Players give a
+        character 0 to 10 points, once each, and can change their vote. A character gets an
+        aura score after 5 votes, and the score is pulled toward a low start so a few votes
+        cannot put a new character first. Aura never changes a ranking or a matchup. The aura
+        list is on the leaderboard.
       </p>
     ),
   },

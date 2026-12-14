@@ -34,7 +34,7 @@ export function PlayGame({ pool }: { pool: PlayCharacter[] }) {
         data-chrome
         className="flex flex-wrap items-center justify-between gap-x-6 border-b"
       >
-        <div role="group" aria-label="Game mode" className="flex">
+        <div role="group" aria-label="Game mode" className="flex w-full sm:w-auto">
           {(["daily", "endless"] as const).map((key) => (
             <button
               key={key}
@@ -42,7 +42,7 @@ export function PlayGame({ pool }: { pool: PlayCharacter[] }) {
               aria-pressed={mode === key}
               onClick={() => setMode(key)}
               className={cn(
-                "hover:bg-muted h-10 border-b-2 border-transparent px-4 text-sm font-medium capitalize transition-colors",
+                "hover:bg-muted h-10 flex-1 border-b-2 border-transparent px-4 text-sm font-medium capitalize transition-colors sm:flex-none",
                 mode === key && "border-b-accent",
               )}
             >
@@ -50,7 +50,7 @@ export function PlayGame({ pool }: { pool: PlayCharacter[] }) {
             </button>
           ))}
         </div>
-        <dl className="flex items-baseline gap-5 py-2">
+        <dl className="flex w-full items-baseline justify-center gap-5 py-2 sm:w-auto">
           <div className="flex items-baseline gap-2">
             <dt className="eyebrow">Daily streak</dt>
             <dd className="tabular font-display text-lg font-semibold">{streak}</dd>

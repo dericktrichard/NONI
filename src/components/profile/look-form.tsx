@@ -118,12 +118,12 @@ export function LookForm({ initial, handle, section, onSaved, slot }: LookFormPr
       {section === "avatar" ? (
         <div className="space-y-5">
           <div className="border p-3">
-            <p className="eyebrow mb-2">Your own picture</p>
+            <p className="eyebrow mb-2">Upload</p>
             <ImageUpload kind="avatar" onUploaded={uploadAvatar} />
           </div>
           <CharacterFinder
             key="avatar"
-            label="Or pick a character portrait"
+            label="Or use a character"
             needArt
             onPick={pickAvatar}
           />
@@ -136,7 +136,7 @@ export function LookForm({ initial, handle, section, onSaved, slot }: LookFormPr
       ) : (
         <div className="space-y-6">
           <div className="border p-3">
-            <p className="eyebrow mb-2">Your own banner</p>
+            <p className="eyebrow mb-2">Upload</p>
             <ImageUpload kind="banner" onUploaded={uploadBanner} />
           </div>
 
@@ -167,7 +167,7 @@ export function LookForm({ initial, handle, section, onSaved, slot }: LookFormPr
 
           <CharacterFinder
             key="banner"
-            label="Or use a character's art"
+            label="Or use a character"
             needArt
             onPick={pickArt}
           />

@@ -510,3 +510,29 @@ summary,
   outline: 2px solid var(--foreground);
   outline-offset: -2px;
 }
+
+/*
+ * Phone look: soft 5px corners and a light lift on boxes. Phones only; wider screens stay square.
+ * In the components layer, so any utility (rounded-full on a pill, an explicit overflow) still wins.
+ */
+@layer components {
+  @media (max-width: 639px) {
+    :root {
+      --radius-app: 5px;
+    }
+    .btn,
+    [class~="border"] {
+      border-radius: min(var(--radius-app), 25%);
+    }
+    /* Keeps square children (images, header bands) inside the rounded corners */
+    [class~="border"]:not(.relative) {
+      overflow: clip;
+    }
+    :is(section, article, li, a, dialog)[class~="border"],
+    .acrylic {
+      box-shadow:
+        0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent),
+        0 4px 12px color-mix(in srgb, var(--foreground) 5%, transparent);
+    }
+  }
+}

@@ -82,12 +82,12 @@ const SECTIONS: DocSection[] = [
     title: "Rankings and verdicts",
     body: (
       <p>
-        NONI ranks fictional characters, and a small set of public sports figures, for
+        NONI ranks fictional characters, a small set of public sports figures and other public people, and idols (public figures ranked by audience size), for
         entertainment and debate. Results come from
         community-verified evidence under fixed rules. They are not facts about the real
         world, not statements by any creator or rights holder, and not statements about
         any real person. We may change the rules
-        and recompute rankings when we improve the engine.
+        and recompute rankings when we improve the engine. Idol rankings come from public audience numbers shown with their sources and dates. Votes such as aura and doubt are counted as described on each page, and doubt can lower the score of an idol by at most 20%.
       </p>
     ),
   },

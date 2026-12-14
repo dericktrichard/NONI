@@ -17,27 +17,23 @@ const date = (ms: number) =>
 const glaze = (value: number) => value.toLocaleString("en-US");
 
 function Perks() {
+  const dot = <span className="bg-accent mt-1.5 size-1.5 shrink-0" aria-hidden />;
   return (
-    <div className="p-4">
-      <p className="eyebrow">What you get</p>
-      <ul className="mt-3 space-y-2 text-sm">
-        <li className="flex items-start gap-2">
-          <span className="bg-accent mt-1.5 size-1.5 shrink-0" aria-hidden />
-          {glaze(PLUS.welcomeBought)} Glaze added once when Plus first starts. It can be
-          spent but never staked.
-        </li>
-        <li className="flex items-start gap-2">
-          <span className="bg-accent mt-1.5 size-1.5 shrink-0" aria-hidden />
-          Your profile banner as the hero on your own home page. Only you see it.
-        </li>
-        <li className="flex items-start gap-2">
-          <span className="bg-accent mt-1.5 size-1.5 shrink-0" aria-hidden />
-          Higher daily limits: {PLUS.limits.practiceCap} practice Glaze,{" "}
-          {PLUS.limits.stakesPerDay} stakes and {PLUS.limits.climbRuns} rewarded
-          tournament runs a day. The daily winnings cap stays the same.
-        </li>
-      </ul>
-    </div>
+    <ul className="space-y-2 text-sm">
+      <li className="flex items-start gap-2">
+        {dot}
+        {glaze(PLUS.welcomeBought)} Glaze once at the start. Spend only.
+      </li>
+      <li className="flex items-start gap-2">
+        {dot}
+        Your banner as the hero on your home page.
+      </li>
+      <li className="flex items-start gap-2">
+        {dot}
+        Daily: {PLUS.limits.practiceCap} practice Glaze, {PLUS.limits.stakesPerDay} stakes,{" "}
+        {PLUS.limits.climbRuns} tournament runs.
+      </li>
+    </ul>
   );
 }
 
@@ -84,24 +80,20 @@ export function PlusPanel() {
     <section aria-label="NONI Plus" className="border">
       <div className="flex items-center justify-between gap-3 p-4">
         <div className="min-w-0">
-          <p className="eyebrow">NONI Plus</p>
-          <p className="font-display mt-1 text-xl font-semibold">
-            {plus === null
-              ? "Loading..."
-              : plus.plus && plus.until
-                ? `Active until ${date(plus.until)}`
-                : "Not active"}
-          </p>
+          <p className="font-display text-xl font-semibold">NONI Plus</p>
+          {plus?.plus && plus.until ? (
+            <p className="text-muted-foreground mt-0.5 text-xs">Until {date(plus.until)}</p>
+          ) : null}
         </div>
         <button
           type="button"
-          className="btn btn-line btn-sm shrink-0"
+          className={`btn btn-sm shrink-0 ${open ? "btn-line" : "btn-solid"}`}
           aria-expanded={open}
           aria-controls={bodyId}
           disabled={plus === null}
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? "Hide" : active ? "Manage" : "See options"}
+          {open ? "Hide" : active ? "Manage" : "Activate"}
         </button>
       </div>
 
@@ -109,12 +101,12 @@ export function PlusPanel() {
         <div id={bodyId} className="divide-y border-t">
           {active ? (
             <div className="p-4">
-              <p className="eyebrow">Home banner</p>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="min-w-0 text-sm">
-                  {plus.banner
-                    ? `Active until ${date(plus.banner.until)}.`
-                    : "Off. Turn it on to show your banner on your home page."}
+                  <span className="font-medium">Home banner</span>
+                  <span className="text-muted-foreground">
+                    {plus.banner ? ` · until ${date(plus.banner.until)}` : " · off"}
+                  </span>
                 </p>
                 <button
                   type="button"
@@ -128,8 +120,7 @@ export function PlusPanel() {
                 </button>
               </div>
               <p className="text-muted-foreground mt-2 text-xs">
-                Needs a profile banner image and shows while Plus is active. You have{" "}
-                {glaze(plus.balance)} Glaze.
+                Needs a profile banner. You have {glaze(plus.balance)} Glaze.
               </p>
               {note ? (
                 <p role="status" className="mt-2 text-sm font-medium">
@@ -137,15 +128,11 @@ export function PlusPanel() {
                 </p>
               ) : null}
             </div>
-          ) : (
-            <Perks />
-          )}
+          ) : null}
 
-          <BuyPanel />
+          <BuyPanel perks={<Perks />} />
 
           <OrderHistory />
-
-          {active ? <Perks /> : null}
         </div>
       ) : null}
     </section>

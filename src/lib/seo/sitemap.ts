@@ -8,6 +8,7 @@ export const STATIC_PATHS = [
   "/play",
   "/idols",
   "/about",
+  "/powerscaling",
   "/privacy",
   "/terms",
   "/content-policy",

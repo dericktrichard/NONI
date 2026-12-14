@@ -12,7 +12,7 @@ export function Bio({ text }: { text: string }) {
       aria-expanded={open}
       onClick={() => setOpen((value) => !value)}
       className={cn(
-        "mt-1 block w-full text-left text-sm break-words whitespace-pre-line",
+        "mt-1 block w-full text-left text-sm wrap-anywhere whitespace-pre-line",
         !open && "line-clamp-3 sm:line-clamp-2",
       )}
     >

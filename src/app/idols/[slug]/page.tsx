@@ -7,6 +7,7 @@ import { IdolTierBadge } from "@/components/idols/tier-badge";
 import { ReachTable } from "@/components/idols/reach-table";
 import { PageTop } from "@/components/layout/page-top";
 import { ShareButton } from "@/components/share/share-button";
+import { IdolAdminBar } from "@/components/admin/idol-admin-bar";
 import { DoubtButton } from "@/components/idols/doubt-button";
 import { DOUBT, doubtPenalty } from "@/lib/belief/doubt";
 import { formatAudience } from "@/lib/belief/view";
@@ -75,6 +76,8 @@ export default async function IdolPage({ params }: Props) {
         back={{ href: "/idols", label: "Idols" }}
         trail={[{ label: "Idols", href: "/idols" }, { label: idol.categoryName }, { label: idol.name }]}
       />
+
+      <IdolAdminBar slug={idol.id} />
 
       <section className="grid grid-cols-[6.5rem_1fr] gap-4 sm:grid-cols-[11rem_1fr] sm:gap-8">
         <div>

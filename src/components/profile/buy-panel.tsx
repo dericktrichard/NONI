@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { postJson } from "@/lib/battle/client";
 import type { PriceItem } from "@/lib/pay/prices";
 
@@ -11,7 +11,9 @@ interface Offer {
 }
 
 /** Mounted only while the Plus card is open, so prices load when someone looks at them */
-export function BuyPanel() {
+export function BuyPanel({ perks }: { perks: ReactNode }) {
+  const base = useId();
+  const [shown, setShown] = useState<string | null>(null);
   const [offer, setOffer] = useState<Offer | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -46,36 +48,52 @@ export function BuyPanel() {
 
   return (
     <div className="p-4">
-      <p className="eyebrow mb-3">Buy</p>
       {offer === null ? (
-        note ? null : (
-          <p className="text-muted-foreground text-sm">Loading prices...</p>
-        )
+        note ? null : <p className="text-muted-foreground text-sm">Loading prices...</p>
       ) : !offer.enabled ? (
         <p className="text-muted-foreground text-sm">Purchases are not open yet.</p>
       ) : (
         <div>
           <ul className="divide-y border">
-            {offer.items.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3 p-3">
-                <span className="text-sm">
-                  {item.label}
-                  {item.kind === "glaze" ? (
-                    <span className="text-muted-foreground block text-xs">
-                      Spend-only, never staked
-                    </span>
+            {offer.items.map((item) => {
+              const open = shown === item.id;
+              const panel = `${base}-${item.id}`;
+              return (
+                <li key={item.id} className="p-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      className="flex min-h-10 min-w-0 flex-1 items-center gap-2 text-left text-sm"
+                      aria-expanded={open}
+                      aria-controls={panel}
+                      onClick={() => setShown(open ? null : item.id)}
+                    >
+                      <span className="text-muted-foreground w-3 shrink-0 text-xs" aria-hidden>
+                        {open ? "−" : "+"}
+                      </span>
+                      <span>{item.label}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-line btn-sm shrink-0"
+                      disabled={!agreed || busy !== null}
+                      onClick={() => void buy(item.id)}
+                    >
+                      {busy === item.id ? "Opening..." : item.price}
+                    </button>
+                  </div>
+                  {open ? (
+                    <div id={panel} className="mt-2 pl-5">
+                      {item.kind === "glaze" ? (
+                        <p className="text-sm">Spend only, never staked.</p>
+                      ) : (
+                        perks
+                      )}
+                    </div>
                   ) : null}
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-line btn-sm shrink-0"
-                  disabled={!agreed || busy !== null}
-                  onClick={() => void buy(item.id)}
-                >
-                  {busy === item.id ? "Opening..." : item.price}
-                </button>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
           <label className="mt-3 flex items-start gap-2 text-sm">
             <input
@@ -93,8 +111,7 @@ export function BuyPanel() {
             </span>
           </label>
           <p className="text-muted-foreground mt-2 text-xs">
-            You pay on Paystack with a card or M-PESA. Plus is a one-off pass and never
-            renews by itself. Buying it again adds days to the end of your current period.
+            Pay by card or M-PESA on Paystack. Plus is a one-off pass; buying again adds days.
           </p>
         </div>
       )}
