@@ -8,7 +8,7 @@ import type { IdolEditData } from "@/types/admin-idol";
 
 const field = "bg-background focus:border-foreground w-full border px-3 py-2 text-sm outline-none";
 
-type Busy = "details" | "photo" | "remove" | null;
+type Busy = "details" | "photo" | "remove" | "delete" | null;
 
 export function IdolEditForm({ idol }: { idol: IdolEditData }) {
   const router = useRouter();
@@ -21,6 +21,7 @@ export function IdolEditForm({ idol }: { idol: IdolEditData }) {
   const [source, setSource] = useState(idol.imageSource ?? "");
   const [busy, setBusy] = useState<Busy>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [sure, setSure] = useState(false);
 
   async function send(kind: Busy, request: () => Promise<Response>, done: string) {
     setBusy(kind);
@@ -29,7 +30,7 @@ export function IdolEditForm({ idol }: { idol: IdolEditData }) {
       const response = await request();
       const data = (await response.json().catch(() => null)) as { error?: string } | null;
       if (!response.ok) {
-        setMessage(data?.error ?? "That did not work.");
+        setMessage(data?.error ?? `That did not work (${response.status}).`);
         return;
       }
       setMessage(done);
@@ -58,6 +59,28 @@ export function IdolEditForm({ idol }: { idol: IdolEditData }) {
         ...(removeImage ? { removeImage: true } : {}),
       }),
     });
+
+  async function destroy() {
+    setBusy("delete");
+    setMessage(null);
+    try {
+      const response = await fetch("/api/admin/idols/delete", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slug: idol.slug }),
+      });
+      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) {
+        setMessage(data?.error ?? `That did not work (${response.status}).`);
+        return;
+      }
+      router.push("/admin/idols");
+    } catch {
+      setMessage("Network error. Try again.");
+    } finally {
+      setBusy(null);
+    }
+  }
 
   function upload() {
     if (!file) return;
@@ -151,6 +174,33 @@ export function IdolEditForm({ idol }: { idol: IdolEditData }) {
         <p className="text-muted-foreground text-xs">
           Only use photos you may show: your own, or openly licensed with the credit and link above.
         </p>
+      </section>
+
+      <section id="danger" aria-label="Delete" className="space-y-3 border-t pt-6 lg:col-span-2">
+        <h2 className="font-display text-lg font-semibold">Delete idol</h2>
+        <p className="text-muted-foreground text-sm">
+          Removes the page, the photo and the place in the ranking. This cannot be undone.
+        </p>
+        {sure ? (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn btn-solid btn-sm"
+              disabled={busy !== null}
+              onClick={() => void destroy()}
+            >
+              {busy === "delete" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+              Yes, delete
+            </button>
+            <button type="button" className="btn btn-line btn-sm" onClick={() => setSure(false)}>
+              Keep
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="btn btn-line btn-sm" onClick={() => setSure(true)}>
+            Delete
+          </button>
+        )}
       </section>
 
       {message ? (

@@ -9,12 +9,12 @@ import type { Today } from "@/lib/battle/fair-play";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { key: "clash", label: "Team battle" },
   { key: "climb", label: "Tournament" },
+  { key: "clash", label: "Team battle" },
 ] as const;
 
 export function BattleHub() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("clash");
+  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("climb");
   const [balance, setBalance] = useGlaze();
   const [today, setToday] = useToday();
 

@@ -59,11 +59,11 @@ const SECTIONS: DocSection[] = [
     body: (
       <ul>
         <li>
-          Real-world characters are public professional figures, such as athletes. They
+          Real-world characters and idols are public figures, such as athletes, singers and creators. They
           must be adults, and we do not add private individuals.
         </li>
         <li>
-          Their ranking is an entertainment estimate from public, sourced feats. It is
+          Their ranking is an entertainment estimate from public, sourced feats or public audience numbers. It is
           not a statement of fact about the person.
         </li>
         <li>
@@ -74,6 +74,10 @@ const SECTIONS: DocSection[] = [
           Photos of real people must be your own or openly licensed, such as CC BY or CC
           BY-SA, with the licence named in the credit and a link to the source. Other
           photos are removed.
+        </li>
+        <li>
+          Doubt on an idol is a count only. There are no comments about the person, and it
+          can lower a score by at most 20%.
         </li>
         <li>
           If you are the person, or act for them, and want a page corrected or removed,
@@ -90,7 +94,8 @@ const SECTIONS: DocSection[] = [
         <p>
           You can upload an avatar and a banner. Upload only images you have the right to
           use, and keep to the list above: nothing sexual, nothing that harasses or
-          targets someone, and no private photos of other people.
+          targets someone, and no private photos of other people. You choose the crop on
+          your own device before the image is saved.
         </p>
         <p>
           Images are not reviewed before they appear, so reports matter. A moderator can

@@ -29,15 +29,24 @@ export async function processImage(input: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-/** Square avatar or wide banner, cropped to fill, re-encoded with all metadata dropped */
+/**
+ * Square avatar, or a banner. A banner is cut to the wide strip unless `keepShape` is set,
+ * which keeps the photo's own shape and only shrinks it to fit. Re-encoded with all metadata dropped.
+ */
 export function processProfileImage(
   input: Buffer,
   kind: "avatar" | "banner",
+  keepShape = false,
 ): Promise<Buffer> {
   const { width, height } = PROFILE_IMAGE[kind];
+  const side = Math.max(width, height);
   return sharp(input, { limitInputPixels: IMAGE.maxPixels })
     .rotate()
-    .resize({ width, height, fit: "cover" })
+    .resize(
+      keepShape && kind === "banner"
+        ? { width: side, height: side, fit: "inside", withoutEnlargement: true }
+        : { width, height, fit: "cover" },
+    )
     .webp({ quality: PROFILE_IMAGE.quality })
     .toBuffer();
 }

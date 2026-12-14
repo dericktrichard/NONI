@@ -21,7 +21,7 @@ export function MatchupCard({ m }: { m: MatchupCardData }) {
             className="aspect-3/4 w-full"
           />
           <span
-            className="bg-foreground font-display text-background grid w-8 place-items-center text-xs font-semibold"
+            className="font-display text-accent-foreground grid w-8 place-items-center bg-(--spark) text-xs font-semibold"
             aria-hidden
           >
             VS

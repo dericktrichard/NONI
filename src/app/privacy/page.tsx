@@ -37,7 +37,7 @@ const SECTIONS: DocSection[] = [
         </li>
         <li>
           Contributions: feats and the proof links you submit, votes, arguments, reports
-          and images you suggest, with the credit and source link you give.
+          and images you suggest, with the credit and source link you give, and the aura points and idol doubts you give.
         </li>
         <li>
           Play: your Glaze balance and history, battle results, fan points, titles, and
@@ -82,7 +82,7 @@ const SECTIONS: DocSection[] = [
           feats and arguments you post. Leaderboard rows and fan badges are public for public
           profiles that have not switched them off.
         </p>
-        <p>Never public: your email address and your account identifier.</p>
+        <p>Never public: your email address, your account identifier, and which aura points or doubts you gave. Only totals are shown.</p>
       </>
     ),
   },
@@ -113,6 +113,17 @@ const SECTIONS: DocSection[] = [
           use no third-party analytics.
         </p>
       </>
+    ),
+  },
+  {
+    id: "figures",
+    title: "Public figures",
+    body: (
+      <p>
+        NONI shows information about public figures, such as athletes, singers and creators,
+        taken from public sources, with the source and date shown. If you are one of them and
+        want a page corrected or removed, write to {mail}.
+      </p>
     ),
   },
   {
@@ -149,8 +160,8 @@ const SECTIONS: DocSection[] = [
           We keep your data while your account exists. You can delete your account
           yourself from Settings on your profile: type DELETE to confirm, after signing
           in within the last 30 minutes. We then remove your profile, handle, lists,
-          favourites, Glaze history, fan points, bank contributions, image suggestions and
-          reports, and sign-in. You can
+          favourites, Glaze history, fan points, bank contributions, aura votes, doubts, image suggestions and
+          reports, and sign-in, and your aura points and doubts are taken back out of the totals. You can
           also ask us by email.
         </p>
         <p>

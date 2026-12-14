@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
   let output: Buffer;
   try {
-    output = await processProfileImage(input, kind);
+    output = await processProfileImage(input, kind, kind === "banner");
   } catch {
     return reply({ error: "Could not read that image." }, 422);
   }

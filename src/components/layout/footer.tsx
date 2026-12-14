@@ -22,6 +22,7 @@ const GROUPS = [
     title: "About",
     links: [
       { href: "/about", label: "How it works" },
+      { href: "/powerscaling", label: "What is powerscaling?" },
       { href: "/terms", label: "Terms" },
       { href: "/privacy", label: "Privacy" },
       { href: "/content-policy", label: "Content policy" },

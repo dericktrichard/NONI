@@ -19,10 +19,8 @@ const MODES: Array<{ value: ClimbMode; label: string }> = [
   { value: "counters", label: "Counters" },
   { value: "random", label: "Random" },
 ];
-const STRENGTHS: Array<{ value: Difficulty; label: string }> = [
-  { value: "fair", label: "Fair" },
-  { value: "hard", label: "Hard" },
-];
+/** Every opponent is picked at random, so there is no strength setting */
+const difficulty: Difficulty = "fair";
 
 interface ClimbGameProps {
   today: Today | null;
@@ -33,7 +31,6 @@ export function ClimbGame({ today, onSettled }: ClimbGameProps) {
   const [hero, setHero] = useState<BattleCard | null>(null);
   const [size, setSize] = useState<number>(CLIMB.sizes[0]);
   const [mode, setMode] = useState<ClimbMode>("counters");
-  const [difficulty, setDifficulty] = useState<Difficulty>("fair");
   const [outcome, setOutcome] = useState<ClimbOutcome | null>(null);
   const [pending, setPending] = useState<{ balance: number; today: Today } | null>(null);
   const { busy, error, request } = useBattleApi();
@@ -88,20 +85,12 @@ export function ClimbGame({ today, onSettled }: ClimbGameProps) {
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <Segmented label="Field" value={size} options={SIZES} onChange={setSize} />
             <Segmented label="Rivals" value={mode} options={MODES} onChange={setMode} />
-            {mode === "counters" ? (
-              <Segmented
-                label="Counters"
-                value={difficulty}
-                options={STRENGTHS}
-                onChange={setDifficulty}
-              />
-            ) : null}
           </div>
           <p className="text-muted-foreground text-xs">
-            Win {Math.log2(size)} rounds to reach No. 1. Every match can go either way.
-            Each round won pays {FAIR.climb.perRound} Glaze and the title adds {title}.{" "}
-            {runsLeft} of {today?.limits?.climbRuns ?? FAIR.climb.runsPerDay} rewarded
-            runs left today. Repeating the same fighter and field pays nothing.
+            Win {Math.log2(size)} rounds for No. 1. Each round pays{" "}
+            {FAIR.climb.perRound} Glaze and the title adds {title}. {runsLeft} of{" "}
+            {today?.limits?.climbRuns ?? FAIR.climb.runsPerDay} rewarded runs left today.
+            Repeats pay nothing.
           </p>
 
           <section className="flex items-center gap-3 border p-2">

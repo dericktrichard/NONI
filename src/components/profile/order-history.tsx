@@ -34,7 +34,7 @@ export function OrderHistory() {
           disabled={busy}
           onClick={() => void load()}
         >
-          {busy ? "Loading..." : "Show purchase history"}
+          {busy ? "Loading..." : "Purchase history"}
         </button>
       ) : rows.length === 0 ? (
         <p className="text-muted-foreground mt-2 text-sm">No purchases yet.</p>
@@ -62,9 +62,9 @@ export function OrderHistory() {
           {error}
         </p>
       ) : null}
-      <p className="text-muted-foreground mt-2 text-xs">
-        Quote the reference if you write to us about a payment.
-      </p>
+      {rows && rows.length > 0 ? (
+        <p className="text-muted-foreground mt-2 text-xs">Quote the reference if you write to us.</p>
+      ) : null}
     </div>
   );
 }

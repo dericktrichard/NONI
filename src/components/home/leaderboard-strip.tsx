@@ -94,7 +94,7 @@ function BankColumn({ rows }: { rows: BankRow[] }) {
               name={row.name}
               src={row.imageUrl}
               sizes="32px"
-              className="aspect-2/3 w-6 border"
+              className="aspect-square size-8 shrink-0 border"
             />
             <span className="min-w-0 truncate text-sm font-medium">{row.name}</span>
             <Value value={row.value} unit="Glaze" />

@@ -72,7 +72,7 @@ function PrivateNotice({ handle }: { handle: string }) {
   return (
     <div className="mx-auto max-w-3xl px-4 pt-10 pb-24">
       <p className="eyebrow">Profile</p>
-      <h1 className="mt-1 font-mono text-sm tracking-wider wrap-break-word lowercase sm:text-base">
+      <h1 className="mt-1 font-sans text-sm font-semibold wrap-break-word lowercase sm:text-base">
         @{handle}
       </h1>
       <p className="text-muted-foreground mt-6 flex items-center gap-3 border p-4 text-sm">
@@ -128,7 +128,7 @@ export default async function ProfilePage({ params }: Props) {
         className="-mt-(--nav-space) h-[calc(var(--nav-space)+7rem)] w-full border-0! sm:h-[calc(var(--nav-space)+10rem)]"
       />
       <div className="mx-auto max-w-6xl px-4 pb-20">
-        <header className="flex items-start justify-between gap-3">
+        <header className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
             <ProfileAvatar
               look={profile.look}
@@ -136,8 +136,8 @@ export default async function ProfilePage({ params }: Props) {
               className="-mt-6 size-20 shrink-0 sm:-mt-8 sm:size-24"
             />
             <div className="min-w-0 flex-1 pt-2">
-              <h1 className="truncate font-mono text-sm leading-tight tracking-wider lowercase sm:text-base">
-                @{profile.handle}
+              <h1 className="flex min-w-0 items-center gap-2 font-sans text-sm leading-tight font-semibold lowercase sm:text-base">
+                <span className="truncate">@{profile.handle}</span>
                 {profile.staff ? <StaffTag role={profile.staff} /> : null}
               </h1>
               <ProfileTitle look={profile.look} />
@@ -145,7 +145,12 @@ export default async function ProfilePage({ params }: Props) {
             </div>
           </div>
 
-          <div className="shrink-0 pt-2">
+          <div
+            className={cn(
+              "sm:shrink-0 sm:pt-2",
+              isOwner && "absolute -top-12 right-0 sm:static",
+            )}
+          >
             {isOwner && own && viewer ? (
               <OwnerTools
                 profile={own}

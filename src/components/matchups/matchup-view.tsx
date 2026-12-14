@@ -115,7 +115,7 @@ export function MatchupView({ data }: { data: MatchupPageData }) {
       <div className="mt-6 grid border sm:grid-cols-[1fr_auto_1fr]">
         <Side side={a} />
         <span
-          className="bg-muted font-display text-muted-foreground grid h-9 place-items-center border-y text-sm font-semibold sm:h-auto sm:w-14 sm:border-x sm:border-y-0"
+          className="font-display text-accent-foreground grid h-9 place-items-center bg-(--spark) text-sm font-semibold sm:h-auto sm:w-14 sm:text-xl"
           aria-hidden
         >
           VS

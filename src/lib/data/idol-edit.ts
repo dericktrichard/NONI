@@ -1,6 +1,7 @@
 import "server-only";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { HttpError } from "@/lib/data/feats";
+import { rerankIdols } from "@/lib/data/idols";
 import { getR2Env } from "@/lib/env.r2";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL, SLUG_RE } from "@/lib/firebase/paths";
@@ -79,6 +80,21 @@ export interface SavedIdolImage {
   credit: string;
   source: string;
   actorUid: string;
+}
+
+/** Removes the idol, its photo and its place in the ranking. Other idols move up at once. */
+export async function deleteIdol(slug: string, actorUid: string): Promise<void> {
+  const ref = adminDb().collection(COL.idols).doc(slug);
+  const doc = await ref.get();
+  if (!doc.exists) throw new HttpError(404, "Idol not found.");
+  const image = str(doc.get("imageUrl"));
+
+  await ref.delete();
+  if (image) {
+    await deleteIdolImage(image).catch((error) => console.error("idol image delete failed", error));
+  }
+  await log(slug, "delete", actorUid);
+  await rerankIdols().catch((error) => console.error("idol rerank failed", error));
 }
 
 /** Points the idol at its new photo, then deletes the old file so nothing is left behind */

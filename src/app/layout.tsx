@@ -35,9 +35,9 @@ const garamond = EB_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: { default: "NONI: cross-media powerscaling backed by evidence", template: "%s | NONI" },
+  title: { default: "NONI: powerscaling and vs battles backed by evidence", template: "%s | NONI" },
   description:
-    "Rank and compare characters across anime, comics, games and more. Every ranking rests on cited feats, fixed rules and community verification.",
+    "Powerscaling and vs battles for anime, comics, games and more. Rank characters, settle who would win, and see the cited feats behind every ranking.",
   applicationName: "NONI",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   alternates: { canonical: "./" },
