@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
           { protocol: "https", hostname: imageHost.hostname, pathname: "/characters/**" },
           { protocol: "https", hostname: imageHost.hostname, pathname: "/site/**" },
           { protocol: "https", hostname: imageHost.hostname, pathname: "/users/**" },
+          { protocol: "https", hostname: imageHost.hostname, pathname: "/idols/**" },
         ]
       : [],
   },

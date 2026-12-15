@@ -18,6 +18,8 @@ interface DocPageProps {
 
 const LINKS = [
   { href: "/about", label: "How it works" },
+  { href: "/guide", label: "Guide" },
+  { href: "/faq", label: "FAQ" },
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
   { href: "/content-policy", label: "Content policy" },
