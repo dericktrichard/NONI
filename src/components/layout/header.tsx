@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 const LINKS = [
   {
-    href: "/play",
+    href: "/matchups",
     label: "Play",
     match: (path: string) => path.startsWith("/play") || path.startsWith("/matchups"),
   },

@@ -35,6 +35,10 @@ export async function POST(request: Request) {
       directive: clip(inner["violated-directive"] ?? inner.effectiveDirective),
       blocked: clip(inner["blocked-uri"] ?? inner.blockedURL),
       page: clip(inner["document-uri"] ?? inner.documentURL),
+      // Which script and line broke the rule, so a blocked "eval" can be traced
+      source: clip(inner["source-file"] ?? inner.sourceFile),
+      line: Number(inner["line-number"] ?? inner.lineNumber) || 0,
+      sample: clip(inner["script-sample"] ?? inner.sample).slice(0, 80),
     });
   } catch {
     /* not a report we understand */

@@ -24,7 +24,7 @@ export function TabBar() {
 
   const tabs = [
     {
-      href: "/play",
+      href: "/matchups",
       label: "Play",
       active: pathname.startsWith("/play") || pathname.startsWith("/matchups"),
     },
