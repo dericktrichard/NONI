@@ -28,21 +28,21 @@ export const PRODUCTS = {
     label: "4,000 Glaze",
     days: 0,
     glaze: 4000,
-    usd: { americas: 70, world: 50, africa: 20 },
+    usd: { americas: 80, world: 60, africa: 40 },
   },
   "glaze-10000": {
     kind: "glaze",
     label: "10,000 Glaze",
     days: 0,
     glaze: 10000,
-    usd: { americas: 100, world: 70, africa: 50 },
+    usd: { americas: 160, world: 120, africa: 80 },
   },
   "glaze-20000": {
     kind: "glaze",
     label: "20,000 Glaze",
     days: 0,
     glaze: 20000,
-    usd: { americas: 130, world: 100, africa: 70 },
+    usd: { americas: 300, world: 220, africa: 150 },
   },
 } as const satisfies Record<string, Product>;
 
