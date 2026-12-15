@@ -77,11 +77,14 @@ interface FilterBarProps {
   onView: (view: View) => void;
 }
 
+/** Overview and All lead; the categories follow in alphabetical order, Idols among them */
 const CHIPS: Array<{ key: ChipKey; label: string }> = [
   { key: "overview", label: "Overview" },
   { key: "all", label: "All" },
-  ...MEDIA_TYPES.map((type) => ({ key: type as ChipKey, label: MEDIA_LABELS[type] })),
-  { key: "idols", label: "Idols" },
+  ...[
+    ...MEDIA_TYPES.map((type) => ({ key: type as ChipKey, label: MEDIA_LABELS[type] })),
+    { key: "idols" as ChipKey, label: "Idols" },
+  ].sort((a, b) => a.label.localeCompare(b.label)),
 ];
 
 /** Floats just under the nav while scrolling: where to look, and how to lay it out */

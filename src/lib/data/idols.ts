@@ -18,13 +18,13 @@ const ADMIN_LIMIT = 1000;
 const CHUNK = 400;
 
 /** Published idols in rank order. Drafts have no rank, so the query never returns them. */
-export async function fetchIdolBoard(): Promise<IdolSummary[]> {
+export async function fetchIdolBoard(limit = BOARD_LIMIT): Promise<IdolSummary[]> {
   try {
     const snap = await adminDb()
       .collection(COL.idols)
       .orderBy("beliefRank", "asc")
       .select(...IDOL_SUMMARY_FIELDS, "draft")
-      .limit(BOARD_LIMIT)
+      .limit(Math.min(limit, BOARD_LIMIT))
       .get();
     return snap.docs.flatMap((doc) => toIdolSummary(doc.id, doc.data()) ?? []);
   } catch (error) {

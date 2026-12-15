@@ -41,12 +41,11 @@ const TABS: ReadonlyArray<{
   unit: string;
   hint: string;
 }> = [
-  { key: "glaze", label: "Glaze", unit: "Glaze", hint: "Highest balance right now." },
   {
-    key: "week",
-    label: "This week",
-    unit: "net Glaze",
-    hint: "Net Glaze won since Monday, UTC. Resets weekly, so anyone can climb.",
+    key: "aura",
+    label: "Aura",
+    unit: "aura",
+    hint: "How much presence a character has, voted by players from 0 to 10. This is not power and never changes a ranking.",
   },
   {
     key: "champions",
@@ -60,18 +59,7 @@ const TABS: ReadonlyArray<{
     unit: "points",
     hint: "The biggest fans of each character. Points come from playing battles with that character.",
   },
-  {
-    key: "banks",
-    label: "Richest characters",
-    unit: "Glaze",
-    hint: "Fans put Glaze into the banks of the characters they back. Banks never change a ranking.",
-  },
-  {
-    key: "aura",
-    label: "Aura",
-    unit: "aura",
-    hint: "How much presence a character has, voted by players from 0 to 10. This is not power and never changes a ranking.",
-  },
+  { key: "glaze", label: "Glaze", unit: "Glaze", hint: "Highest balance right now." },
   {
     key: "idols",
     label: "Idols",
@@ -83,6 +71,18 @@ const TABS: ReadonlyArray<{
     label: "Lists",
     unit: "",
     hint: "The newest public lists, from public profiles. Open one to see its characters.",
+  },
+  {
+    key: "banks",
+    label: "Richest characters",
+    unit: "Glaze",
+    hint: "Fans put Glaze into the banks of the characters they back. Banks never change a ranking.",
+  },
+  {
+    key: "week",
+    label: "This week",
+    unit: "net Glaze",
+    hint: "Net Glaze won since Monday, UTC. Resets weekly, so anyone can climb.",
   },
 ];
 
