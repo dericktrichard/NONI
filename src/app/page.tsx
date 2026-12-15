@@ -6,10 +6,12 @@ import { HomeHero } from "@/components/home/home-hero";
 import { LiveStrip } from "@/components/home/live-strip";
 import { PinnedRails } from "@/components/home/pinned-rails";
 import { RailSection } from "@/components/home/rail";
+import { IdolRailCard } from "@/components/home/idol-rail-card";
 import { RailCard, RailMore } from "@/components/home/rail-card";
 import { fetchCharacters } from "@/lib/data/characters";
 import { getBankPage } from "@/lib/data/banks";
 import { getFanPage } from "@/lib/data/fan-groups";
+import { fetchIdolBoard } from "@/lib/data/idols";
 import { getBoard } from "@/lib/data/standing";
 import { DEFAULT_PLAN, PAGE, makePlan } from "@/lib/data/query";
 import { fetchNotice } from "@/lib/data/site-notice";
@@ -28,7 +30,7 @@ const POOL_SIZE = 60;
 const RAIL_SIZE = 12;
 
 export default async function Home() {
-  const [pool, hero, glaze, champions, fans, banks, notice, mediaLists] =
+  const [pool, hero, glaze, champions, fans, banks, notice, idols, mediaLists] =
     await Promise.all([
       fetchCharacters({ ...DEFAULT_PLAN, limit: POOL_SIZE, fetch: POOL_SIZE + 1 }),
       fetchHero(),
@@ -37,6 +39,7 @@ export default async function Home() {
       getFanPage(0, 1),
       getBankPage("all", 0, 3),
       fetchNotice(),
+      fetchIdolBoard(RAIL_SIZE),
       Promise.all(
         MEDIA_TYPES.map((type) =>
           fetchCharacters(makePlan({ kind: "media", media: type }, RAIL_SIZE, null)),
@@ -101,6 +104,20 @@ export default async function Home() {
           ),
         }))}
       />
+      {idols.length >= 2 ? (
+        <RailSection eyebrow="By category" title="Idols" href="/idols">
+          {idols.map((item) => (
+            <IdolRailCard key={item.id} item={item} />
+          ))}
+          <RailMore
+            images={idols
+              .slice(0, 4)
+              .flatMap((item) => (item.imageUrl ? [{ src: item.imageUrl, name: item.name }] : []))}
+            href="/idols"
+            label="All Idols"
+          />
+        </RailSection>
+      ) : null}
     </>
   );
 

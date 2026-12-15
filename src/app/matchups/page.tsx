@@ -48,7 +48,7 @@ function DailySide({ c, flip }: { c: CharacterSummary; flip?: boolean }) {
 
 export default async function MatchupsPage() {
   const [pool, feed] = await Promise.all([
-    fetchCharacters({ ...DEFAULT_PLAN, limit: 12, fetch: 13 }),
+    fetchCharacters({ ...DEFAULT_PLAN, limit: 30, fetch: 31 }),
     fetchMatchupFeed(),
   ]);
 
