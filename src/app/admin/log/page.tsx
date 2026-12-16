@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { recentLog } from "@/lib/data/mod-log";
+import { describeEntry, humanize } from "@/lib/log/describe";
 import { shortId } from "@/lib/log/entry";
 import { hasRole } from "@/lib/security/roles";
 import { getSessionUser } from "@/lib/security/session";
@@ -75,7 +77,7 @@ export default async function AdminLogPage({
               (type ?? null) === kind && "border-foreground bg-muted",
             )}
           >
-            {kind ?? "All"}
+            {kind ? humanize(kind) : "All"}
           </Link>
         ))}
       </nav>
@@ -87,9 +89,7 @@ export default async function AdminLogPage({
           {shown.map((entry) => (
             <li key={entry.id} className="space-y-1 p-4 text-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-medium">
-                  {entry.type} · {entry.action}
-                </span>
+                <span className="font-medium">{describeEntry(entry)}</span>
                 <span className="text-muted-foreground text-xs">{when(entry.at)}</span>
               </div>
               <p className="text-muted-foreground text-xs break-all">
@@ -97,9 +97,17 @@ export default async function AdminLogPage({
                 {entry.actor ? ` · by ${shortId(entry.actor)}` : ""}
               </p>
               {entry.details.length > 0 ? (
-                <p className="font-mono text-xs break-words">
-                  {entry.details.map(([key, value]) => `${key}: ${value}`).join(" · ")}
-                </p>
+                <details className="text-xs">
+                  <summary className="text-muted-foreground cursor-pointer">Details</summary>
+                  <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+                    {entry.details.map(([key, value]) => (
+                      <Fragment key={key}>
+                        <dt className="text-muted-foreground">{humanize(key)}</dt>
+                        <dd className="break-words">{value}</dd>
+                      </Fragment>
+                    ))}
+                  </dl>
+                </details>
               ) : null}
             </li>
           ))}

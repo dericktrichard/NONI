@@ -2,7 +2,7 @@ import "server-only";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin";
 import { HttpError, recomputeCharacter } from "@/lib/data/feats";
-import { rerankAll } from "@/lib/data/rerank";
+import { rerankSoon } from "@/lib/data/rerank-soon";
 import {
   applyModAction,
   verificationChanged,
@@ -123,7 +123,7 @@ export async function moderateFeat(
 
   if (result.changedVerified) {
     await recomputeCharacter(input.characterId);
-    rerankAll(db).catch((error) => console.error("rerank failed", error));
+    rerankSoon(db).catch((error) => console.error("rerank failed", error));
   }
 
   return result;

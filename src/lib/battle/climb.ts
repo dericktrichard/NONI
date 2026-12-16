@@ -68,12 +68,15 @@ function closest<T>(
   target: number,
   measure: (item: T) => number,
   slugOf: (item: T) => string,
+  rng?: () => number,
 ): T | undefined {
-  return [...items].sort(
+  const ranked = [...items].sort(
     (x, y) =>
       Math.abs(measure(x) - target) - Math.abs(measure(y) - target) ||
       cmp(slugOf(x), slugOf(y)),
-  )[0];
+  );
+  /** One of the three nearest to the target, so the same hero does not meet the same rivals each time */
+  return ranked[Math.floor((rng?.() ?? 0) * Math.min(3, ranked.length))];
 }
 
 /**
@@ -119,6 +122,7 @@ export function buildClimb(
         target,
         (e) => winProbability(e.profile, hero.profile),
         (e) => e.profile.slug,
+        rng,
       );
       if (!rival) return null;
       take(rival);

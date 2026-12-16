@@ -8,8 +8,8 @@ import type { Entrant } from "@/lib/battle/types";
 import type { BattleCard } from "@/lib/battle/view";
 import type { PowerProfile } from "@/types/domain";
 
-const POOL_SIZE = 150;
-const TTL_MS = 5 * 60_000;
+const POOL_SIZE = 300;
+const TTL_MS = 30 * 60_000;
 const FIELDS = [
   "name",
   "verseName",
@@ -77,7 +77,7 @@ function parse(slug: string, data: FirebaseFirestore.DocumentData): Loaded | nul
 
 let cache: { at: number; items: Loaded[] } | null = null;
 
-/** The top of the ranking, kept in memory for a few minutes so a battle costs one read at most. */
+/** The top 300 of the ranking, kept in memory for half an hour so a battle costs no reads. */
 export async function loadPool(): Promise<Loaded[]> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.items;
 

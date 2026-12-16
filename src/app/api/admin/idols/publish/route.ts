@@ -25,6 +25,7 @@ export async function POST(request: Request) {
       body.action === "publish-all"
         ? { published: await publishIdolDrafts(user.uid) }
         : await rerankIdols();
+    revalidatePath("/");
     revalidatePath("/idols");
     revalidatePath("/idols/[slug]", "page");
     return NextResponse.json(result, { headers: NO_STORE });

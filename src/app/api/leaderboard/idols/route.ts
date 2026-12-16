@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 
 const byIp = createMemoryLimiter(30, 60_000);
 const SHARED = {
-  "Cache-Control": "public, max-age=0, s-maxage=30, stale-while-revalidate=60",
+  "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
 };
 const NO_STORE = { "Cache-Control": "no-store" };
 

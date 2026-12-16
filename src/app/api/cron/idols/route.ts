@@ -1,5 +1,8 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { rerankIdols } from "@/lib/data/idols";
+import { rerankIfPending } from "@/lib/data/rerank-soon";
+import { adminDb } from "@/lib/firebase/admin";
 import { isCronRequest } from "@/lib/security/cron";
 
 export const runtime = "nodejs";
@@ -14,7 +17,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    return NextResponse.json(await rerankIdols(), { headers: NO_STORE });
+    const result = await rerankIdols();
+    await rerankIfPending(adminDb()).catch((error) => console.error("character recount failed", error));
+    revalidatePath("/");
+    revalidatePath("/idols");
+    return NextResponse.json(result, { headers: NO_STORE });
   } catch (error) {
     console.error("idol recount failed", error);
     return NextResponse.json({ error: "Recount failed." }, { status: 500, headers: NO_STORE });

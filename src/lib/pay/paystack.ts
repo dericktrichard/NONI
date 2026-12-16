@@ -60,11 +60,17 @@ export async function initialize(
 export async function verify(
   secret: string,
   reference: string,
-): Promise<{ paid: boolean; amount: number; currency: string }> {
+): Promise<{ paid: boolean; amount: number; currency: string; country: string | null }> {
   const data = await call(secret, `/transaction/verify/${encodeURIComponent(reference)}`);
+  const card = (data.authorization ?? null) as { country_code?: unknown } | null;
+  const country =
+    typeof card?.country_code === "string" && /^[A-Za-z]{2}$/.test(card.country_code)
+      ? card.country_code.toUpperCase()
+      : null;
   return {
     paid: data.status === "success",
     amount: typeof data.amount === "number" ? data.amount : -1,
     currency: typeof data.currency === "string" ? data.currency : "",
+    country,
   };
 }

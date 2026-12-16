@@ -28,21 +28,21 @@ export const PRODUCTS = {
     label: "4,000 Glaze",
     days: 0,
     glaze: 4000,
-    usd: { americas: 80, world: 60, africa: 40 },
+    usd: { americas: 80, world: 50, africa: 40 },
   },
   "glaze-10000": {
     kind: "glaze",
     label: "10,000 Glaze",
     days: 0,
     glaze: 10000,
-    usd: { americas: 160, world: 120, africa: 80 },
+    usd: { americas: 160, world: 100, africa: 80 },
   },
   "glaze-20000": {
     kind: "glaze",
     label: "20,000 Glaze",
     days: 0,
     glaze: 20000,
-    usd: { americas: 300, world: 220, africa: 150 },
+    usd: { americas: 280, world: 180, africa: 140 },
   },
 } as const satisfies Record<string, Product>;
 
@@ -62,6 +62,18 @@ const AFRICA = new Set(
   ).split(" "),
 );
 const AMERICAS = new Set(["US", "CA"]);
+
+/** Cheapest first. Used to compare where a card was issued with the price that was charged. */
+const PRICE_RANK: Record<Region, number> = { africa: 0, world: 1, americas: 2 };
+
+/**
+ * True when the card comes from a dearer region than the price charged, which is what using a VPN
+ * to see a cheaper price looks like. A payment with no card country (such as mobile money) is not judged.
+ */
+export function underpaid(quoted: Region, cardCountry: string | null | undefined): boolean {
+  if (!cardCountry) return false;
+  return PRICE_RANK[regionOf(cardCountry)] > PRICE_RANK[quoted];
+}
 
 /** Unknown countries pay the highest price, so a missing header never gives a discount */
 export function regionOf(country: string | null | undefined): Region {
