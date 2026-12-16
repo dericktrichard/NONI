@@ -30,7 +30,7 @@ function pickFrom<T>(
   return ranked[Math.floor(rng() * Math.min(BATTLE.pickWidth, ranked.length))];
 }
 
-/** A team from one power band, so a random pairing never feels hopeless. Returns null when the pool is too small. */
+/** A team drawn at random from the whole pool, so every character gets a turn. Returns null when the pool is too small. */
 export function randomTeam(
   pool: readonly Entrant[],
   request: TeamRequest,
@@ -41,9 +41,7 @@ export function randomTeam(
   );
   if (free.length < request.size) return null;
 
-  const window = Math.min(free.length, Math.max(request.size * 3, request.size + 4));
-  const start = Math.floor(rng() * (free.length - window + 1));
-  const band = shuffled(free.slice(start, start + window), rng);
+  const band = shuffled(free, rng);
 
   const team: Entrant[] = [];
   const perVerse = new Map<string, number>();

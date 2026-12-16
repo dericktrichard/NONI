@@ -17,6 +17,7 @@ import { DEFAULT_PLAN, PAGE, makePlan } from "@/lib/data/query";
 import { fetchNotice } from "@/lib/data/site-notice";
 import { fetchHero } from "@/lib/data/site-settings";
 import type { CharacterPage } from "@/lib/data/summary";
+import { IDOLS_RAIL } from "@/lib/home/pins";
 import { buildRails } from "@/lib/home/rails";
 import { currentDay, pickPair } from "@/lib/matchup/daily";
 
@@ -79,45 +80,61 @@ export default async function Home() {
     <>
       <GuestStrip />
       <PinnedRails
-        rails={rails.map((rail) => ({
-          id: rail.id,
-          node: (
-            <RailSection
-              railId={rail.id}
-              eyebrow={rail.eyebrow}
-              title={rail.title}
-              href={rail.href}
-            >
-              {rail.items.map(({ c, position }) => (
-                <RailCard key={c.id} c={c} position={position} />
-              ))}
-              <RailMore
-                images={rail.items
-                  .slice(0, 4)
-                  .flatMap(({ c }) =>
-                    c.imageUrl ? [{ src: c.imageUrl, name: c.name }] : [],
-                  )}
+        rails={[
+          ...rails.map((rail) => ({
+            id: rail.id,
+            node: (
+              <RailSection
+                railId={rail.id}
+                eyebrow={rail.eyebrow}
+                title={rail.title}
                 href={rail.href}
-                label={rail.id === "top" ? "Full ranking" : `All ${rail.title}`}
-              />
-            </RailSection>
-          ),
-        }))}
+              >
+                {rail.items.map(({ c, position }) => (
+                  <RailCard key={c.id} c={c} position={position} />
+                ))}
+                <RailMore
+                  images={rail.items
+                    .slice(0, 4)
+                    .flatMap(({ c }) =>
+                      c.imageUrl ? [{ src: c.imageUrl, name: c.name }] : [],
+                    )}
+                  href={rail.href}
+                  label={rail.id === "top" ? "Full ranking" : `All ${rail.title}`}
+                />
+              </RailSection>
+            ),
+          })),
+          ...(idols.length >= 2
+            ? [
+                {
+                  id: IDOLS_RAIL,
+                  node: (
+                    <RailSection
+                      railId={IDOLS_RAIL}
+                      eyebrow="By category"
+                      title="Idols"
+                      href="/idols"
+                    >
+                      {idols.map((item) => (
+                        <IdolRailCard key={item.id} item={item} />
+                      ))}
+                      <RailMore
+                        images={idols
+                          .slice(0, 4)
+                          .flatMap((item) =>
+                            item.imageUrl ? [{ src: item.imageUrl, name: item.name }] : [],
+                          )}
+                        href="/idols"
+                        label="All Idols"
+                      />
+                    </RailSection>
+                  ),
+                },
+              ]
+            : []),
+        ]}
       />
-      {idols.length >= 2 ? (
-        <RailSection eyebrow="By category" title="Idols" href="/idols">
-          {idols.map((item) => (
-            <IdolRailCard key={item.id} item={item} />
-          ))}
-          <RailMore
-            images={idols
-              .slice(0, 4)
-              .flatMap((item) => (item.imageUrl ? [{ src: item.imageUrl, name: item.name }] : []))}
-            href="/idols"
-            label="All Idols"
-          />
-        </RailSection>
-      ) : null}
     </>
   );
 

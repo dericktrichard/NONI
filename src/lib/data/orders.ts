@@ -11,7 +11,9 @@ import {
   isProductId,
   quote,
   reversal,
+  underpaid,
   type ProductId,
+  type Region,
 } from "@/lib/pay/catalog";
 import { payConfig, type PayConfig } from "@/lib/pay/config";
 import { initialize, verify } from "@/lib/pay/paystack";
@@ -112,6 +114,16 @@ export async function settlePaid(
     await order.ref.update({ status: "review", updatedAt: Timestamp.now() });
     return;
   }
+  if (underpaid(order.get("region") as Region, check.country)) {
+    // The card was issued in a dearer region than the price charged: staff decide, nothing is granted
+    console.error("card country does not match the price region", order.id);
+    await order.ref.update({
+      status: "review",
+      cardCountry: check.country,
+      updatedAt: Timestamp.now(),
+    });
+    return;
+  }
 
   const db = adminDb();
   const userRef = db.collection(COL.users).doc(String(order.get("uid")));
@@ -166,7 +178,11 @@ export async function settlePaid(
       balanceAfter: earned + nextBought,
       createdAt: FieldValue.serverTimestamp(),
     });
-    tx.update(order.ref, { status: "paid", paidAt: Timestamp.now() });
+    tx.update(order.ref, {
+      status: "paid",
+      paidAt: Timestamp.now(),
+      cardCountry: check.country,
+    });
   });
 }
 

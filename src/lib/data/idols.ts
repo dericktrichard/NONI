@@ -33,6 +33,24 @@ export async function fetchIdolBoard(limit = BOARD_LIMIT): Promise<IdolSummary[]
   }
 }
 
+/** The idols ranked after `after`, one page. Reads only what it returns plus one to know if more follow. */
+export async function fetchIdolPage(
+  after: number,
+  limit: number,
+): Promise<{ items: IdolSummary[]; next: number | null }> {
+  const snap = await adminDb()
+    .collection(COL.idols)
+    .orderBy("beliefRank", "asc")
+    .startAfter(after)
+    .select(...IDOL_SUMMARY_FIELDS, "draft")
+    .limit(limit + 1)
+    .get();
+  const items = snap.docs.flatMap((doc) => toIdolSummary(doc.id, doc.data()) ?? []);
+  const shown = items.slice(0, limit);
+  const last = shown[shown.length - 1];
+  return { items: shown, next: items.length > limit && last ? last.rank : null };
+}
+
 export async function fetchIdol(slug: string): Promise<IdolView | null> {
   if (slug.length > 80 || !SLUG_RE.test(slug)) return null;
   const doc = await adminDb().collection(COL.idols).doc(slug).get();

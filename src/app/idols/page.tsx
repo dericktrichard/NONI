@@ -6,8 +6,8 @@ import { fetchIdolBoard } from "@/lib/data/idols";
 import { itemListData, jsonLd } from "@/lib/seo/json-ld";
 import { siteUrl } from "@/lib/seo/site-url";
 
-/** One read per ranked idol, at most every ten minutes */
-export const revalidate = 600;
+/** One read per ranked idol, at most once an hour. Publishing and the daily recount refresh it at once. */
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Idols",

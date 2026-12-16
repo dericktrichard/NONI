@@ -10,7 +10,7 @@ import { evidenceShare } from "@/lib/ranking/score";
 import { applyVote, type VoteValue } from "@/lib/ranking/vote";
 import { pseudonymFor } from "@/lib/security/pseudonym";
 import type { FeatStatus, PowerProfile, Proof } from "@/types/domain";
-import { rerankAll } from "@/lib/data/rerank";
+import { rerankSoon } from "@/lib/data/rerank-soon";
 
 const MAX_VERIFIED_READ = 500;
 
@@ -155,7 +155,7 @@ export async function castVote(
 
   if (outcome.reprofile) {
     await recomputeCharacter(characterId);
-    await rerankAll(adminDb()).catch((error) => console.error("rerank failed", error));
+    await rerankSoon(adminDb()).catch((error) => console.error("rerank failed", error));
   }
 
   return outcome.result;

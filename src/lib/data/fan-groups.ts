@@ -9,10 +9,11 @@ import { PAGE, type Page } from "@/lib/paging/rules";
 import { rankRows, tierOf } from "@/lib/standing/rules";
 
 const FANS = "fans";
-const SCAN = 400;
+const SCAN = 200;
+const FIRST_SCAN = 80;
 const CHARACTERS = 60;
 const PER_CHARACTER = 3;
-const KEEP_MS = 60_000;
+const KEEP_MS = 5 * 60_000;
 
 export interface GroupFan {
   rank: number;
@@ -30,13 +31,13 @@ export interface FanGroup {
 }
 
 /** Every character with its biggest fans, ordered by their top fan's score */
-async function loadFanGroups(): Promise<FanGroup[]> {
+async function loadFanGroups(scan = SCAN, most = CHARACTERS): Promise<FanGroup[]> {
   const db = adminDb();
   const snap = await db
     .collection(FANS)
     .where("boards", "==", true)
     .orderBy("score", "desc")
-    .limit(SCAN)
+    .limit(scan)
     .get();
   if (snap.empty) return [];
 
@@ -49,7 +50,7 @@ async function loadFanGroups(): Promise<FanGroup[]> {
     else bySlug.set(slug, [entry]);
   }
 
-  const slugs = [...bySlug.keys()].slice(0, CHARACTERS);
+  const slugs = [...bySlug.keys()].slice(0, most);
   const uids = [
     ...new Set(
       slugs.flatMap((slug) =>
@@ -101,16 +102,18 @@ async function loadFanGroups(): Promise<FanGroup[]> {
   });
 }
 
-const groups = memoAsync(KEEP_MS, loadFanGroups);
+const groups = memoAsync(KEEP_MS, () => loadFanGroups());
+/** Just enough for the first page and one more, so the home page and the first screen stay cheap */
+const firstGroups = memoAsync(KEEP_MS, () => loadFanGroups(FIRST_SCAN, PAGE + 1));
 
-/** One page of characters with their fans. The full list is built once a minute and sliced here. */
+/** One page of characters with their fans. The first page reads a small slice, later pages the full list, each cached for five minutes. */
 export async function getFanPage(
   offset = 0,
   limit = PAGE,
 ): Promise<Page<FanGroup, number>> {
   try {
-    const all = await groups();
     const end = offset + limit;
+    const all = await (end <= PAGE ? firstGroups : groups)();
     return { items: all.slice(offset, end), next: end < all.length ? end : null };
   } catch (error) {
     console.error("fan groups failed", error);

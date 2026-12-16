@@ -4,7 +4,7 @@ import { isCanonicalSearch, parseCharacterQuery } from "@/lib/data/query";
 
 export const runtime = "nodejs";
 
-const BROWSE_CACHE = "public, s-maxage=300, stale-while-revalidate=600";
+const BROWSE_CACHE = "public, s-maxage=120, stale-while-revalidate=120";
 const SEARCH_CACHE = "public, s-maxage=60, stale-while-revalidate=120";
 const NO_CACHE = "no-store";
 

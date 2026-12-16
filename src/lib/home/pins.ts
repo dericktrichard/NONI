@@ -4,10 +4,14 @@ import { MEDIA_TYPES } from "@/config/media";
 export const PIN_LIMIT = 2;
 export const TOP_RAIL = "top";
 
-/** Only the medium rails can be pinned. The overall ranking has its fixed place. */
+/** The Idols rail has this id */
+export const IDOLS_RAIL = "idols";
+
+/** The medium rails and the Idols rail can be pinned. The overall ranking has its fixed place. */
 export function isPinnable(id: string): boolean {
   return (
-    id.startsWith("media-") && (MEDIA_TYPES as readonly string[]).includes(id.slice(6))
+    id === IDOLS_RAIL ||
+    (id.startsWith("media-") && (MEDIA_TYPES as readonly string[]).includes(id.slice(6)))
   );
 }
 

@@ -16,7 +16,7 @@ export const BATTLE = {
   /** Per-matchup win chance the counter team aims for at Fair. Winners stay on, so 0.44 here gives the opposing team about an even chance overall. */
   fairTarget: 0.44,
   /** The counter picker chooses at random among this many best candidates when it is given a random source */
-  pickWidth: 3,
+  pickWidth: 8,
   /** Most characters one verse may place in a generated team */
   maxPerVerse: 2,
   /** A candidate "covers" an opponent when it wins at least this often against them */
