@@ -187,6 +187,26 @@ export async function settlePaid(
 }
 
 /**
+ * The buyer is back from checkout. Ask Paystack about this one order and settle it now, so a
+ * missed or late webhook never leaves a paid order waiting. The same checks and the same single
+ * grant apply, and only the order's own buyer can ask.
+ */
+export async function confirmOrder(uid: string, reference: string): Promise<string> {
+  const config = payConfig();
+  if (!config) throw new HttpError(503, "Payments are not open yet.");
+
+  const ref = adminDb().collection(COL.orders).doc(reference);
+  const order = await ref.get();
+  if (!order.exists || order.get("uid") !== uid) throw new HttpError(404, "Order not found.");
+
+  if (order.get("status") === "pending") {
+    const check = await verify(config.secret, reference);
+    if (check.paid) await settlePaid([reference], config);
+  }
+  return String((await ref.get()).get("status"));
+}
+
+/**
  * A refund or chargeback. Takes back what is still there: unspent bought Glaze, or 30 days of Plus.
  * A chargeback also pauses further purchases on the account until someone looks at it.
  */
