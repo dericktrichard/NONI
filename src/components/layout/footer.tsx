@@ -43,8 +43,8 @@ export function Footer() {
     <footer className="mt-16 border-t">
       <PwaRegister />
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:pb-10">
-        <div className="bg-border grid grid-cols-1 gap-px border sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
-          <div className="bg-background p-5 sm:col-span-2 lg:col-span-1">
+        <div className="bg-border grid grid-cols-2 gap-px border lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
+          <div className="bg-background col-span-2 p-5 lg:col-span-1">
             <div className="flex items-center gap-2">
               <LogoMark className="size-6" />
               <span className="font-display text-lg font-semibold tracking-tight">
@@ -63,7 +63,7 @@ export function Footer() {
           </div>
 
           {GROUPS.map((group) => (
-            <nav key={group.title} aria-label={group.title} className="bg-background p-5">
+            <nav key={group.title} aria-label={group.title} className="bg-background p-4 sm:p-5">
               <p className="eyebrow">{group.title}</p>
               <ul className="mt-3 space-y-2 text-sm">
                 {group.links.map((link) => (

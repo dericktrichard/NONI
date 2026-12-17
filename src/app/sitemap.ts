@@ -5,7 +5,7 @@ import { MAX_CHARACTERS, MAX_IDOLS, buildSitemap } from "@/lib/seo/sitemap";
 import { siteUrl } from "@/lib/seo/site-url";
 
 /** Rebuilt at most every 6 hours: one cheap read per character, about four times a day. */
-export const revalidate = 86400;
+export const revalidate = 21600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let slugs: string[] = [];
