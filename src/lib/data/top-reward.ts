@@ -4,6 +4,7 @@ import { HttpError } from "@/lib/data/feats";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 import { GLAZE, dayKey } from "@/lib/glaze/rules";
+import { writeLedger } from "@/lib/glaze/ledger";
 import { weekKey } from "@/lib/standing/rules";
 import { TOP, topReward } from "@/lib/standing/top-reward";
 
@@ -142,13 +143,14 @@ export async function claimTopReward(
       { glaze: next, updatedAt: FieldValue.serverTimestamp() },
       { merge: true },
     );
-    tx.set(entryRef, {
+    writeLedger(tx, userRef, {
+      id: entryRef.id,
       amount,
-      wanted: amount,
-      stake: 0,
       reason: "top position",
       balanceAfter: next,
-      createdAt: FieldValue.serverTimestamp(),
+      source: "top",
+      earnedChange: amount,
+      boughtChange: 0,
     });
     return { amount, positions, balance: next + bought };
   });

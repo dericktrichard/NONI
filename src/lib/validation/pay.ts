@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { PRODUCT_IDS } from "@/lib/pay/catalog";
 
 /** `adult` is the box the buyer ticks: 18 or older, and they accept the terms of sale */

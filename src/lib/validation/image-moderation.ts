@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import {
   IMAGE_KINDS,
   IMAGE_MOD_ACTIONS,

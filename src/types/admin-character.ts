@@ -32,3 +32,9 @@ export interface CharacterListItem {
   verifiedFeatCount: number;
   draft?: boolean;
 }
+
+export interface CharacterListPage {
+  items: CharacterListItem[];
+  /** Where the next page starts, or null on the last page */
+  next: string | null;
+}

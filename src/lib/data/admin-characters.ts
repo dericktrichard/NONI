@@ -1,16 +1,26 @@
 import "server-only";
-import { Timestamp } from "firebase-admin/firestore";
+import {
+  FieldPath,
+  Timestamp,
+  type Query,
+  type QueryDocumentSnapshot,
+} from "firebase-admin/firestore";
 import { AP_TIERS, apIndex, isApTier, isSpeedLevel } from "@/config/scales";
 import { HttpError, recomputeCharacter } from "@/lib/data/feats";
 import { rerankAll } from "@/lib/data/rerank";
 import { getR2Env } from "@/lib/env.r2";
+import { cursorOf, searchKeyOf, tabOf, type ListTab } from "@/lib/admin/character-list";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL, SLUG_RE } from "@/lib/firebase/paths";
 import { buildCharacterDocs } from "@/lib/ranking/character-doc";
 import { compileProfile } from "@/lib/ranking/profile";
 import { buildSearchKeys } from "@/lib/search-keys";
 import { slugify } from "@/lib/slug";
-import type { CharacterEditData, CharacterListItem } from "@/types/admin-character";
+import type {
+  CharacterEditData,
+  CharacterListItem,
+  CharacterListPage,
+} from "@/types/admin-character";
 import type { PowerProfile } from "@/types/domain";
 import type {
   CreateCharacterInput,
@@ -18,7 +28,7 @@ import type {
 } from "@/lib/validation/character";
 
 const FIRESTORE_ALREADY_EXISTS = 6;
-const LIST_LIMIT = 1000;
+const LIST_PAGE = 50;
 
 function assertCharacterInput(
   input: Pick<
@@ -195,38 +205,60 @@ export async function updateCharacter(
   await rerankAll(db).catch((error) => console.error("rerank failed", error));
 }
 
-export async function listCharacters(): Promise<CharacterListItem[]> {
-  const snapshot = await adminDb()
-    .collection(COL.characters)
-    .select(
-      "name",
-      "verseName",
-      "rank",
-      "tier",
-      "featCount",
-      "verifiedFeatCount",
-      "draft",
-    )
-    .limit(LIST_LIMIT)
+const toItem = (doc: QueryDocumentSnapshot): CharacterListItem => ({
+  slug: doc.id,
+  name: String(doc.get("name") ?? doc.id),
+  verse: String(doc.get("verseName") ?? ""),
+  rank: typeof doc.get("rank") === "number" ? (doc.get("rank") as number) : null,
+  tier: String(doc.get("tier") ?? ""),
+  featCount: Number(doc.get("featCount")) || 0,
+  verifiedFeatCount: Number(doc.get("verifiedFeatCount")) || 0,
+  draft: doc.get("draft") === true,
+});
+
+/** One page of the admin list. It costs 51 reads however big the catalogue is. */
+export async function listCharacters(
+  tab: ListTab,
+  q: string,
+  after: string | null,
+): Promise<CharacterListPage> {
+  const col = adminDb().collection(COL.characters);
+  const key = searchKeyOf(q);
+  const byName = tabOf(tab, key) === "drafts";
+  const base: Query = key ? col.where("searchKeys", "array-contains", key) : col;
+  let query: Query = byName
+    ? col.where("draft", "==", true).orderBy(FieldPath.documentId())
+    : base.orderBy("rank");
+
+  const cursor = cursorOf(byName ? "drafts" : "rank", after);
+  if (cursor !== null) query = query.startAfter(cursor);
+
+  const snapshot = await query
+    .select("name", "verseName", "rank", "tier", "featCount", "verifiedFeatCount", "draft")
+    .limit(LIST_PAGE + 1)
     .get();
 
-  return snapshot.docs
-    .map((doc) => ({
-      slug: doc.id,
-      name: String(doc.get("name") ?? doc.id),
-      verse: String(doc.get("verseName") ?? ""),
-      rank: typeof doc.get("rank") === "number" ? (doc.get("rank") as number) : null,
-      tier: String(doc.get("tier") ?? ""),
-      featCount: Number(doc.get("featCount")) || 0,
-      verifiedFeatCount: Number(doc.get("verifiedFeatCount")) || 0,
-      draft: doc.get("draft") === true,
-    }))
-    .sort((x, y) => {
-      if (x.rank !== null && y.rank !== null) return x.rank - y.rank;
-      if (x.rank !== null) return -1;
-      if (y.rank !== null) return 1;
-      return x.name.localeCompare(y.name);
-    });
+  const docs = snapshot.docs.slice(0, LIST_PAGE);
+  const last = docs.at(-1);
+  return {
+    items: docs.map(toItem),
+    next:
+      snapshot.docs.length > LIST_PAGE && last
+        ? byName
+          ? last.id
+          : String(last.get("rank"))
+        : null,
+  };
+}
+
+/** How many drafts wait, from the index: about one read per thousand drafts */
+export async function countDrafts(): Promise<number> {
+  const result = await adminDb()
+    .collection(COL.characters)
+    .where("draft", "==", true)
+    .count()
+    .get();
+  return result.data().count;
 }
 
 function impliedDimension(attackPotency: string, durability: string): number | null {

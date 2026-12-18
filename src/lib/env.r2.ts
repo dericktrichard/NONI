@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import "@/lib/validation/jitless";
 
 const schema = z.object({
   accountId: z.string().min(1),

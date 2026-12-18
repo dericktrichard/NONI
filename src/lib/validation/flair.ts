@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { findFlair } from "@/lib/flair/rules";
 
 const item = z

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { ORDER_REF } from "@/lib/pay/events";
 
 const reference = z.string().regex(ORDER_REF);

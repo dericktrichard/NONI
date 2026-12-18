@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 
 export const teamSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("add"), handle: z.string().trim().min(1).max(40) }).strict(),

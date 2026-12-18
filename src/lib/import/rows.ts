@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { isApTier, isSpeedLevel } from "@/config/scales";
 import { SLUG_RE } from "@/lib/firebase/paths";
 import { slugify } from "@/lib/slug";

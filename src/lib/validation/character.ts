@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { HAX_KIND_LIST, type HaxKind } from "@/config/combat";
 import { LIMITS } from "@/config/limits";
 import { MEDIA_TYPES } from "@/config/media";

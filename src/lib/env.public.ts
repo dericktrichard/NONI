@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 
 const schema = z.object({
   apiKey: z.string().min(1),

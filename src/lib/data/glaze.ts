@@ -18,6 +18,7 @@ import {
   splitSpend,
   type Settlement,
 } from "@/lib/glaze/rules";
+import { writeLedger } from "@/lib/glaze/ledger";
 
 const LEDGER = "ledger";
 
@@ -71,13 +72,14 @@ function payMilestones(
   for (const at of due) {
     const bonus = milestoneBonus(at);
     balance += bonus;
-    tx.set(userRef.collection(LEDGER).doc(`milestone-${at}`), {
+    writeLedger(tx, userRef, {
+      id: `milestone-${at}`,
       amount: bonus,
-      wanted: bonus,
-      stake: 0,
       reason: `milestone ${at}`,
       balanceAfter: balance,
-      createdAt: FieldValue.serverTimestamp(),
+      source: "milestone",
+      earnedChange: bonus,
+      boughtChange: 0,
     });
   }
   return balance;
@@ -156,13 +158,17 @@ export async function settleGlaze(
       { glaze: final, updatedAt: FieldValue.serverTimestamp() },
       { merge: true },
     );
-    tx.set(entryRef, {
+    writeLedger(tx, userRef, {
+      id: ref,
       amount: next - earned,
       wanted: settlement.delta,
       stake,
       reason,
       balanceAfter: next,
-      createdAt: FieldValue.serverTimestamp(),
+      source: "play",
+      ref,
+      earnedChange: next - earned,
+      boughtChange: 0,
     });
 
     return { change: next - earned, balance: final + bought, earned: final, capped: false };
@@ -206,13 +212,14 @@ export async function claimDaily(
       },
       { merge: true },
     );
-    tx.set(userRef.collection(LEDGER).doc(`claim-${today}`), {
+    writeLedger(tx, userRef, {
+      id: `claim-${today}`,
       amount: wallet.claimAmount,
-      wanted: wallet.claimAmount,
-      stake: 0,
       reason: "daily claim",
       balanceAfter: next,
-      createdAt: FieldValue.serverTimestamp(),
+      source: "daily",
+      earnedChange: wallet.claimAmount,
+      boughtChange: 0,
     });
 
     return {
@@ -251,13 +258,15 @@ export async function spendGlaze(
       { glaze: nextEarned, bought: nextBought, updatedAt: FieldValue.serverTimestamp() },
       { merge: true },
     );
-    tx.set(entryRef, {
+    writeLedger(tx, userRef, {
+      id: ref,
       amount: -amount,
-      wanted: -amount,
-      stake: 0,
       reason,
       balanceAfter: nextEarned + nextBought,
-      createdAt: FieldValue.serverTimestamp(),
+      source: "spend",
+      ref,
+      earnedChange: -split.earned,
+      boughtChange: -split.bought,
     });
 
     return { balance: nextEarned + nextBought };

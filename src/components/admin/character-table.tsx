@@ -1,87 +1,90 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
 import { PublishButton } from "@/components/admin/publish-button";
 import { TierBadge } from "@/components/characters/tier-badge";
-import type { listCharacters } from "@/lib/data/admin-characters";
+import type { ListTab } from "@/lib/admin/character-list";
+import type { CharacterListPage } from "@/types/admin-character";
 import { cn } from "@/lib/utils";
 
-type Row = Awaited<ReturnType<typeof listCharacters>>[number];
-type Filter = "all" | "drafts" | "ranked";
-
-const FILTERS: Array<{ key: Filter; label: string }> = [
-  { key: "all", label: "All" },
+const TABS: Array<{ key: ListTab; label: string }> = [
+  { key: "rank", label: "Ranked" },
   { key: "drafts", label: "Drafts" },
-  { key: "ranked", label: "Ranked" },
 ];
 
-const PAGE = 100;
+function href(tab: ListTab, q: string, after?: string | null): string {
+  const params = new URLSearchParams();
+  if (tab === "drafts") params.set("tab", "drafts");
+  if (q) params.set("q", q);
+  if (after) params.set("after", after);
+  const text = params.toString();
+  return text ? `/admin/characters?${text}` : "/admin/characters";
+}
 
-export function CharacterTable({ characters }: { characters: Row[] }) {
-  const [text, setText] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
-  const [shown, setShown] = useState(PAGE);
-
-  const needle = text.trim().toLowerCase();
-  const rows = characters.filter((c) => {
-    if (filter === "drafts" && !c.draft) return false;
-    if (filter === "ranked" && c.draft) return false;
-    return (
-      needle === "" ||
-      c.name.toLowerCase().includes(needle) ||
-      c.verse.toLowerCase().includes(needle)
-    );
-  });
+/** One page at a time, read on the server. Search is the start of a name, verse or alias word. */
+export function CharacterTable({
+  page,
+  tab,
+  q,
+  paged,
+}: {
+  page: CharacterListPage;
+  tab: ListTab;
+  q: string;
+  paged: boolean;
+}) {
+  const { items, next } = page;
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Filter characters" className="flex border-b">
-          {FILTERS.map(({ key, label }) => (
-            <button
+        <nav aria-label="Filter characters" className="flex border-b">
+          {TABS.map(({ key, label }) => (
+            <Link
               key={key}
-              type="button"
-              aria-pressed={filter === key}
-              onClick={() => {
-                setFilter(key);
-                setShown(PAGE);
-              }}
+              href={href(key, "")}
+              aria-current={tab === key && !q ? "page" : undefined}
               className={cn(
-                "hover:bg-muted h-10 border-b-2 border-transparent px-4 text-sm font-medium transition-colors",
-                filter === key && "border-b-accent",
+                "hover:bg-muted flex h-10 items-center border-b-2 border-transparent px-4 text-sm font-medium transition-colors",
+                tab === key && !q && "border-b-accent",
               )}
             >
               {label}
-            </button>
+            </Link>
           ))}
-        </div>
-        <input
-          type="search"
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-            setShown(PAGE);
-          }}
-          placeholder="Search name or verse"
-          aria-label="Search characters"
-          autoComplete="off"
-          spellCheck={false}
-          className="bg-background placeholder:text-muted-foreground focus:border-foreground h-10 w-full border px-3 text-sm outline-none sm:w-64"
-        />
+        </nav>
+        <form method="get" className="flex w-full gap-2 sm:w-auto">
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            maxLength={40}
+            placeholder="Start of a name or verse"
+            aria-label="Search characters"
+            autoComplete="off"
+            spellCheck={false}
+            className="bg-background placeholder:text-muted-foreground focus:border-foreground h-10 min-w-0 flex-1 border px-3 text-sm outline-none sm:w-64"
+          />
+          <button type="submit" className="btn btn-line btn-sm">
+            Search
+          </button>
+          {q ? (
+            <Link href="/admin/characters" className="btn btn-quiet btn-sm">
+              Clear
+            </Link>
+          ) : null}
+        </form>
       </div>
 
       <p className="eyebrow mt-3">
-        {rows.length} {rows.length === 1 ? "character" : "characters"}
+        {items.length} {items.length === 1 ? "character" : "characters"} on this page
       </p>
 
-      {rows.length === 0 ? (
+      {items.length === 0 ? (
         <p className="text-muted-foreground mt-3 border p-4 text-sm">
           No character matches that.
         </p>
       ) : (
         <ul className="mt-3 divide-y border">
-          {rows.slice(0, shown).map((character) => (
+          {items.map((character) => (
             <li
               key={character.slug}
               className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
@@ -114,15 +117,18 @@ export function CharacterTable({ characters }: { characters: Row[] }) {
         </ul>
       )}
 
-      {rows.length > shown ? (
-        <button
-          type="button"
-          className="btn btn-line btn-sm mt-4"
-          onClick={() => setShown((value) => value + PAGE)}
-        >
-          Show {Math.min(PAGE, rows.length - shown)} more
-        </button>
-      ) : null}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {paged ? (
+          <Link href={href(tab, q)} className="btn btn-quiet btn-sm">
+            First page
+          </Link>
+        ) : null}
+        {next ? (
+          <Link href={href(tab, q, next)} className="btn btn-line btn-sm">
+            Next page
+          </Link>
+        ) : null}
+      </div>
     </div>
   );
 }

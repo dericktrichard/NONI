@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { AURA } from "@/lib/aura/rules";
 
 export const auraSchema = z

@@ -33,7 +33,7 @@ describe("quote", () => {
   it("charges Kenya in whole shillings", () => {
     const price = quote("glaze-4000", "KE");
     expect(price).toMatchObject({ currency: "KES", region: "africa" });
-    expect(price.amount).toBe(Math.round((40 * FX.KES) / 100) * 100);
+    expect(price.amount).toBe(Math.round((23 * FX.KES) / 100) * 100);
     expect(price.amount % 100).toBe(0);
   });
 
@@ -43,9 +43,9 @@ describe("quote", () => {
     expect(quote("plus-60", null).amount).toBe(130);
   });
 
-  it("never sells below 40 cents and never prices a bigger pack lower per Glaze", () => {
+  it("never sells below 23 cents and never prices a bigger pack lower per Glaze", () => {
     for (const id of PRODUCT_IDS) {
-      for (const cents of Object.values(PRODUCTS[id].usd)) expect(cents).toBeGreaterThanOrEqual(40);
+      for (const cents of Object.values(PRODUCTS[id].usd)) expect(cents).toBeGreaterThanOrEqual(23);
     }
     for (const region of ["africa", "americas", "world"] as const) {
       const rates = (["glaze-4000", "glaze-10000", "glaze-20000"] as const).map(

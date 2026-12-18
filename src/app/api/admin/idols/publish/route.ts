@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { publishIdolDrafts, rerankIdols } from "@/lib/data/idols";
 import { guardWrite } from "@/lib/security/guard";
 

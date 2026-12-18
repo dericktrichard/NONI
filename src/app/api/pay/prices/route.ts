@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { payConfig } from "@/lib/pay/config";
 import { priceList } from "@/lib/pay/prices";
 import { guardWrite, type Rule } from "@/lib/security/guard";

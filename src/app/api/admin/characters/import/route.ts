@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { commitImport, reviewImport } from "@/lib/data/admin-import";
 import { HttpError } from "@/lib/data/feats";
 import { IMPORT } from "@/lib/import/rows";

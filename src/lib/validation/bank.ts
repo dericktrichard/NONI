@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { isAmount } from "@/lib/bank/rules";
 import { SLUG_RE } from "@/lib/firebase/paths";
 

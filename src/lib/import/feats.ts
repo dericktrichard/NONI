@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { isApTier, isSpeedLevel } from "@/config/scales";
 import { validateFeatProofs } from "@/lib/ranking/proof";
 import { submitFeatSchema, type SubmitFeatInput } from "@/lib/validation/feat";

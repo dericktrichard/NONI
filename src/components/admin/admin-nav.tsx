@@ -13,6 +13,7 @@ const ITEMS = [
   { href: "/admin/images", label: "Images", exact: false, admin: true },
   { href: "/admin/notice", label: "Notice", exact: false, admin: true },
   { href: "/admin/orders", label: "Orders", exact: false, admin: true },
+  { href: "/admin/economy", label: "Economy", exact: false, admin: true },
   { href: "/admin/log", label: "Log", exact: false, admin: true },
   { href: "/admin/team", label: "Team", exact: false, admin: true },
 ];
