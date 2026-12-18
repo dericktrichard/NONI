@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { PIN_LIMIT, isPinnable } from "@/lib/home/pins";
 
 export const pinsSchema = z

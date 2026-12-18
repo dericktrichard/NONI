@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { checkHandle, normalizeHandle } from "@/lib/profile/handle";
 import { hasHiddenChars } from "@/lib/validation/text";
 

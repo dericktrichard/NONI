@@ -6,6 +6,9 @@ import { adminDb } from "@/lib/firebase/admin";
 import { adminAuth } from "@/lib/firebase/admin-auth";
 import { COL } from "@/lib/firebase/paths";
 import { GLAZE } from "@/lib/glaze/rules";
+import { refundCounts, saleCounts } from "@/lib/glaze/counts";
+import { bumpEconomy } from "@/lib/glaze/economy";
+import { writeLedger } from "@/lib/glaze/ledger";
 import {
   PRODUCTS,
   isProductId,
@@ -17,6 +20,7 @@ import {
 } from "@/lib/pay/catalog";
 import { payConfig, type PayConfig } from "@/lib/pay/config";
 import { initialize, verify } from "@/lib/pay/paystack";
+import { SWEEP, sweepAction } from "@/lib/pay/sweep";
 import { PLUS } from "@/lib/plus/rules";
 import { planGrant } from "@/lib/plus/grant";
 import { siteUrl } from "@/lib/seo/site-url";
@@ -102,7 +106,7 @@ export async function settlePaid(
     console.error("payment for an unknown order", references);
     return;
   }
-  if (order.get("status") !== "pending") return;
+  if (!SETTLEABLE.has(String(order.get("status")))) return;
 
   const check = await verify(config.secret, order.id);
   if (
@@ -136,7 +140,8 @@ export async function settlePaid(
       tx.get(entryRef),
     ]);
     const product = fresh.get("product");
-    if (fresh.get("status") !== "pending" || entry.exists || !isProductId(product)) return;
+    if (!SETTLEABLE.has(String(fresh.get("status"))) || entry.exists || !isProductId(product))
+      return;
     if (!user.exists) {
       tx.update(order.ref, { status: "review", updatedAt: Timestamp.now() });
       return;
@@ -157,32 +162,49 @@ export async function settlePaid(
       if (plan.welcome) {
         changes.plusWelcome = true;
         nextBought += PLUS.welcomeBought;
-        tx.set(userRef.collection(LEDGER).doc("plus-welcome"), {
+        writeLedger(tx, userRef, {
+          id: "plus-welcome",
           amount: PLUS.welcomeBought,
-          wanted: PLUS.welcomeBought,
-          stake: 0,
           reason: "plus welcome",
           balanceAfter: earned + nextBought,
-          createdAt: FieldValue.serverTimestamp(),
+          source: "welcome",
+          ref: order.id,
+          earnedChange: 0,
+          boughtChange: PLUS.welcomeBought,
         });
       }
     }
 
     changes.bought = nextBought;
     tx.set(userRef, changes, { merge: true });
-    tx.set(entryRef, {
-      amount: item.kind === "glaze" ? item.glaze : 0,
-      wanted: item.kind === "glaze" ? item.glaze : 0,
-      stake: 0,
+    const granted = item.kind === "glaze" ? item.glaze : 0;
+    writeLedger(tx, userRef, {
+      id: entryRef.id,
+      amount: granted,
       reason: `purchase ${product}`,
       balanceAfter: earned + nextBought,
-      createdAt: FieldValue.serverTimestamp(),
+      source: "purchase",
+      ref: order.id,
+      earnedChange: 0,
+      boughtChange: granted,
     });
     tx.update(order.ref, {
       status: "paid",
       paidAt: Timestamp.now(),
       cardCountry: check.country,
+      channel: check.channel,
     });
+    bumpEconomy(
+      tx,
+      db,
+      saleCounts({
+        product,
+        currency: String(fresh.get("currency")),
+        amount: Number(fresh.get("amount")),
+        region: String(fresh.get("region")),
+        channel: check.channel,
+      }),
+    );
   });
 }
 
@@ -204,6 +226,56 @@ export async function confirmOrder(uid: string, reference: string): Promise<stri
     if (check.paid) await settlePaid([reference], config);
   }
   return String((await ref.get()).get("status"));
+}
+
+const SETTLEABLE = new Set(["pending", "failed"]);
+
+/**
+ * A backstop for a missed announcement and a closed browser tab: asks Paystack about the oldest open
+ * orders and settles the ones that were paid. An order nobody paid in a week is closed as failed.
+ */
+export async function sweepPending(
+  config: PayConfig,
+): Promise<{ checked: number; settled: number; expired: number }> {
+  const snap = await adminDb()
+    .collection(COL.orders)
+    .where("status", "==", "pending")
+    .orderBy("createdAt")
+    .limit(SWEEP.limit)
+    .get();
+
+  const result = { checked: 0, settled: 0, expired: 0 };
+  for (const doc of snap.docs) {
+    const created = doc.get("createdAt") as { toMillis?: () => number } | undefined;
+    const age =
+      typeof created?.toMillis === "function"
+        ? Date.now() - created.toMillis()
+        : Number.POSITIVE_INFINITY;
+    // Oldest first, so the first order that is too new ends the run
+    if (sweepAction(age, false) === "skip") break;
+
+    result.checked += 1;
+    try {
+      const paid = await verify(config.secret, doc.id).then(
+        (check) => check.paid,
+        (error) => {
+          console.error("could not check an order", doc.id, error);
+          return false;
+        },
+      );
+      const action = sweepAction(age, paid);
+      if (action === "settle") {
+        await settlePaid([doc.id], config);
+        result.settled += 1;
+      } else if (action === "expire") {
+        await doc.ref.update({ status: "failed", updatedAt: Timestamp.now() });
+        result.expired += 1;
+      }
+    } catch (error) {
+      console.error("could not settle an order", doc.id, error);
+    }
+  }
+  return result;
 }
 
 /**
@@ -248,17 +320,28 @@ export async function reverseOrder(
       },
       { merge: true },
     );
-    tx.set(entryRef, {
+    writeLedger(tx, userRef, {
+      id: entryRef.id,
       amount: -taken.took,
-      wanted: -taken.took,
-      stake: 0,
       reason: `${kind} ${product}`,
       balanceAfter: earned + taken.bought,
-      createdAt: FieldValue.serverTimestamp(),
+      source: "refund",
+      ref: order.id,
+      earnedChange: 0,
+      boughtChange: -taken.took,
     });
     tx.update(order.ref, {
       status: kind === "refund" ? "refunded" : "disputed",
       updatedAt: Timestamp.now(),
     });
+    bumpEconomy(
+      tx,
+      db,
+      refundCounts({
+        product,
+        currency: String(fresh.get("currency")),
+        amount: Number(fresh.get("amount")),
+      }),
+    );
   });
 }

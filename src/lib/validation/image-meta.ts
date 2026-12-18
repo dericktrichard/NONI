@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { hasHiddenChars } from "@/lib/validation/text";
 
 const clean = (value: string) => !hasHiddenChars(value);

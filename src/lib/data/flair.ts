@@ -5,6 +5,7 @@ import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 import { findFlair, isFrame, isTitle, type FlairKind } from "@/lib/flair/rules";
 import { GLAZE, splitSpend } from "@/lib/glaze/rules";
+import { writeLedger } from "@/lib/glaze/ledger";
 
 const LEDGER = "ledger";
 
@@ -74,13 +75,15 @@ export async function buyFlair(uid: string, id: string): Promise<FlairState> {
       },
       { merge: true },
     );
-    tx.set(entryRef, {
+    writeLedger(tx, userRef, {
+      id: entryRef.id,
       amount: -found.price,
-      wanted: -found.price,
-      stake: 0,
       reason: `flair ${id}`,
       balanceAfter: nextEarned + nextBought,
-      createdAt: FieldValue.serverTimestamp(),
+      source: "flair",
+      ref: id,
+      earnedChange: -split.earned,
+      boughtChange: -split.bought,
     });
 
     return { ...state, owned: [...state.owned, id], balance: nextEarned + nextBought };

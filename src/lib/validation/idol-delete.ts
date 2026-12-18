@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { SLUG_RE } from "@/lib/firebase/paths";
 
 export const idolDeleteSchema = z

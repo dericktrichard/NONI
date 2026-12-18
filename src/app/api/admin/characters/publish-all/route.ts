@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { publishAllDrafts } from "@/lib/data/admin-import";
 import { guardWrite, type Rule } from "@/lib/security/guard";
 

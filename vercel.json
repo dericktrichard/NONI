@@ -5,6 +5,11 @@
       "schedule": "0 3 * * *",
       "path": "/api/cron/idols",
       "requestMethod": "GET"
+    },
+    "pay-sweep": {
+      "schedule": "30 3 * * *",
+      "path": "/api/cron/orders",
+      "requestMethod": "GET"
     }
   }
 }

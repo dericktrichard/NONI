@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { deleteCharacter } from "@/lib/data/admin-delete";
 import { HttpError } from "@/lib/data/feats";
 import { SLUG_RE } from "@/lib/firebase/paths";

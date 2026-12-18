@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { LIMITS } from "@/config/limits";
 import { SLUG_RE } from "@/lib/firebase/paths";
 import { text } from "@/lib/validation/idol";

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { SLUG_RE } from "@/lib/firebase/paths";
 import { hasHiddenChars } from "@/lib/validation/text";
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 
 export const emailSchema = z.string().trim().toLowerCase().email().max(254);
 

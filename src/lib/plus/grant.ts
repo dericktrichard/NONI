@@ -1,6 +1,7 @@
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { COL } from "@/lib/firebase/paths";
 import { GLAZE } from "@/lib/glaze/rules";
+import { writeLedger } from "@/lib/glaze/ledger";
 import { PLUS, extendUntil } from "@/lib/plus/rules";
 
 export interface Grant {
@@ -56,13 +57,14 @@ export async function grantPlus(
       { merge: true },
     );
     if (welcome)
-      tx.set(entryRef, {
+      writeLedger(tx, userRef, {
+        id: entryRef.id,
         amount: PLUS.welcomeBought,
-        wanted: PLUS.welcomeBought,
-        stake: 0,
         reason: "plus welcome",
         balanceAfter: earned + bought + PLUS.welcomeBought,
-        createdAt: FieldValue.serverTimestamp(),
+        source: "welcome",
+        earnedChange: 0,
+        boughtChange: PLUS.welcomeBought,
       });
 
     return { until, welcome };

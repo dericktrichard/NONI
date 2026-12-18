@@ -4,6 +4,7 @@ import { HttpError } from "@/lib/data/feats";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 import { GLAZE, splitSpend } from "@/lib/glaze/rules";
+import { writeLedger } from "@/lib/glaze/ledger";
 import { PLUS, extendUntil, isActive } from "@/lib/plus/rules";
 import { readLook, type Look } from "@/lib/profile/look";
 
@@ -99,13 +100,14 @@ export async function buyHomeBanner(uid: string, nonce: string): Promise<PlusSta
       },
       { merge: true },
     );
-    tx.set(entryRef, {
+    writeLedger(tx, userRef, {
+      id: entryRef.id,
       amount: -price,
-      wanted: -price,
-      stake: 0,
       reason: "home banner",
       balanceAfter: nextEarned + nextBought,
-      createdAt: FieldValue.serverTimestamp(),
+      source: "banner",
+      earnedChange: -split.earned,
+      boughtChange: -split.bought,
     });
 
     return view(

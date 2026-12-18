@@ -8,6 +8,7 @@ import { person } from "@/lib/data/standing";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 import { GLAZE, splitSpend } from "@/lib/glaze/rules";
+import { writeLedger } from "@/lib/glaze/ledger";
 import { PAGE, type Page } from "@/lib/paging/rules";
 import { rankRows, weekKey } from "@/lib/standing/rules";
 import type { BoardRow } from "@/lib/standing/types";
@@ -84,13 +85,15 @@ export async function contribute(
       { glaze: nextEarned, bought: nextBought, updatedAt: FieldValue.serverTimestamp() },
       { merge: true },
     );
-    tx.set(entryRef, {
+    writeLedger(tx, userRef, {
+      id: entryRef.id,
       amount: -amount,
-      wanted: -amount,
-      stake: 0,
       reason: `bank ${slug}`,
       balanceAfter: nextEarned + nextBought,
-      createdAt: FieldValue.serverTimestamp(),
+      source: "bank",
+      ref: slug,
+      earnedChange: -split.earned,
+      boughtChange: -split.bought,
     });
     tx.set(
       bankRef,

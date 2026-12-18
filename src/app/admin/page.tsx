@@ -149,6 +149,11 @@ export default async function AdminHome() {
                 text: "Payments, refunds and chargebacks.",
               },
               {
+                href: "/admin/economy",
+                title: "Economy",
+                text: "Glaze made and removed, sales and what is in circulation.",
+              },
+              {
                 href: "/admin/log",
                 title: "Log",
                 text: "What staff and the system changed.",

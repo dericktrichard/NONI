@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { BANNER_THEMES } from "@/lib/profile/look";
 
 const CHARACTER_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;

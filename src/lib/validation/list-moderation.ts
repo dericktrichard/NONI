@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { LIST_MOD_ACTIONS, LIST_REPORT_REASONS } from "@/lib/lists/moderation";
 import { LIST_ID_RE } from "@/lib/validation/list";
 import { hasHiddenChars } from "@/lib/validation/text";

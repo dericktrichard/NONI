@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { hasHiddenChars } from "@/lib/validation/text";
 
 export const NOTICE_LIMITS = { title: 80, body: 600 } as const;

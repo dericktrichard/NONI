@@ -60,7 +60,13 @@ export async function initialize(
 export async function verify(
   secret: string,
   reference: string,
-): Promise<{ paid: boolean; amount: number; currency: string; country: string | null }> {
+): Promise<{
+  paid: boolean;
+  amount: number;
+  currency: string;
+  country: string | null;
+  channel: string | null;
+}> {
   const data = await call(secret, `/transaction/verify/${encodeURIComponent(reference)}`);
   const card = (data.authorization ?? null) as { country_code?: unknown } | null;
   const country =
@@ -72,5 +78,9 @@ export async function verify(
     amount: typeof data.amount === "number" ? data.amount : -1,
     currency: typeof data.currency === "string" ? data.currency : "",
     country,
+    channel:
+      typeof data.channel === "string" && /^[a-z_]{2,24}$/.test(data.channel)
+        ? data.channel
+        : null,
   };
 }

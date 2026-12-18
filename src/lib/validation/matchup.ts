@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validation/jitless";
 import { SLUG_RE } from "@/lib/firebase/paths";
 
 const slug = z.string().max(80).regex(SLUG_RE);
