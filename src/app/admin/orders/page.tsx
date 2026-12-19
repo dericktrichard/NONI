@@ -132,7 +132,8 @@ export default async function AdminOrdersPage({
                 </Meta>
                 <Meta label="Country">{order.country ?? "Unknown"}</Meta>
                 <Meta label="Paid with">
-                  {order.channel ? order.channel.replace(/_/g, " ") : "Unknown"}
+                  {(order.channel ? order.channel.replace(/_/g, " ") : "Unknown") +
+                    (order.mode === "test" ? " (test)" : "")}
                 </Meta>
                 <Meta label="Account">{order.flagged ? "Purchases paused" : "Normal"}</Meta>
               </dl>

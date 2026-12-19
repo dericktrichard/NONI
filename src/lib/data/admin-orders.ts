@@ -21,6 +21,8 @@ export interface AdminOrder {
   country: string | null;
   /** How the buyer paid, as Paystack names it: card, mobile_money, bank */
   channel: string | null;
+  /** Paid with a test key: no real money moved */
+  mode: "live" | "test";
   at: number;
 }
 
@@ -52,6 +54,7 @@ async function present(docs: DocumentSnapshot[]): Promise<AdminOrder[]> {
         status: String(doc.get("status")),
         country: typeof country === "string" ? country : null,
         channel: typeof doc.get("channel") === "string" ? String(doc.get("channel")) : null,
+        mode: doc.get("mode") === "test" ? "test" : "live",
         at: typeof created?.toMillis === "function" ? created.toMillis() : 0,
       },
     ];
