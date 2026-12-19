@@ -193,17 +193,21 @@ export async function settlePaid(
       paidAt: Timestamp.now(),
       cardCountry: check.country,
       channel: check.channel,
+      mode: config.live ? "live" : "test",
     });
+    // A payment made with a test key never counts as money in
     bumpEconomy(
       tx,
       db,
-      saleCounts({
+      config.live
+        ? saleCounts({
         product,
         currency: String(fresh.get("currency")),
         amount: Number(fresh.get("amount")),
         region: String(fresh.get("region")),
         channel: check.channel,
-      }),
+      })
+        : {},
     );
   });
 }
@@ -337,11 +341,13 @@ export async function reverseOrder(
     bumpEconomy(
       tx,
       db,
-      refundCounts({
-        product,
-        currency: String(fresh.get("currency")),
-        amount: Number(fresh.get("amount")),
-      }),
+      fresh.get("mode") === "test"
+        ? {}
+        : refundCounts({
+            product,
+            currency: String(fresh.get("currency")),
+            amount: Number(fresh.get("amount")),
+          }),
     );
   });
 }
