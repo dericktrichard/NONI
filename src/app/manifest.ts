@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "NONI",
     short_name: "NONI",
-    description: "Fictional powerscaling backed by cited evidence.",
+    description: "Powerscaling backed by cited evidence.",
     id: "/",
     lang: "en",
     start_url: "/",

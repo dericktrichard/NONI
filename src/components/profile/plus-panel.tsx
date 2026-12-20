@@ -116,8 +116,8 @@ export function PlusPanel() {
               </div>
               <p className="text-muted-foreground mt-2 text-xs">
                 {plus.hasBanner
-                  ? "Free for Plus members. Switch it on or off any time."
-                  : "Set a profile banner image first, then switch it on here."}
+                  ? "Switch it on or off any time."
+                  : "Set a profile banner image first."}
               </p>
               {note ? (
                 <p role="status" className="mt-2 text-sm font-medium">

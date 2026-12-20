@@ -52,7 +52,7 @@ export function Footer() {
               </span>
             </div>
             <p className="text-muted-foreground mt-3 max-w-xs text-sm">
-              Fictional powerscaling backed by cited verified evidence, not opinions.
+              Powerscaling backed by cited verified evidence, not opinions.
             </p>
             <a
               href={`mailto:${LEGAL.contact}`}
