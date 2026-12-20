@@ -55,7 +55,7 @@ export function Badges({ badges, isOwner, onBoards }: BadgesProps) {
 
       {isOwner && !onBoards && badges.length > 0 ? (
         <p className="text-muted-foreground mt-3 text-sm">
-          Only you can see these until you switch on boards in Settings.
+          Only you can see these until you switch on boards.
         </p>
       ) : null}
     </section>

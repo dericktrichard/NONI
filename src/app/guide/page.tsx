@@ -107,8 +107,7 @@ const SECTIONS: DocSection[] = [
       <>
         <p>
           Glaze is a game score with no cash value. You earn it by winning, from the daily
-          claim and from milestone bonuses. You can spend it on flair, character banks and
-          home banners.
+          claim and from milestone bonuses. You can spend it on flair and character banks.
         </p>
         <p>
           NONI Plus is an optional pass for a set number of days with higher daily limits,

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { HttpError } from "@/lib/data/feats";
-import { buyHomeBanner, getPlus } from "@/lib/data/plus";
+import { getPlus, setHomeBanner } from "@/lib/data/plus";
 import { guardWrite, type Rule } from "@/lib/security/guard";
 import { plusSchema } from "@/lib/validation/plus";
 
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     const { uid } = guarded.user;
     const body = guarded.body;
     return reply(
-      body.op === "banner" ? await buyHomeBanner(uid, body.nonce) : await getPlus(uid),
+      body.op === "banner" ? await setHomeBanner(uid, body.on) : await getPlus(uid),
     );
   } catch (error) {
     if (error instanceof HttpError) return reply({ error: error.message }, error.status);

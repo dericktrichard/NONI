@@ -1,6 +1,7 @@
 import { HAX_KIND_LIST } from "@/config/combat";
 import { MEDIA_TYPES } from "@/config/media";
 import { AP_TIERS, SPEED_LEVELS } from "@/config/scales";
+import { idolSheet, type SheetIdol } from "./idol-sheet";
 import { columnLetters, writeWorkbook, type Cell } from "./workbook";
 
 export interface SheetAbility {
@@ -88,7 +89,8 @@ function header(name: (typeof CHARACTER_HEADERS)[number]): number {
   return CHARACTER_HEADERS.indexOf(name);
 }
 
-export function buildCharacterWorkbook(rows: readonly SheetCharacter[]): Buffer {
+/** The Characters and Lists sheets, plus an Idols sheet when idols are given. Importing reads only Characters. */
+export function buildCharacterWorkbook(rows: readonly SheetCharacter[], idols?: readonly SheetIdol[]): Buffer {
   const body: Cell[][] = rows.map((r) => [
     r.code,
     r.slug,
@@ -129,6 +131,8 @@ export function buildCharacterWorkbook(rows: readonly SheetCharacter[]): Buffer 
     return { range: letter + "2:" + letter + LAST_ROW, list: range(list) };
   };
 
+  const extra = idols ? [idolSheet(idols)] : [];
+
   return writeWorkbook([
     {
       name: "Characters",
@@ -143,5 +147,6 @@ export function buildCharacterWorkbook(rows: readonly SheetCharacter[]): Buffer 
       ],
     },
     { name: "Lists", header: lists.map(([title]) => title), rows: listRows, widths: [14, 14, 22, 26] },
+    ...extra,
   ]);
 }

@@ -50,7 +50,7 @@ export function GlazePanel({
       {isOwner ? <TopReward boards={standing.boards} /> : null}
       {isOwner && !standing.boards ? (
         <p className="text-muted-foreground border-t p-3 text-xs">
-          Your rank shows once you switch on leaderboards in Settings.
+          Your rank shows once you switch on leaderboards.
         </p>
       ) : null}
     </section>

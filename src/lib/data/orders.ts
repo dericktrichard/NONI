@@ -1,7 +1,8 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { FieldValue, Timestamp, type DocumentSnapshot } from "firebase-admin/firestore";
 import { HttpError } from "@/lib/data/feats";
+import { thankBuyer } from "@/lib/data/order-mail";
 import { adminDb } from "@/lib/firebase/admin";
 import { adminAuth } from "@/lib/firebase/admin-auth";
 import { COL } from "@/lib/firebase/paths";
@@ -55,7 +56,7 @@ export async function startCheckout(
 
   const code = countryOf(country);
   const price = quote(product, code);
-  const reference = `noni_${randomUUID().replace(/-/g, "")}`;
+  const reference = `noni_${randomBytes(8).toString("hex")}`;
   const orderRef = db.collection(COL.orders).doc(reference);
 
   await orderRef.create({
@@ -97,7 +98,7 @@ async function findOrder(references: readonly string[]): Promise<DocumentSnapsho
  * A payment was announced. Ask Paystack, compare with what we asked for, then grant once.
  * Repeating the same announcement does nothing: the order status and the ledger id both stop it.
  */
-export async function settlePaid(
+async function settleOrder(
   references: readonly string[],
   config: PayConfig,
 ): Promise<void> {
@@ -233,6 +234,15 @@ export async function confirmOrder(uid: string, reference: string): Promise<stri
 }
 
 const SETTLEABLE = new Set(["pending", "failed"]);
+
+/** Settles the order, then thanks the buyer once. A failed email never undoes or delays the grant. */
+export async function settlePaid(
+  references: readonly string[],
+  config: PayConfig,
+): Promise<void> {
+  await settleOrder(references, config);
+  await thankBuyer(references).catch((error) => console.error("receipt email failed", error));
+}
 
 /**
  * A backstop for a missed announcement and a closed browser tab: asks Paystack about the oldest open

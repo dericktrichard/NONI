@@ -78,9 +78,9 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="text-muted-foreground mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs">
+        <div className="text-muted-foreground mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
           <p>
-            An independent fan project. @Copyright 2026 NONI. All rights reserved.
+            An independent project. @Copyright 2026NONI.
           </p>
           <div className="flex items-center gap-4">
             <InstallButton />
