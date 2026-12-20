@@ -1,6 +1,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 import { loadSheetRows } from "@/lib/data/admin-export";
+import { loadSheetIdols } from "@/lib/data/admin-idol-export";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 import { guardRequest } from "@/lib/security/guard";
@@ -23,8 +24,8 @@ export async function POST(request: Request) {
 
   try {
     const db = adminDb();
-    const rows = await loadSheetRows(db);
-    const file = buildCharacterWorkbook(rows);
+    const [rows, idols] = await Promise.all([loadSheetRows(db), loadSheetIdols(db)]);
+    const file = buildCharacterWorkbook(rows, idols);
 
     // The export holds every character's admin code, so each one is logged
     await db
@@ -35,6 +36,7 @@ export async function POST(request: Request) {
         action: "export",
         actorUid: checked.user.uid,
         count: rows.length,
+        idols: idols.length,
         at: FieldValue.serverTimestamp(),
       })
       .catch((error) => console.error("export log failed", error));

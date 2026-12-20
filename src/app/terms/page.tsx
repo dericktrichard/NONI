@@ -119,10 +119,10 @@ const SECTIONS: DocSection[] = [
         </li>
         <li>
           Some Glaze is spend-only, for example a welcome bonus with NONI Plus. It can be
-          spent on flair, character banks and home banners, but it can never be staked.
+          spent on flair and character banks, but it can never be staked.
         </li>
         <li>
-          Flair, character bank contributions and home banners are paid for with Glaze.
+          Flair and character bank contributions are paid for with Glaze.
           These purchases are final. They are not refundable and the Glaze spent on them
           is not returned. Bank contributions do not change any ranking.
         </li>

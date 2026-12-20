@@ -1,5 +1,6 @@
 /** Our own order references only, so nothing else from a payload is ever used as a document id */
-export const ORDER_REF = /^noni_[a-f0-9]{32}$/;
+/** 16 characters for new orders, 32 for the first ones */
+export const ORDER_REF = /^noni_(?:[a-f0-9]{32}|[a-f0-9]{16})$/;
 
 export interface PayEvent {
   kind: "paid" | "refund" | "dispute";

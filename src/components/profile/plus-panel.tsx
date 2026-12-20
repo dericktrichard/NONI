@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { publishBanner } from "@/hooks/use-personal-banner";
 import { postJson } from "@/lib/battle/client";
 import type { PlusState } from "@/lib/data/plus";
 import { PLUS } from "@/lib/plus/rules";
@@ -26,7 +27,7 @@ function Perks() {
       </li>
       <li className="flex items-start gap-2">
         {dot}
-        Your banner as the hero on your home page.
+        Your banner as the hero on your home page, free to switch on and off.
       </li>
       <li className="flex items-start gap-2">
         {dot}
@@ -43,8 +44,6 @@ export function PlusPanel() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const bodyId = useId();
-  /** Kept until a purchase succeeds, so retrying can never charge twice */
-  const nonce = useRef<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -56,18 +55,15 @@ export function PlusPanel() {
     };
   }, []);
 
-  async function showBanner() {
-    nonce.current ??= crypto.randomUUID();
+  async function setBanner(on: boolean) {
     setBusy(true);
     setNote(null);
-    const reply = await postJson<PlusState>("/api/plus", {
-      op: "banner",
-      nonce: nonce.current,
-    });
+    const reply = await postJson<PlusState>("/api/plus", { op: "banner", on });
     if (reply.ok) {
-      nonce.current = null;
       setPlus(reply.data);
-      setNote("Done. Your banner shows on your home page.");
+      // The home page reads this at once, without another request
+      publishBanner(reply.data.banner);
+      setNote(on ? "Your banner shows on your home page." : "Your home page banner is off.");
     } else {
       setNote(reply.error);
     }
@@ -105,22 +101,23 @@ export function PlusPanel() {
                 <p className="min-w-0 text-sm">
                   <span className="font-medium">Home banner</span>
                   <span className="text-muted-foreground">
-                    {plus.banner ? ` · until ${date(plus.banner.until)}` : " · off"}
+                    {plus.banner ? " · showing" : plus.bannerOn ? " · on" : " · off"}
                   </span>
                 </p>
                 <button
                   type="button"
-                  className="btn btn-solid btn-sm shrink-0"
-                  disabled={busy || plus.balance < PLUS.homeBanner.price}
-                  onClick={() => void showBanner()}
+                  className={`btn btn-sm shrink-0 ${plus.bannerOn ? "btn-line" : "btn-solid"}`}
+                  aria-pressed={plus.bannerOn}
+                  disabled={busy || (!plus.bannerOn && !plus.hasBanner)}
+                  onClick={() => void setBanner(!plus.bannerOn)}
                 >
-                  {busy
-                    ? "Working..."
-                    : `${plus.banner ? "Add" : "Show for"} ${PLUS.homeBanner.days} days, ${glaze(PLUS.homeBanner.price)} Glaze`}
+                  {busy ? "Working..." : plus.bannerOn ? "Turn off" : "Turn on"}
                 </button>
               </div>
               <p className="text-muted-foreground mt-2 text-xs">
-                Needs a profile banner. You have {glaze(plus.balance)} Glaze.
+                {plus.hasBanner
+                  ? "Free for Plus members. Switch it on or off any time."
+                  : "Set a profile banner image first, then switch it on here."}
               </p>
               {note ? (
                 <p role="status" className="mt-2 text-sm font-medium">

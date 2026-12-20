@@ -223,7 +223,7 @@ const SECTIONS: DocSection[] = [
           Payouts include a small house edge, so on average stakes lose a little over
           time. Glaze is for play, not for earning. It cannot be exchanged for money or
           transferred between accounts. Some Glaze, such as a welcome bonus with NONI
-          Plus, is spend-only: it can pay for flair, character banks and home banners but
+          Plus, is spend-only: it can pay for flair and character banks but
           cannot be staked. A balance of zero can always be rebuilt through the daily
           claim and practice wins.
         </p>

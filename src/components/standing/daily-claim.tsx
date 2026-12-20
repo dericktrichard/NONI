@@ -80,7 +80,7 @@ export function DailyClaim() {
             ? `Your first claim opens in about ${state.opensIn} ${state.opensIn === 1 ? "hour" : "hours"}.`
             : state.canClaim
               ? `Claim ${state.claimAmount} Glaze. Day ${state.streak} of your streak.`
-              : `Claimed. Streak day ${state.streak}. Come back tomorrow for more.`}
+              : `Claimed. Streak day ${state.streak}. Come back tomorrow.`}
         </p>
       </div>
       {state.canClaim || state.opensIn !== null ? (

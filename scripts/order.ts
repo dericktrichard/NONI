@@ -18,7 +18,7 @@ async function main(): Promise<number> {
     .find((arg) => arg.startsWith("--project="))
     ?.slice("--project=".length);
 
-  if (!reference || !/^noni_[a-f0-9]{32}$/.test(reference)) {
+  if (!reference || !/^noni_(?:[a-f0-9]{32}|[a-f0-9]{16})$/.test(reference)) {
     console.error("Usage: npm run order -- <noni_reference> [--refund|--dispute] [--write --project=<id>]");
     return 1;
   }
