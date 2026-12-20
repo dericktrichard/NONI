@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { TierBadge } from "@/components/characters/tier-badge";
 import { PageTop } from "@/components/layout/page-top";
-import { MEDIA_LABELS, MEDIA_TYPES, isMediaType } from "@/config/media";
+import { LinkList } from "@/components/ranking/link-list";
+import { RankingList } from "@/components/ranking/ranking-list";
+import { MEDIA_LABELS, MEDIA_TYPES, hasSubcategories, isMediaType } from "@/config/media";
 import { fetchCharacters } from "@/lib/data/characters";
 import { makePlan } from "@/lib/data/query";
+import { fetchSubcategories } from "@/lib/data/subcategories";
 import { exploreHref } from "@/lib/explore/params";
 import { breadcrumbData, itemListData, jsonLd } from "@/lib/seo/json-ld";
 import {
@@ -16,7 +18,6 @@ import {
   rankingTitle,
 } from "@/lib/seo/ranking";
 import { siteUrl } from "@/lib/seo/site-url";
-import { formatScore, pad2 } from "@/lib/utils";
 import type { MediaType } from "@/types/character";
 
 /** At most 50 reads per medium an hour, however many people or crawlers visit */
@@ -48,7 +49,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RankingPage({ params }: Props) {
   const { media } = await params;
   if (!isMediaType(media)) notFound();
-  const items = await getTop(media);
+  const [items, groups] = await Promise.all([
+    getTop(media),
+    hasSubcategories(media) ? fetchSubcategories(media).catch(() => []) : Promise.resolve([]),
+  ]);
   const label = MEDIA_LABELS[media];
 
   return (
@@ -93,55 +97,25 @@ export default async function RankingPage({ params }: Props) {
         .
       </p>
 
-      {items.length === 0 ? (
-        <p className="mt-10 text-sm">No characters here yet.</p>
-      ) : (
-        <ol className="mt-8 border-t">
-          {items.map((c, index) => (
-            <li key={c.id}>
-              <Link
-                href={`/characters/${c.id}`}
-                className="group flex items-center gap-3 border-b py-3"
-              >
-                <span className="font-display w-8 shrink-0 text-sm font-semibold tabular-nums">
-                  {pad2(index + 1)}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="font-display block truncate font-semibold underline-offset-4 group-hover:underline">
-                    {c.name}
-                  </span>
-                  <span className="eyebrow block truncate">{c.verse}</span>
-                </span>
-                <span className="text-muted-foreground hidden w-40 truncate text-sm sm:block">
-                  {c.speed}
-                </span>
-                <TierBadge tier={c.tier} />
-                <span className="tabular w-16 shrink-0 text-right text-sm font-semibold">
-                  {formatScore(c.score)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      )}
+      <RankingList items={items} />
 
-      <nav aria-label="Other rankings" className="mt-12 border-t pt-6">
-        <p className="eyebrow">More rankings</p>
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {MEDIA_TYPES.filter((type) => type !== media).map((type) => (
-            <li key={type}>
-              <Link href={rankingPath(type)} className="underline underline-offset-4">
-                {MEDIA_LABELS[type]}
-              </Link>
-            </li>
-          ))}
-          <li>
-            <Link href="/idols" className="underline underline-offset-4">
-              Celebrities
-            </Link>
-          </li>
-        </ul>
-      </nav>
+      <LinkList
+        label="Categories"
+        links={groups.map((group) => ({
+          href: rankingPath(media, group.id),
+          text: group.name,
+        }))}
+      />
+      <LinkList
+        label="More rankings"
+        links={[
+          ...MEDIA_TYPES.filter((type) => type !== media).map((type) => ({
+            href: rankingPath(type),
+            text: MEDIA_LABELS[type],
+          })),
+          { href: "/idols", text: "Celebrities" },
+        ]}
+      />
     </div>
   );
 }
