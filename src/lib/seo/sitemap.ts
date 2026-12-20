@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { MEDIA_TYPES } from "@/config/media";
+import { rankingPath } from "@/lib/seo/ranking";
 
 /** Public pages that always exist. Matchup pages are left out on purpose: any pair is a valid page. */
 export const STATIC_PATHS = [
@@ -33,6 +35,10 @@ export function buildSitemap(
     ...STATIC_PATHS.map((path) => ({
       url: base + path,
       priority: path === "" ? 1 : 0.6,
+    })),
+    ...MEDIA_TYPES.map((media) => ({
+      url: base + rankingPath(media),
+      priority: 0.8,
     })),
     ...unique.map((slug) => ({
       url: base + "/characters/" + encodeURIComponent(slug),

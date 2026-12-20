@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { LEGAL } from "@/config/legal";
+import { MEDIA_LABELS, MEDIA_TYPES } from "@/config/media";
+import { rankingPath } from "@/lib/seo/ranking";
 import { LogoMark } from "@/components/layout/logo-mark";
 import { InstallButton, PwaRegister } from "@/components/pwa/pwa";
 
@@ -77,6 +79,24 @@ export function Footer() {
             </nav>
           ))}
         </div>
+
+        <nav aria-label="Rankings by category" className="mt-3 border p-4 sm:p-5">
+          <p className="eyebrow">Rankings</p>
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {MEDIA_TYPES.map((media) => (
+              <li key={media}>
+                <Link href={rankingPath(media)} className="underline-offset-4 hover:underline">
+                  {MEDIA_LABELS[media]}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/idols" className="underline-offset-4 hover:underline">
+                Celebrities
+              </Link>
+            </li>
+          </ul>
+        </nav>
 
         <div className="text-muted-foreground mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
           <p>
