@@ -74,7 +74,14 @@ export default async function IdolPage({ params }: Props) {
       />
       <PageTop
         back={{ href: "/idols", label: "Idols" }}
-        trail={[{ label: "Idols", href: "/idols" }, { label: idol.categoryName }, { label: idol.name }]}
+        trail={[
+          { label: "Idols", href: "/idols" },
+          {
+            label: idol.categoryName,
+            href: idol.categoryId ? `/idols/category/${idol.categoryId}` : undefined,
+          },
+          { label: idol.name },
+        ]}
       />
 
       <IdolAdminBar slug={idol.id} />

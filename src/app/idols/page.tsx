@@ -3,7 +3,10 @@ import { IdolBoard } from "@/components/idols/idol-board";
 import { TIERS } from "@/lib/belief/rules";
 import { formatAudience } from "@/lib/belief/view";
 import { fetchIdolBoard } from "@/lib/data/idols";
+import { LinkList } from "@/components/ranking/link-list";
+import { groupSubcategories } from "@/lib/explore/subcategories";
 import { itemListData, jsonLd } from "@/lib/seo/json-ld";
+import { idolCategoryPath } from "@/lib/seo/ranking";
 import { siteUrl } from "@/lib/seo/site-url";
 
 /** One read per ranked idol, at most once an hour. Publishing and the daily recount refresh it at once. */
@@ -18,6 +21,9 @@ export const metadata: Metadata = {
 
 export default async function IdolsPage() {
   const items = await fetchIdolBoard();
+  const categories = groupSubcategories(
+    items.map((idol) => ({ verseId: idol.categoryId, verseName: idol.categoryName })),
+  ).filter((category) => category.id);
 
   return (
     <>
@@ -33,6 +39,13 @@ export default async function IdolsPage() {
         }}
       />
       <IdolBoard items={items}>
+      <LinkList
+        label="Rankings by category"
+        links={categories.map((category) => ({
+          href: idolCategoryPath(category.id),
+          text: category.name,
+        }))}
+      />
       <section className="mt-16 border-t pt-6" aria-label="How belief works">
         <h1 className="font-display text-xl font-semibold">How idols are ranked</h1>
         <p className="text-muted-foreground mt-3 max-w-2xl text-sm">

@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { fetchIdolCategories } from "@/lib/data/idol-categories";
+import { fetchSubcategories } from "@/lib/data/subcategories";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 import { MAX_CHARACTERS, MAX_IDOLS, buildSitemap } from "@/lib/seo/sitemap";
@@ -32,5 +34,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch (error) {
     console.error("sitemap idols failed", error);
   }
-  return buildSitemap(siteUrl(), slugs, idols);
+  let sports: string[] = [];
+  try {
+    sports = (await fetchSubcategories("real-world")).map((sport) => sport.id);
+  } catch (error) {
+    console.error("sitemap sports failed", error);
+  }
+  let idolCategories: string[] = [];
+  try {
+    idolCategories = (await fetchIdolCategories()).map((category) => category.id);
+  } catch (error) {
+    console.error("sitemap idol categories failed", error);
+  }
+  return buildSitemap(siteUrl(), slugs, idols, { sports, idolCategories });
 }
