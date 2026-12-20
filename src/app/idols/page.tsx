@@ -10,9 +10,9 @@ import { siteUrl } from "@/lib/seo/site-url";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Idols",
+  title: "Celebrity rankings: singers, creators and athletes",
   description:
-    "Singers, bands and creators ranked by belief: how many people follow them, from public audience numbers.",
+    "Celebrity and creator rankings by belief: singers, YouTubers, TikTokers, athletes and more, ranked from public audience numbers.",
   alternates: { canonical: "/idols" },
 };
 

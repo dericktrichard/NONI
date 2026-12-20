@@ -35,10 +35,20 @@ const garamond = EB_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: { default: "NONI: powerscaling and vs battles backed by evidence", template: "%s | NONI" },
+  title: { default: "NONI: powerscaling rankings and who-would-win battles", template: "%s | NONI" },
   description:
-    "Powerscaling and vs battles for anime, comics, games and more. Rank characters, settle who would win, and see the cited feats behind every ranking.",
+    "Powerscaling rankings and vs battles for anime, manga, comics, games and more. Settle who would win with cited feats, and see how idols and celebrities rank.",
   applicationName: "NONI",
+  keywords: [
+    "powerscaling",
+    "vs battles",
+    "who would win",
+    "character tier list",
+    "anime power levels",
+    "celebrity rankings",
+  ],
+  /** The meta-tag way to prove the site to Google Search Console. Empty means none is added. */
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   alternates: { canonical: "./" },
   openGraph: { siteName: "NONI", type: "website" },
