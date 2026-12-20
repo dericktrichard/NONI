@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getPage(slug);
   if (!data) return { title: "Not found", robots: { index: false, follow: false } };
   const { character } = data;
-  const title = `${character.name} (${character.verse}): tier and feats`;
-  const description = `${character.name} from ${character.verse}: tier ${character.tier}, ${character.speed}. See the verified feats and how it ranks on NONI.`;
+  const title = `${character.name} power level (${character.verse}): tier, speed and feats`;
+  const description = `${character.name} from ${character.verse}: powerscaling tier ${character.tier}, speed ${character.speed}. Read the cited feats, compare matchups and see how it ranks on NONI.`;
   return {
     title,
     description,

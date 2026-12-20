@@ -16,7 +16,7 @@ import type { CharacterSummary } from "@/types/character";
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: "Matchups",
+  title: "Matchups: who would win, decided by feats",
   description:
     "Head to head matchups decided by verified feats, with community votes and arguments.",
 };

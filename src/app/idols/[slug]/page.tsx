@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const idol = await getIdol(slug);
   if (!idol) return { title: "Not found", robots: { index: false, follow: false } };
-  const title = `${idol.name}: belief tier and reach`;
-  const description = `${idol.name} (${idol.categoryName}) is ${idol.tier} tier on NONI with about ${formatAudience(idol.audience)} believers, from public audience numbers.`;
+  const title = `${idol.name}: audience, reach and ranking`;
+  const description = `${idol.name} (${idol.categoryName}) is ${idol.tier} tier on NONI with about ${formatAudience(idol.audience)} believers. See the audience numbers and how they rank among celebrities and creators.`;
   return {
     title,
     description,
