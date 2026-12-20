@@ -33,7 +33,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/ranking", destination: "/?all=1", permanent: true },
-      { source: "/ranking/:media", destination: "/?media=:media", permanent: true },
     ];
   },
   /** The sign-in handler runs on our own domain, so Google shows NONI instead of the Firebase address */
