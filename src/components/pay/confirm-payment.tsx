@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CopyReference } from "@/components/pay/copy-reference";
 
 type View = "checking" | "paid" | "waiting" | "check" | "error";
 
@@ -63,8 +64,8 @@ export function ConfirmPayment({ reference }: { reference: string | null }) {
         {TEXT[view]}
       </p>
       {reference ? (
-        <p className="eyebrow mt-3 break-all">
-          Reference <span className="font-mono normal-case">{reference}</span>
+        <p className="eyebrow mt-3">
+          <CopyReference reference={reference} />
         </p>
       ) : null}
     </>

@@ -8,6 +8,7 @@ import { Portrait } from "@/components/characters/portrait";
 import { ListItems } from "@/components/lists/list-card";
 import { ListReportButton } from "@/components/lists/list-report-button";
 import { ProfileAvatar } from "@/components/profile/banner";
+import { PlusTag } from "@/components/profile/plus-tag";
 import { MyStanding } from "@/components/standing/my-standing";
 import { usePaged } from "@/hooks/use-paged";
 import { useReveal } from "@/hooks/use-reveal";
@@ -38,49 +39,64 @@ type TabKey = "glaze" | keyof Loaded;
 const TABS: ReadonlyArray<{
   key: TabKey;
   label: string;
+  /** One letter, shown on a phone while the tab is not selected. Keep these unique. */
+  short: string;
   unit: string;
   hint: string;
 }> = [
   {
     key: "aura",
     label: "Aura",
+    short: "A",
     unit: "aura",
     hint: "How much presence a character has, voted by players from 0 to 10. This is not power and never changes a ranking.",
   },
   {
     key: "champions",
     label: "Champions",
+    short: "C",
     unit: "titles",
     hint: "Tournament titles won.",
   },
   {
     key: "fans",
     label: "Fans",
+    short: "F",
     unit: "points",
     hint: "The biggest fans of each character. Points come from playing battles with that character.",
   },
-  { key: "glaze", label: "Glaze", unit: "Glaze", hint: "Highest balance right now." },
+  {
+    key: "glaze",
+    label: "Glaze",
+    short: "G",
+    unit: "Glaze",
+    hint: "Highest balance right now.",
+  },
   {
     key: "idols",
     label: "Idols",
+    short: "I",
     unit: "belief",
     hint: "Real public figures ranked by the size of their audience. Open one to see how the score is built.",
   },
   {
     key: "lists",
     label: "Lists",
+    short: "L",
     unit: "",
     hint: "The newest public lists, from public profiles. Open one to see its characters.",
   },
   {
     key: "banks",
     label: "Richest characters",
+    short: "R",
     unit: "Glaze",
     hint: "Fans put Glaze into the banks of the characters they back. Banks never change a ranking.",
   },
   {
     key: "week",
     label: "This week",
+    short: "T",
     unit: "net Glaze",
     hint: "Net Glaze won since Monday, UTC. Resets weekly, so anyone can climb.",
   },
@@ -196,6 +212,7 @@ function Podium({
               <span className="min-w-0 flex-1 sm:flex-none">
                 <span className="block truncate text-base font-medium group-hover:underline">
                   {shownName(row.handle)}
+                  <PlusTag look={row.look} />
                 </span>
                 {mine ? <span className="eyebrow block">You</span> : null}
                 <span className="tabular font-display mt-1 block text-2xl font-semibold sm:text-3xl">
@@ -246,6 +263,7 @@ function Row({
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium group-hover:underline sm:text-base">
             {shownName(row.handle)}
+            <PlusTag look={row.look} />
             {mine ? <span className="eyebrow ml-2">You</span> : null}
           </span>
           {note ? <span className="eyebrow block truncate">{note}</span> : null}
@@ -413,6 +431,7 @@ function FansPanel({ page }: { page: Page<FanGroup, number> }) {
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">
                         {shownName(fan.handle)}
+                        <PlusTag look={fan.look} />
                       </span>
                       {fan.tier ? (
                         <span className="eyebrow block">{fan.tier}</span>
@@ -781,13 +800,20 @@ export function BoardTabs({ glaze }: { glaze: BoardRow[] }) {
               key={t.key}
               type="button"
               aria-pressed={key === t.key}
+              aria-label={t.label}
+              title={t.label}
               onClick={() => setKey(t.key)}
               className={cn(
-                "inline-flex h-10 shrink-0 items-center border px-3 text-sm font-medium whitespace-nowrap transition-colors",
+                "inline-flex h-10 shrink-0 items-center border px-3 text-sm font-medium whitespace-nowrap transition-colors max-sm:min-w-10 max-sm:justify-center",
                 key === t.key ? ACTIVE_CHIP : "border-border hover:bg-foreground/10",
               )}
             >
-              {t.label}
+              <span className="sm:hidden" aria-hidden>
+                {key === t.key ? t.label : t.short}
+              </span>
+              <span className="max-sm:hidden" aria-hidden>
+                {t.label}
+              </span>
             </button>
           ))}
         </div>

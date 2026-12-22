@@ -2,12 +2,15 @@
 
 import { Pin, PinOff } from "lucide-react";
 import { useState } from "react";
+import { usePlus } from "@/hooks/use-plus";
 import { useSession } from "@/hooks/use-session";
-import { isPinnable, togglePins } from "@/lib/home/pins";
+import { PIN_LIMIT, isPinnable, pinLimit, togglePins } from "@/lib/home/pins";
+import { PLUS_PERKS } from "@/lib/plus/rules";
 
 /** Pins or unpins a rail. Shown only to signed-in readers. */
 export function PinButton({ railId, title }: { railId: string; title: string }) {
   const { state, refresh } = useSession();
+  const plus = usePlus();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -18,9 +21,12 @@ export function PinButton({ railId, title }: { railId: string; title: string }) 
   const pinned = pins.includes(railId);
 
   async function toggle() {
-    const next = togglePins(pins, railId);
+    const limit = pinLimit(plus);
+    const next = togglePins(pins, railId, limit);
     if (!next) {
-      setNote("Pin limit is 2");
+      setNote(
+        plus ? `Pin limit is ${limit}` : `Pin limit is ${PIN_LIMIT}. Plus raises it to ${PLUS_PERKS.pins}.`,
+      );
       return;
     }
     setBusy(true);

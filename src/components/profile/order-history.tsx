@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CopyReference } from "@/components/pay/copy-reference";
 import { postJson } from "@/lib/battle/client";
 import type { OrderRow } from "@/lib/pay/orders-view";
 
@@ -51,7 +52,7 @@ export function OrderHistory() {
                   {row.status}
                   {row.at > 0 ? `, ${date(row.at)}` : ""}
                 </span>
-                <span className="font-mono break-all">{row.reference}</span>
+                <CopyReference reference={row.reference} />
               </div>
             </li>
           ))}
@@ -63,7 +64,7 @@ export function OrderHistory() {
         </p>
       ) : null}
       {rows && rows.length > 0 ? (
-        <p className="text-muted-foreground mt-2 text-xs">Quote the reference if you write to us.</p>
+        <p className="text-muted-foreground mt-2 text-xs">Use Copy to get the full order reference if you write to us.</p>
       ) : null}
     </div>
   );

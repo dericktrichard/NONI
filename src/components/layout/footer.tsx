@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { LEGAL } from "@/config/legal";
 import { MEDIA_LABELS, MEDIA_TYPES } from "@/config/media";
 import { rankingPath } from "@/lib/seo/ranking";
 import { LogoMark } from "@/components/layout/logo-mark";
+import { SocialLinks } from "@/components/layout/social-links";
 import { InstallButton, PwaRegister } from "@/components/pwa/pwa";
 
 const GROUPS = [
@@ -47,21 +47,18 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:pb-10">
         <div className="bg-border grid grid-cols-2 gap-px border lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
           <div className="bg-background col-span-2 p-5 lg:col-span-1">
-            <div className="flex items-center gap-2">
-              <LogoMark className="size-6" />
-              <span className="font-display text-lg font-semibold tracking-tight">
-                NONI
-              </span>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <LogoMark className="size-6" />
+                <span className="font-display text-lg font-semibold tracking-tight">
+                  NONI
+                </span>
+              </div>
+              <SocialLinks />
             </div>
             <p className="text-muted-foreground mt-3 max-w-xs text-sm">
               Powerscaling backed by cited verified evidence, not opinions.
             </p>
-            <a
-              href={`mailto:${LEGAL.contact}`}
-              className="mt-3 inline-block text-sm underline underline-offset-2"
-            >
-              {LEGAL.contact}
-            </a>
           </div>
 
           {GROUPS.map((group) => (

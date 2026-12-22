@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
-import { cleanPins } from "@/lib/home/pins";
+import { cleanPins, pinLimit } from "@/lib/home/pins";
 import { isActive } from "@/lib/plus/rules";
 import { readLook } from "@/lib/profile/look";
 import { roleOf } from "@/lib/security/roles";
@@ -33,7 +33,7 @@ export async function GET() {
     const look = readLook(doc.data() ?? {});
     avatarUrl = look.avatarUrl;
     avatarName = look.avatarName;
-    pins = cleanPins(doc.get("pinnedRails"));
+    pins = cleanPins(doc.get("pinnedRails"), pinLimit(isActive(doc.get("plusUntil"), Date.now())));
     plus = isActive(doc.get("plusUntil"), Date.now());
   } catch (error) {
     // A failed read must never look like a new account, or the person is asked to pick a handle again
