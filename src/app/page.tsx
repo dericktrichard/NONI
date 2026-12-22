@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MEDIA_TYPES } from "@/config/media";
 import { Explore } from "@/components/characters/explore";
@@ -26,6 +27,9 @@ import { currentDay, pickPair } from "@/lib/matchup/daily";
  * Cached thirty minutes: about 180 reads per refresh, so roughly 9k reads a day however many people visit.
  */
 export const revalidate = 1800;
+
+/** Said outright: the layout's relative canonical turns into "/index" on the home page, an address that does not exist */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const POOL_SIZE = 60;
 const RAIL_SIZE = 12;
