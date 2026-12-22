@@ -39,49 +39,64 @@ type TabKey = "glaze" | keyof Loaded;
 const TABS: ReadonlyArray<{
   key: TabKey;
   label: string;
+  /** One letter, shown on a phone while the tab is not selected. Keep these unique. */
+  short: string;
   unit: string;
   hint: string;
 }> = [
   {
     key: "aura",
     label: "Aura",
+    short: "A",
     unit: "aura",
     hint: "How much presence a character has, voted by players from 0 to 10. This is not power and never changes a ranking.",
   },
   {
     key: "champions",
     label: "Champions",
+    short: "C",
     unit: "titles",
     hint: "Tournament titles won.",
   },
   {
     key: "fans",
     label: "Fans",
+    short: "F",
     unit: "points",
     hint: "The biggest fans of each character. Points come from playing battles with that character.",
   },
-  { key: "glaze", label: "Glaze", unit: "Glaze", hint: "Highest balance right now." },
+  {
+    key: "glaze",
+    label: "Glaze",
+    short: "G",
+    unit: "Glaze",
+    hint: "Highest balance right now.",
+  },
   {
     key: "idols",
     label: "Idols",
+    short: "I",
     unit: "belief",
     hint: "Real public figures ranked by the size of their audience. Open one to see how the score is built.",
   },
   {
     key: "lists",
     label: "Lists",
+    short: "L",
     unit: "",
     hint: "The newest public lists, from public profiles. Open one to see its characters.",
   },
   {
     key: "banks",
     label: "Richest characters",
+    short: "R",
     unit: "Glaze",
     hint: "Fans put Glaze into the banks of the characters they back. Banks never change a ranking.",
   },
   {
     key: "week",
     label: "This week",
+    short: "T",
     unit: "net Glaze",
     hint: "Net Glaze won since Monday, UTC. Resets weekly, so anyone can climb.",
   },
@@ -785,13 +800,20 @@ export function BoardTabs({ glaze }: { glaze: BoardRow[] }) {
               key={t.key}
               type="button"
               aria-pressed={key === t.key}
+              aria-label={t.label}
+              title={t.label}
               onClick={() => setKey(t.key)}
               className={cn(
-                "inline-flex h-10 shrink-0 items-center border px-3 text-sm font-medium whitespace-nowrap transition-colors",
+                "inline-flex h-10 shrink-0 items-center border px-3 text-sm font-medium whitespace-nowrap transition-colors max-sm:min-w-10 max-sm:justify-center",
                 key === t.key ? ACTIVE_CHIP : "border-border hover:bg-foreground/10",
               )}
             >
-              {t.label}
+              <span className="sm:hidden" aria-hidden>
+                {key === t.key ? t.label : t.short}
+              </span>
+              <span className="max-sm:hidden" aria-hidden>
+                {t.label}
+              </span>
             </button>
           ))}
         </div>
