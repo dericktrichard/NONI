@@ -1,7 +1,9 @@
 import "server-only";
 import { Timestamp } from "firebase-admin/firestore";
 import { HttpError } from "@/lib/data/feats";
-import { MAX_FAVOURITES, type FavouriteState } from "@/lib/data/favourites";
+import type { FavouriteState } from "@/lib/data/favourites";
+import { favouriteLimit, favouriteLimitText } from "@/lib/favourites/limit";
+import { isActive } from "@/lib/plus/rules";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 
@@ -22,7 +24,7 @@ export async function readIdolFavourite(uid: string, slug: string): Promise<Favo
   return { favourited: fav.exists, fans: Number(idol.get("favourites")) || 0 };
 }
 
-/** Counts toward the same 50 favourites as characters. The idol's count feeds the capped bonus at the next recount. */
+/** Counts toward the same favourites limit as characters (50, or 100 with Plus). The idol's count feeds the capped bonus at the next recount. */
 export async function setIdolFavourite(
   uid: string,
   slug: string,
@@ -39,11 +41,12 @@ export async function setIdolFavourite(
 
     const fans = Number(idol.get("favourites")) || 0;
     const count = Number(user.get("favouriteCount")) || 0;
+    const plus = isActive(user.get("plusUntil"), Date.now());
     if (on === fav.exists) return { favourited: on, fans };
 
     if (on) {
-      if (count >= MAX_FAVOURITES) {
-        throw new HttpError(409, `You can favourite up to ${MAX_FAVOURITES} characters or idols.`);
+      if (count >= favouriteLimit(plus)) {
+        throw new HttpError(409, favouriteLimitText(plus, "characters or idols"));
       }
       tx.create(favRef, {
         slug,

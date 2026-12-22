@@ -1,4 +1,5 @@
 import { isFrame, isTitle, type FrameId, type TitleId } from "@/lib/flair/rules";
+import { isActive } from "@/lib/plus/rules";
 
 export const BANNER_THEMES = ["plain", "grid", "stripes", "dots", "bars", "ink"] as const;
 export type BannerTheme = (typeof BANNER_THEMES)[number];
@@ -24,6 +25,8 @@ export interface Look {
   /** Bought flair, only present when the player has equipped one */
   frame?: FrameId;
   title?: TitleId;
+  /** NONI Plus is active right now: shown as a small mark beside the handle */
+  plus?: true;
 }
 
 const isTheme = (value: unknown): value is BannerTheme =>
@@ -44,5 +47,6 @@ export function readLook(data: { [key: string]: unknown }): Look {
     bannerUrl: image(data.bannerUrl),
     ...(isFrame(data.frame) ? { frame: data.frame } : {}),
     ...(isTitle(data.flairTitle) ? { title: data.flairTitle } : {}),
+    ...(isActive(data.plusUntil, Date.now()) ? { plus: true as const } : {}),
   };
 }

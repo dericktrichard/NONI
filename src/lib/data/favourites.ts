@@ -1,12 +1,13 @@
 import "server-only";
 import { Timestamp } from "firebase-admin/firestore";
 import { HttpError } from "@/lib/data/feats";
+import { favouriteLimit, favouriteLimitText } from "@/lib/favourites/limit";
+import { isActive } from "@/lib/plus/rules";
 import { isPublished } from "@/lib/import/published";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
 
 export const FAVOURITES = "favourites";
-export const MAX_FAVOURITES = 50;
 const PROFILE_SHOWN = 12;
 
 export interface FavouriteCard {
@@ -59,11 +60,12 @@ export async function setFavourite(
 
     const fans = Number(character.get("fanCount")) || 0;
     const count = Number(user.get("favouriteCount")) || 0;
+    const plus = isActive(user.get("plusUntil"), Date.now());
     if (on === fav.exists) return { favourited: on, fans };
 
     if (on) {
-      if (count >= MAX_FAVOURITES) {
-        throw new HttpError(409, `You can favourite up to ${MAX_FAVOURITES} characters.`);
+      if (count >= favouriteLimit(plus)) {
+        throw new HttpError(409, favouriteLimitText(plus, "characters"));
       }
       tx.create(favRef, {
         characterId,

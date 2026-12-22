@@ -9,6 +9,7 @@ import { Portrait } from "@/components/characters/portrait";
 import { TierBadge } from "@/components/characters/tier-badge";
 import { IdolTierBadge } from "@/components/idols/tier-badge";
 import { ProfileAvatar } from "@/components/profile/banner";
+import { PlusTag } from "@/components/profile/plus-tag";
 import { useCharacterSearch } from "@/hooks/use-character-search";
 import { useIdolSearch } from "@/hooks/use-idol-search";
 import { usePeopleSearch } from "@/hooks/use-people-search";
@@ -211,6 +212,7 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
                         />
                         <span className="min-w-0 flex-1 truncate text-base font-medium">
                           {shownName(person.handle)}
+                          <PlusTag look={person.look} />
                         </span>
                       </Link>
                     </li>

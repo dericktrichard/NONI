@@ -4,6 +4,7 @@ import Link from "next/link";
 import { shownName } from "@/lib/format/handle";
 import { useRef, useState } from "react";
 import { ProfileAvatar } from "@/components/profile/banner";
+import { PlusTag } from "@/components/profile/plus-tag";
 import { useGlaze } from "@/hooks/use-glaze";
 import { OPEN_SIGN_IN } from "@/lib/auth/events";
 import { BANK } from "@/lib/bank/rules";
@@ -96,6 +97,7 @@ export function BankPanel({
                 />
                 <span className="min-w-0 truncate text-sm font-medium">
                   {shownName(row.handle)}
+                  <PlusTag look={row.look} />
                 </span>
                 <span className="tabular text-sm">
                   {row.value.toLocaleString("en-US")}

@@ -64,8 +64,16 @@ describe("pinsSchema", () => {
     expect(pinsSchema.safeParse({ rails: ["media-anime", "media-manga"] }).success).toBe(true);
   });
 
-  it("refuses three, repeats, other ids and extra fields", () => {
-    expect(pinsSchema.safeParse({ rails: ["media-anime", "media-manga", "media-comic"] }).success).toBe(false);
+  it("accepts up to the Plus maximum, and refuses five, repeats, other ids and extra fields", () => {
+    // The free limit of 2 is checked when pins are saved, where Plus is known
+    expect(
+      pinsSchema.safeParse({ rails: ["media-anime", "media-manga", "media-comic", "media-novel"] }).success,
+    ).toBe(true);
+    expect(
+      pinsSchema.safeParse({
+        rails: ["media-anime", "media-manga", "media-comic", "media-novel", "media-manhwa"],
+      }).success,
+    ).toBe(false);
     expect(pinsSchema.safeParse({ rails: ["media-anime", "media-anime"] }).success).toBe(false);
     expect(pinsSchema.safeParse({ rails: ["top"] }).success).toBe(false);
     expect(pinsSchema.safeParse({ rails: [], extra: 1 }).success).toBe(false);

@@ -8,6 +8,7 @@ import { Portrait } from "@/components/characters/portrait";
 import { ListItems } from "@/components/lists/list-card";
 import { ListReportButton } from "@/components/lists/list-report-button";
 import { ProfileAvatar } from "@/components/profile/banner";
+import { PlusTag } from "@/components/profile/plus-tag";
 import { MyStanding } from "@/components/standing/my-standing";
 import { usePaged } from "@/hooks/use-paged";
 import { useReveal } from "@/hooks/use-reveal";
@@ -196,6 +197,7 @@ function Podium({
               <span className="min-w-0 flex-1 sm:flex-none">
                 <span className="block truncate text-base font-medium group-hover:underline">
                   {shownName(row.handle)}
+                  <PlusTag look={row.look} />
                 </span>
                 {mine ? <span className="eyebrow block">You</span> : null}
                 <span className="tabular font-display mt-1 block text-2xl font-semibold sm:text-3xl">
@@ -246,6 +248,7 @@ function Row({
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium group-hover:underline sm:text-base">
             {shownName(row.handle)}
+            <PlusTag look={row.look} />
             {mine ? <span className="eyebrow ml-2">You</span> : null}
           </span>
           {note ? <span className="eyebrow block truncate">{note}</span> : null}
@@ -413,6 +416,7 @@ function FansPanel({ page }: { page: Page<FanGroup, number> }) {
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">
                         {shownName(fan.handle)}
+                        <PlusTag look={fan.look} />
                       </span>
                       {fan.tier ? (
                         <span className="eyebrow block">{fan.tier}</span>

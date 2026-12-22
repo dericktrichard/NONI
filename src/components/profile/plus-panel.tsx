@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { publishBanner } from "@/hooks/use-personal-banner";
 import { postJson } from "@/lib/battle/client";
 import type { PlusState } from "@/lib/data/plus";
-import { PLUS } from "@/lib/plus/rules";
+import { PLUS, PLUS_PERKS } from "@/lib/plus/rules";
 import { BuyPanel } from "./buy-panel";
 import { OrderHistory } from "./order-history";
 
@@ -33,6 +33,10 @@ function Perks() {
         {dot}
         Daily: {PLUS.limits.practiceCap} practice Glaze, {PLUS.limits.stakesPerDay} stakes,{" "}
         {PLUS.limits.climbRuns} tournament runs.
+      </li>
+      <li className="flex items-start gap-2">
+        {dot}
+        Pin {PLUS_PERKS.pins} home rails and favourite up to {PLUS_PERKS.favourites}.
       </li>
     </ul>
   );
