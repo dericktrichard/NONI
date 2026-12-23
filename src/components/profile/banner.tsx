@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Portrait } from "@/components/characters/portrait";
 import type { FrameId } from "@/lib/flair/rules";
+import { accentColor } from "@/lib/plus/accent";
 import type { BannerTheme, Look } from "@/lib/profile/look";
 import { cn } from "@/lib/utils";
 
@@ -75,6 +76,12 @@ export function ProfileBanner({
           )}
         />
       ) : null}
+      {look.accent ? (
+        <span
+          className="absolute inset-x-0 bottom-0 h-1"
+          style={{ backgroundColor: accentColor(look.accent) }}
+        />
+      ) : null}
     </BannerSurface>
   );
 }
@@ -100,10 +107,11 @@ export function ProfileAvatar({
   return (
     <div
       className={cn(
-        "bg-background relative shrink-0 border p-1",
+        "bg-background relative isolate shrink-0 border p-1",
         look.frame && FRAME_STYLES[look.frame],
         className,
       )}
+      style={look.accent ? { borderColor: accentColor(look.accent) } : undefined}
     >
       {look.avatarUrl ? (
         <Portrait

@@ -14,7 +14,7 @@ import { adminDb } from "@/lib/firebase/admin";
 import { COL, SLUG_RE } from "@/lib/firebase/paths";
 import { buildCharacterDocs } from "@/lib/ranking/character-doc";
 import { compileProfile } from "@/lib/ranking/profile";
-import { buildSearchKeys } from "@/lib/search-keys";
+import { characterKeys } from "@/lib/search-keys";
 import { slugify } from "@/lib/slug";
 import type {
   CharacterEditData,
@@ -168,7 +168,12 @@ export async function updateCharacter(
   await ref.update({
     name: input.name,
     aliases: input.aliases,
-    searchKeys: buildSearchKeys([input.name, ...input.aliases, input.verse]),
+    searchKeys: characterKeys({
+      name: input.name,
+      aliases: input.aliases,
+      verse: input.verse,
+      tags: input.tags,
+    }),
     verseId: slugify(input.verse),
     verseName: input.verse,
     media: input.media,

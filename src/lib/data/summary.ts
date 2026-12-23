@@ -19,6 +19,9 @@ export const SUMMARY_FIELDS = [
   "continuity",
 ] as const;
 
+/** Read in addition for search results, so the box can tell a name from an alias or a tag */
+export const SEARCH_FIELDS = ["aliases", "tags"] as const;
+
 export interface CharacterPage {
   items: CharacterSummary[];
   /** Pass this as `after` to get the next page, or null when this is the last one */
@@ -30,6 +33,11 @@ const text = (value: unknown): string | null =>
 
 const finite = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
+
+const strings = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string").slice(0, 20)
+    : [];
 
 /** Returns null for a malformed document, so one bad record cannot break a page */
 export function toSummary(
@@ -54,6 +62,8 @@ export function toSummary(
       : null;
   const entity = text(data.entity);
   const continuity = text(data.continuity);
+  const aliases = strings(data.aliases);
+  const tags = strings(data.tags);
 
   return {
     id,
@@ -69,6 +79,8 @@ export function toSummary(
     imageUrl,
     ...(entity && entity !== id ? { entity } : {}),
     ...(continuity ? { continuity } : {}),
+    ...(aliases.length > 0 ? { aliases } : {}),
+    ...(tags.length > 0 ? { tags } : {}),
   };
 }
 

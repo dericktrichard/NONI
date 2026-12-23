@@ -32,8 +32,9 @@ const SECTIONS: DocSection[] = [
           Sign-in is handled by Google Firebase Authentication.
         </li>
         <li>
-          Profile: the handle and short bio you choose, your avatar and banner, and your
-          favourites and lists.
+          Profile: the handle and short bio you choose, your avatar and banner, your
+          favourites and lists, and, with NONI Plus, your accent colour and whether the
+          Plus mark is shown.
         </li>
         <li>
           Contributions: feats and the proof links you submit, votes, arguments, reports
@@ -80,7 +81,9 @@ const SECTIONS: DocSection[] = [
         <p>
           Public: your handle, bio, avatar and banner, favourites, public lists, and the
           feats and arguments you post. Leaderboard rows and fan badges are public for public
-          profiles that have not switched them off.
+          profiles that have not switched them off. While NONI Plus is active, a small mark
+          beside your handle shows it, and your accent colour shows on your profile. You
+          can hide the mark in Settings.
         </p>
         <p>Never public: your email address, your account identifier, and which aura points or doubts you gave. Only totals are shown.</p>
       </>

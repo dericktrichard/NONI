@@ -1,6 +1,6 @@
 import { AP_TIERS } from "@/config/scales";
 import { slugify } from "@/lib/slug";
-import { buildSearchKeys } from "@/lib/search-keys";
+import { characterKeys } from "@/lib/search-keys";
 import type { CharacterDoc, PowerProfile } from "@/types/domain";
 import type { MediaType } from "@/types/character";
 import { rankField } from "./field";
@@ -71,7 +71,12 @@ export function buildCharacterDocs(seeds: readonly CharacterSeed[]): CharacterDo
       slug: entry.slug,
       name: input.name,
       aliases,
-      searchKeys: buildSearchKeys([input.name, ...aliases, seed.verse]),
+      searchKeys: characterKeys({
+        name: input.name,
+        aliases,
+        verse: seed.verse,
+        tags: seed.tags ?? [],
+      }),
       verseId: slugify(seed.verse),
       verseName: seed.verse,
       media: seed.media,

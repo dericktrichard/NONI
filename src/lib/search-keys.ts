@@ -22,3 +22,12 @@ export function buildSearchKeys(names: string[], maxPrefix = 12): string[] {
 
   return [...keys];
 }
+
+/** Keys for a character: its name, aliases, verse and tags, so each of them can be searched */
+export const characterKeys = (character: {
+  name: string;
+  aliases: readonly string[];
+  verse: string;
+  tags: readonly string[];
+}): string[] =>
+  buildSearchKeys([character.name, ...character.aliases, character.verse, ...character.tags]);

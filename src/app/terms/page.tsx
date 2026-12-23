@@ -136,12 +136,15 @@ const SECTIONS: DocSection[] = [
       <>
         <p>
           NONI Plus is an optional membership for a set period. While it is active it
-          gives higher daily play limits, a one-time welcome bonus of spend-only Glaze, a
-          mark beside the NONI name, and the option to show your own banner on your home
-          page.
+          gives higher daily play limits, a one-time welcome bonus of spend-only Glaze, room
+          to pin four home rails and favourite up to 100 characters and idols, a profile
+          accent colour, a mark beside the NONI name, a small Plus mark beside your handle
+          on public boards, search and your profile (which you can hide in Settings), and
+          the option to show your own banner on your home page.
         </p>
         <p>
-          When Plus ends the extra limits and the home banner stop. Glaze you already
+          When Plus ends the extra limits, the accent colour, the Plus mark and the home
+          banner stop. Glaze you already
           earned or spent is not affected. We may change what Plus includes. Plus is a
           one-off pass for a fixed number of days and does not renew by itself.
         </p>

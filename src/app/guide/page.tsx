@@ -111,7 +111,9 @@ const SECTIONS: DocSection[] = [
         </p>
         <p>
           NONI Plus is an optional pass for a set number of days with higher daily limits,
-          a welcome bonus and your own banner on your home page. Open Settings on your
+          a welcome bonus, four pinned home rails, up to 100 favourites, a profile accent
+          colour, a Plus mark beside your name and your own banner on your home page. Open
+          Settings on your
           profile and press Activate. Payment is by card or M-PESA and it never renews by
           itself.
         </p>

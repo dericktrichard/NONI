@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { shownName } from "@/lib/format/handle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Portrait } from "@/components/characters/portrait";
 import { TierBadge } from "@/components/characters/tier-badge";
 import { IdolTierBadge } from "@/components/idols/tier-badge";
@@ -13,14 +13,112 @@ import { PlusTag } from "@/components/profile/plus-tag";
 import { useCharacterSearch } from "@/hooks/use-character-search";
 import { useIdolSearch } from "@/hooks/use-idol-search";
 import { usePeopleSearch } from "@/hooks/use-people-search";
+import type { IdolHit } from "@/lib/belief/search";
 import { peopleTerm } from "@/lib/people/term";
+import { firstMatching, type MatchVia } from "@/lib/search/match";
 import { OPEN_SEARCH } from "@/lib/ui/events";
 import { entityKey, sharedEntities, versionLabel } from "@/lib/versions/rules";
 import { cn } from "@/lib/utils";
+import type { CharacterSummary } from "@/types/character";
+
+const ROW = "flex items-center gap-3 p-3";
+
+interface RowProps {
+  position: number;
+  active: number;
+  onHover: (position: number) => void;
+  onDone: () => void;
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="border-t first:border-t-0">
+      <p className="eyebrow border-b px-4 py-2">{title}</p>
+      <ul className="divide-y">{children}</ul>
+    </section>
+  );
+}
+
+function Note({ text }: { text: string | null }) {
+  return text ? (
+    <span className="text-muted-foreground block truncate text-xs">{text}</span>
+  ) : null;
+}
+
+function CharacterItem({
+  c,
+  labelled,
+  note,
+  position,
+  active,
+  onHover,
+  onDone,
+}: RowProps & { c: CharacterSummary; labelled: boolean; note: string | null }) {
+  return (
+    <li>
+      <Link
+        href={`/characters/${c.id}`}
+        onClick={onDone}
+        onMouseEnter={() => onHover(position)}
+        className={cn(ROW, position === active && "bg-muted")}
+      >
+        <Portrait
+          name={c.name}
+          src={c.imageUrl}
+          sizes="40px"
+          className="aspect-2/3 w-9 shrink-0"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="font-display block truncate text-base font-semibold">{c.name}</span>
+          <span className="eyebrow block truncate">
+            {c.verse}
+            {labelled ? `, ${versionLabel(c.media, c.continuity)}` : ""}
+          </span>
+          <Note text={note} />
+        </span>
+        <TierBadge tier={c.tier} />
+      </Link>
+    </li>
+  );
+}
+
+function IdolItem({
+  idol,
+  position,
+  active,
+  onHover,
+  onDone,
+}: RowProps & { idol: IdolHit }) {
+  return (
+    <li>
+      <Link
+        href={`/idols/${idol.id}`}
+        onClick={onDone}
+        onMouseEnter={() => onHover(position)}
+        className={cn(ROW, position === active && "bg-muted")}
+      >
+        <Portrait
+          name={idol.name}
+          src={idol.imageUrl}
+          sizes="40px"
+          className="aspect-2/3 w-9 shrink-0"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="font-display block truncate text-base font-semibold">
+            {idol.name}
+          </span>
+          <span className="eyebrow block truncate">{idol.categoryName} / Idols</span>
+          <Note text={idol.alias ? `Also known as ${idol.alias}` : null} />
+        </span>
+        <IdolTierBadge tier={idol.tier} index={idol.tierIndex} />
+      </Link>
+    </li>
+  );
+}
 
 function SearchPanel({ onDone }: { onDone: () => void }) {
   const router = useRouter();
-  const { change, results, list, failed } = useCharacterSearch();
+  const { change, results, list, via, failed } = useCharacterSearch();
   const { people, search } = usePeopleSearch();
   const { idols, find } = useIdolSearch();
   const [typed, setTyped] = useState("");
@@ -29,16 +127,44 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
   const mention = typed.trim().startsWith("@");
   const characters = mention ? [] : list;
   const shared = sharedEntities(characters);
+  const kind = (id: string): MatchVia => (results ? via.get(id) : undefined) ?? "name";
+
+  /** Names first, then people, then aliases, then tags */
+  const byName = characters.filter((c) => kind(c.id) === "name");
+  const byAlias = characters.filter((c) => kind(c.id) === "alias");
+  const byTag = characters.filter((c) => kind(c.id) === "tag");
+  const idolNames = idols.filter((idol) => idol.alias === undefined);
+  const idolAliases = idols.filter((idol) => idol.alias !== undefined);
+
+  const idolsAt = byName.length;
+  const peopleAt = idolsAt + idolNames.length;
+  const aliasAt = peopleAt + people.length;
+  const idolAliasAt = aliasAt + byAlias.length;
+  const tagsAt = idolAliasAt + idolAliases.length;
+
   const targets = [
-    ...characters.map((c) => `/characters/${c.id}`),
-    ...idols.map((i) => `/idols/${i.id}`),
+    ...byName.map((c) => `/characters/${c.id}`),
+    ...idolNames.map((i) => `/idols/${i.id}`),
     ...people.map((p) => `/u/${p.handle}`),
+    ...byAlias.map((c) => `/characters/${c.id}`),
+    ...idolAliases.map((i) => `/idols/${i.id}`),
+    ...byTag.map((c) => `/characters/${c.id}`),
   ];
+
   const noCharacters = !mention && results !== null && results.length === 0;
   const empty =
     people.length === 0 &&
     idols.length === 0 &&
     (mention ? peopleTerm(typed) !== null : noCharacters);
+
+  const labelled = (c: CharacterSummary) =>
+    c.entity !== undefined || shared.has(entityKey(c));
+  const row = (position: number): RowProps => ({
+    position,
+    active,
+    onHover: setActive,
+    onDone,
+  });
 
   function onChange(value: string) {
     setActive(0);
@@ -97,129 +223,91 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
         </p>
       ) : (
         <div className="max-h-[55svh] overflow-y-auto">
-          {characters.length > 0 ? (
-            <>
-              <p className="eyebrow border-b px-4 py-2">
-                {results ? "Results" : "Top ranked"}
-              </p>
-              <ul className="divide-y">
-                {characters.map((c, index) => (
-                  <li key={c.id}>
-                    <Link
-                      href={`/characters/${c.id}`}
-                      onClick={onDone}
-                      onMouseEnter={() => setActive(index)}
-                      className={cn(
-                        "flex items-center gap-3 p-3",
-                        index === active && "bg-muted",
-                      )}
-                    >
-                      <Portrait
-                        name={c.name}
-                        src={c.imageUrl}
-                        sizes="40px"
-                        className="aspect-2/3 w-9 shrink-0"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="font-display block truncate text-base font-semibold">
-                          {c.name}
-                        </span>
-                        <span className="eyebrow block truncate">
-                          {c.verse}
-                          {c.entity !== undefined || shared.has(entityKey(c))
-                            ? `, ${versionLabel(c.media, c.continuity)}`
-                            : ""}
-                        </span>
-                      </span>
-                      <TierBadge tier={c.tier} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
+          {byName.length > 0 ? (
+            <Section title={results ? "Results" : "Top ranked"}>
+              {byName.map((c, index) => (
+                <CharacterItem
+                  key={c.id}
+                  c={c}
+                  labelled={labelled(c)}
+                  note={null}
+                  {...row(index)}
+                />
+              ))}
+            </Section>
           ) : null}
 
-          {idols.length > 0 ? (
-            <>
-              <p className={cn("eyebrow border-b px-4 py-2", characters.length > 0 && "border-t")}>
-                Idols
-              </p>
-              <ul className="divide-y">
-                {idols.map((idol, index) => {
-                  const position = characters.length + index;
-                  return (
-                    <li key={idol.id}>
-                      <Link
-                        href={`/idols/${idol.id}`}
-                        onClick={onDone}
-                        onMouseEnter={() => setActive(position)}
-                        className={cn(
-                          "flex items-center gap-3 p-3",
-                          position === active && "bg-muted",
-                        )}
-                      >
-                        <Portrait
-                          name={idol.name}
-                          src={idol.imageUrl}
-                          sizes="40px"
-                          className="aspect-2/3 w-9 shrink-0"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="font-display block truncate text-base font-semibold">
-                            {idol.name}
-                          </span>
-                          <span className="eyebrow block truncate">
-                            {idol.categoryName} / Idols
-                          </span>
-                        </span>
-                        <IdolTierBadge tier={idol.tier} index={idol.tierIndex} />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
+          {idolNames.length > 0 ? (
+            <Section title="Idols">
+              {idolNames.map((idol, index) => (
+                <IdolItem key={idol.id} idol={idol} {...row(idolsAt + index)} />
+              ))}
+            </Section>
           ) : null}
 
           {people.length > 0 ? (
-            <>
-              <p
-                className={cn(
-                  "eyebrow border-b px-4 py-2",
-                  (characters.length > 0 || idols.length > 0) && "border-t",
-                )}
-              >
-                People
-              </p>
-              <ul className="divide-y">
-                {people.map((person, index) => {
-                  const position = characters.length + idols.length + index;
-                  return (
-                    <li key={person.handle}>
-                      <Link
-                        href={`/u/${person.handle}`}
-                        onClick={onDone}
-                        onMouseEnter={() => setActive(position)}
-                        className={cn(
-                          "flex items-center gap-3 p-3",
-                          position === active && "bg-muted",
-                        )}
-                      >
-                        <ProfileAvatar
-                          look={person.look}
-                          handle={person.handle}
-                          className="size-9 p-0.5"
-                        />
-                        <span className="min-w-0 flex-1 truncate text-base font-medium">
-                          {shownName(person.handle)}
-                          <PlusTag look={person.look} />
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
+            <Section title="People">
+              {people.map((person, index) => {
+                const position = peopleAt + index;
+                return (
+                  <li key={person.handle}>
+                    <Link
+                      href={`/u/${person.handle}`}
+                      onClick={onDone}
+                      onMouseEnter={() => setActive(position)}
+                      className={cn(ROW, position === active && "bg-muted")}
+                    >
+                      <ProfileAvatar
+                        look={person.look}
+                        handle={person.handle}
+                        className="size-9 p-0.5"
+                      />
+                      <span className="min-w-0 flex-1 truncate text-base font-medium">
+                        {shownName(person.handle)}
+                        <PlusTag look={person.look} />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </Section>
+          ) : null}
+
+          {byAlias.length + idolAliases.length > 0 ? (
+            <Section title="Also known as">
+              {byAlias.map((c, index) => {
+                const alias = firstMatching(c.aliases, typed);
+                return (
+                  <CharacterItem
+                    key={c.id}
+                    c={c}
+                    labelled={labelled(c)}
+                    note={alias ? `Also known as ${alias}` : null}
+                    {...row(aliasAt + index)}
+                  />
+                );
+              })}
+              {idolAliases.map((idol, index) => (
+                <IdolItem key={idol.id} idol={idol} {...row(idolAliasAt + index)} />
+              ))}
+            </Section>
+          ) : null}
+
+          {byTag.length > 0 ? (
+            <Section title="Tags">
+              {byTag.map((c, index) => {
+                const tag = firstMatching(c.tags, typed);
+                return (
+                  <CharacterItem
+                    key={c.id}
+                    c={c}
+                    labelled={labelled(c)}
+                    note={tag ? `Tag: ${tag}` : null}
+                    {...row(tagsAt + index)}
+                  />
+                );
+              })}
+            </Section>
           ) : null}
         </div>
       )}

@@ -1,4 +1,5 @@
 import { isFrame, isTitle, type FrameId, type TitleId } from "@/lib/flair/rules";
+import { isAccent, type AccentId } from "@/lib/plus/accent";
 import { isActive } from "@/lib/plus/rules";
 
 export const BANNER_THEMES = ["plain", "grid", "stripes", "dots", "bars", "ink"] as const;
@@ -27,6 +28,8 @@ export interface Look {
   title?: TitleId;
   /** NONI Plus is active right now: shown as a small mark beside the handle */
   plus?: true;
+  /** Chosen colour, only while NONI Plus is active */
+  accent?: AccentId;
 }
 
 const isTheme = (value: unknown): value is BannerTheme =>
@@ -38,6 +41,7 @@ const image = (value: unknown): string | null =>
 
 /** Reads the appearance fields of a user document, falling back to safe defaults */
 export function readLook(data: { [key: string]: unknown }): Look {
+  const plus = isActive(data.plusUntil, Date.now());
   return {
     avatarId: text(data.avatarId),
     avatarName: text(data.avatarName),
@@ -47,6 +51,7 @@ export function readLook(data: { [key: string]: unknown }): Look {
     bannerUrl: image(data.bannerUrl),
     ...(isFrame(data.frame) ? { frame: data.frame } : {}),
     ...(isTitle(data.flairTitle) ? { title: data.flairTitle } : {}),
-    ...(isActive(data.plusUntil, Date.now()) ? { plus: true as const } : {}),
+    ...(plus && data.plusMark !== false ? { plus: true as const } : {}),
+    ...(plus && isAccent(data.accent) ? { accent: data.accent } : {}),
   };
 }

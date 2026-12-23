@@ -398,6 +398,59 @@
   }
 }
 
+/* Notices: a soft glow along the inside edge of the screen while something waits, and a short bell ring when it arrives */
+@keyframes noni-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+@keyframes noni-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(14deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+html[data-unread="true"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0.6;
+  box-shadow: inset 0 0 22px 2px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+html[data-play="true"]::after {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-unread="true"]::after {
+    animation: noni-glow 3.6s ease-in-out infinite;
+  }
+  .notice-ring {
+    transform-origin: 50% 0;
+    animation: noni-ring 0.9s ease-in-out 1;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .anim-clash-l {
     animation: noni-clash-l 0.9s ease-in-out 2;

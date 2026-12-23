@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { getWallet } from "@/lib/data/glaze";
 import { getNotices, markNoticesRead } from "@/lib/data/notices";
+import { withDaily } from "@/lib/notices/daily";
 import { guardWrite, type Rule } from "@/lib/security/guard";
 import { noticesSchema } from "@/lib/validation/notices";
 
@@ -17,9 +19,9 @@ export async function POST(request: Request) {
 
   try {
     const { uid } = guarded.user;
-    const inbox = await getNotices(uid);
+    const [inbox, wallet] = await Promise.all([getNotices(uid), getWallet(uid)]);
     if (guarded.body.markRead) await markNoticesRead(uid);
-    return reply(inbox);
+    return reply(withDaily(inbox, wallet, Date.now()));
   } catch (error) {
     console.error("notices failed", error);
     return reply({ error: "Something went wrong." }, 500);
