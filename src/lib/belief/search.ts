@@ -1,3 +1,6 @@
+import { fold } from "@/lib/search/fold";
+import { firstMatching } from "@/lib/search/match";
+
 /** What the search box shows for one idol */
 export interface IdolHit {
   id: string;
@@ -6,6 +9,8 @@ export interface IdolHit {
   tier: string;
   tierIndex: number;
   imageUrl: string | null;
+  /** Set only when the match came through an alias and not the name */
+  alias?: string;
 }
 
 export interface SearchableIdol extends IdolHit {
@@ -16,17 +21,6 @@ export interface SearchableIdol extends IdolHit {
 
 const MIN = 2;
 const MAX = 40;
-
-/** Lowercase, no accents, letters and digits only, single spaces */
-function fold(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 /** The typed text cleaned for matching, or null when it is not worth a search */
 export function idolTerm(raw: string): string | null {
@@ -48,18 +42,26 @@ export function matchIdols(
       text: fold([item.name, ...item.aliases].join(" ")),
     }))
     .filter(({ text }) => words.every((word) => text.includes(word)))
+    .map((entry) => ({
+      ...entry,
+      alias: words.every((word) => entry.name.includes(word))
+        ? null
+        : firstMatching(entry.item.aliases, term),
+    }))
     .sort(
       (a, b) =>
+        Number(a.alias !== null) - Number(b.alias !== null) ||
         Number(b.name.startsWith(term)) - Number(a.name.startsWith(term)) ||
         a.item.rank - b.item.rank,
     )
     .slice(0, limit)
-    .map(({ item }) => ({
+    .map(({ item, alias }) => ({
       id: item.id,
       name: item.name,
       categoryName: item.categoryName,
       tier: item.tier,
       tierIndex: item.tierIndex,
       imageUrl: item.imageUrl,
+      ...(alias !== null ? { alias } : {}),
     }));
 }

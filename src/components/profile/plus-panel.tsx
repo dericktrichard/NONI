@@ -6,6 +6,7 @@ import { postJson } from "@/lib/battle/client";
 import type { PlusState } from "@/lib/data/plus";
 import { PLUS, PLUS_PERKS } from "@/lib/plus/rules";
 import { BuyPanel } from "./buy-panel";
+import { PlusStyle } from "./plus-style";
 import { OrderHistory } from "./order-history";
 
 const date = (ms: number) =>
@@ -37,6 +38,10 @@ function Perks() {
       <li className="flex items-start gap-2">
         {dot}
         Pin {PLUS_PERKS.pins} home rails and favourite up to {PLUS_PERKS.favourites}.
+      </li>
+      <li className="flex items-start gap-2">
+        {dot}
+        A profile accent colour and a Plus mark beside your name.
       </li>
     </ul>
   );
@@ -128,6 +133,9 @@ export function PlusPanel() {
                   {note}
                 </p>
               ) : null}
+              <div className="mt-4 border-t pt-4">
+                <PlusStyle />
+              </div>
             </div>
           ) : null}
 

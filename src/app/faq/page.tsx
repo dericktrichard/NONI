@@ -57,7 +57,7 @@ const ITEMS: Array<{ id: string; q: string; a: string }> = [
   {
     id: "plus",
     q: "What does NONI Plus give me?",
-    a: "Higher daily limits, a welcome bonus of spend-only Glaze, a mark beside the NONI name and your own banner on your home page. It is a one-off pass for a fixed number of days and does not renew by itself.",
+    a: "Higher daily limits, a welcome bonus of spend-only Glaze, four pinned home rails and up to 100 favourites, a profile accent colour, a small Plus mark beside your name (you can hide it), a mark beside the NONI name and your own banner on your home page. It is a one-off pass for a fixed number of days and does not renew by itself.",
   },
   {
     id: "pay",

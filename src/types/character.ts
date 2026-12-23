@@ -32,4 +32,7 @@ export interface CharacterSummary {
   entity?: string;
   /** Short version label, such as "DCEU" */
   continuity?: string;
+  /** Only on search results, to show why a character matched */
+  aliases?: string[];
+  tags?: string[];
 }

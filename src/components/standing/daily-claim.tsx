@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { NOTICES_CHANGED } from "@/lib/notices/events";
 
 interface ClaimState {
   canClaim: boolean;
@@ -58,6 +59,7 @@ export function DailyClaim() {
           current ? { ...current, canClaim: false, streak: data.streak! } : current,
         );
         setNote(`+${data.amount} Glaze`);
+        window.dispatchEvent(new Event(NOTICES_CHANGED));
         router.refresh();
         return;
       }
