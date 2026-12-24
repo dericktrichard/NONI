@@ -35,7 +35,16 @@ export function ListItems({ list }: { list: UserList }) {
   );
 }
 
-export function ListCard({ list, isOwner }: { list: UserList; isOwner: boolean }) {
+export function ListCard({
+  list,
+  isOwner,
+  footer,
+}: {
+  list: UserList;
+  isOwner: boolean;
+  /** Shown under the entries, inside the card */
+  footer?: React.ReactNode;
+}) {
   return (
     <article className="border">
       <div className="bg-muted/50 flex flex-wrap items-center justify-between gap-3 border-b px-4">
@@ -51,6 +60,7 @@ export function ListCard({ list, isOwner }: { list: UserList; isOwner: boolean }
         )}
       </div>
       <ListItems list={list} />
+      {footer}
     </article>
   );
 }
