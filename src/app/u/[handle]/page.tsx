@@ -1,15 +1,14 @@
 import { Lock } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Portrait } from "@/components/characters/portrait";
-import { ListCard } from "@/components/lists/list-card";
 import { ProfileAvatar, ProfileBanner } from "@/components/profile/banner";
 import { Bio } from "@/components/profile/bio";
+import { FavouriteGrid } from "@/components/profile/favourite-grid";
 import { OwnFeats } from "@/components/profile/own-feats";
 import { NewListButton } from "@/components/profile/new-list-button";
 import { OwnerTools } from "@/components/profile/owner-tools";
+import { ProfileLists } from "@/components/profile/profile-lists";
 import { ProfileTitle } from "@/components/profile/profile-title";
 import { ReportImageButton } from "@/components/profile/report-image-button";
 import { SectionLabel } from "@/components/profile/section-label";
@@ -128,21 +127,27 @@ export default async function ProfilePage({ params }: Props) {
         look={profile.look}
         className="-mt-(--nav-space) h-[calc(var(--nav-space)+7rem)] w-full border-0! sm:h-[calc(var(--nav-space)+10rem)]"
       />
-      <div className="mx-auto max-w-6xl px-4 pb-20">
+      <div className="mx-auto max-w-6xl px-4 pb-16">
         <header className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
-            <ProfileAvatar
-              look={profile.look}
-              handle={profile.handle}
-              className="-mt-6 size-20 shrink-0 sm:-mt-8 sm:size-24"
-            />
+            <div className="-mt-6 flex w-20 shrink-0 flex-col gap-1.5 sm:-mt-8 sm:w-24">
+              <ProfileAvatar
+                look={profile.look}
+                handle={profile.handle}
+                className="size-20 sm:size-24"
+              />
+              <p className="eyebrow text-[0.5625rem] leading-snug wrap-break-word">
+                {isOwner ? "Your profile" : "Profile"}
+                {profile.private ? <span className="block">Private</span> : null}
+              </p>
+            </div>
             <div className="min-w-0 flex-1 pt-2">
-              <h1 className="flex min-w-0 items-center gap-2 font-sans text-sm leading-tight font-semibold lowercase sm:text-base">
-                <span className="truncate">@{profile.handle}</span>
-                <PlusTag look={profile.look} />
+              <h1 className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-sm leading-tight font-semibold sm:text-base">
+                <span className="max-w-full truncate lowercase">@{profile.handle}</span>
                 {profile.staff ? <StaffTag role={profile.staff} /> : null}
+                <PlusTag look={profile.look} className="ml-0" />
+                <ProfileTitle look={profile.look} />
               </h1>
-              <ProfileTitle look={profile.look} />
               {profile.bio ? <Bio text={profile.bio} /> : null}
             </div>
           </div>
@@ -172,10 +177,6 @@ export default async function ProfilePage({ params }: Props) {
           </div>
         </header>
 
-        <p className="eyebrow mt-3">
-          {isOwner ? "Your profile" : "Profile"}
-          {profile.private ? " · Private" : ""}
-        </p>
         {profile.private ? (
           <p className="text-muted-foreground mt-3 flex items-center gap-2 text-sm">
             <Lock className="size-4 shrink-0" aria-hidden />
@@ -221,7 +222,7 @@ export default async function ProfilePage({ params }: Props) {
             </aside>
           ) : null}
 
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-1">
             <section>
               <SectionLabel
                 title="Favourite characters"
@@ -238,28 +239,15 @@ export default async function ProfilePage({ params }: Props) {
                     : "No favourite characters yet."}
                 </p>
               ) : (
-                <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 xl:grid-cols-6">
-                  {profile.favourites.map((f) => (
-                    <li key={f.id}>
-                      <Link href={`/characters/${f.id}`} className="group block">
-                        <Portrait
-                          name={f.name}
-                          src={f.imageUrl}
-                          sizes="(min-width: 768px) 112px, 30vw"
-                          className="aspect-2/3 w-full border"
-                        />
-                        <p className="mt-1.5 truncate text-sm font-medium group-hover:underline">
-                          {f.name}
-                        </p>
-                        <p className="eyebrow truncate">{f.verse}</p>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <FavouriteGrid
+                  items={profile.favourites}
+                  total={profile.favouriteCount}
+                  handle={profile.handle}
+                />
               )}
             </section>
 
-            <section className="mt-10">
+            <section>
               <SectionLabel title="Lists" />
               {lists.length === 0 ? (
                 <p className="text-muted-foreground mt-4 border p-4 text-sm">
@@ -275,10 +263,8 @@ export default async function ProfilePage({ params }: Props) {
                   )}
                 </p>
               ) : (
-                <div className="mt-4 space-y-6">
-                  {lists.map((list) => (
-                    <ListCard key={list.id} list={list} isOwner={isOwner} />
-                  ))}
+                <div className="mt-4">
+                  <ProfileLists lists={lists} isOwner={isOwner} />
                 </div>
               )}
             </section>
@@ -286,7 +272,7 @@ export default async function ProfilePage({ params }: Props) {
             <Badges badges={badges} isOwner={isOwner} onBoards={onBoards} />
 
             {isOwner ? (
-              <section className="mt-10">
+              <section>
                 <SectionLabel title="Your feats" />
                 <OwnFeats feats={ownFeats} />
               </section>
