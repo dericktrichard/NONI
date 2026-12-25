@@ -13,6 +13,7 @@ export const LEDGER_SOURCES = [
   "bank",
   "flair",
   "banner",
+  "music",
   "spend",
 ] as const;
 export type LedgerSource = (typeof LEDGER_SOURCES)[number];

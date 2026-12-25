@@ -2,7 +2,9 @@
 
 import { Pause, Play } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { useMusic } from "@/components/music/music-context";
+import { MySongs } from "@/components/profile/my-songs";
 import { TRACKS } from "@/config/music";
 import type { Item } from "@/lib/music/types";
 import { mediaUrl } from "@/lib/music/url";
@@ -12,8 +14,12 @@ const ITEMS: Item[] = TRACKS.flatMap((track) => {
   return src ? [{ id: track.id, title: track.title, artist: track.artist, src }] : [];
 });
 
-/** The NONI Music catalogue, with a play button on every track */
-export function MusicLibrary() {
+const VIEWS = [
+  { id: "noni", label: "Noni Music" },
+  { id: "mine", label: "My songs" },
+] as const;
+
+function NoniMusic() {
   const music = useMusic();
 
   if (ITEMS.length === 0)
@@ -42,11 +48,7 @@ export function MusicLibrary() {
                 onClick={() => (active ? music?.toggle() : music?.play(ITEMS, index, "noni"))}
                 className="hover:bg-muted grid size-10 shrink-0 place-items-center border"
               >
-                {active && music?.playing ? (
-                  <Pause className="size-4" />
-                ) : (
-                  <Play className="size-4" />
-                )}
+                {active && music?.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
               </button>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{item.title}</span>
@@ -63,6 +65,29 @@ export function MusicLibrary() {
         </Link>{" "}
         page.
       </p>
+    </div>
+  );
+}
+
+export function MusicLibrary() {
+  const [view, setView] = useState<(typeof VIEWS)[number]["id"]>("noni");
+
+  return (
+    <div>
+      <div className="mb-4 flex gap-2">
+        {VIEWS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={view === item.id}
+            onClick={() => setView(item.id)}
+            className="eyebrow hover:bg-muted aria-pressed:bg-foreground aria-pressed:text-background border px-3 py-2"
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      {view === "noni" ? <NoniMusic /> : <MySongs />}
     </div>
   );
 }
