@@ -1,7 +1,8 @@
 import "server-only";
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, type Query, type QueryDocumentSnapshot } from "firebase-admin/firestore";
 import { HttpError } from "@/lib/data/feats";
 import { favouriteLimit, favouriteLimitText } from "@/lib/favourites/limit";
+import { FAVOURITE_PAGE } from "@/lib/favourites/page";
 import { isActive } from "@/lib/plus/rules";
 import { isPublished } from "@/lib/import/published";
 import { adminDb } from "@/lib/firebase/admin";
@@ -86,6 +87,43 @@ export async function setFavourite(
   });
 }
 
+const toCard = (doc: QueryDocumentSnapshot): FavouriteCard => ({
+  id: doc.id,
+  name: String(doc.get("name") ?? doc.id),
+  verse: String(doc.get("verse") ?? ""),
+  imageUrl: image(doc.get("imageUrl")),
+});
+
+/** Who owns a handle, and whether the profile is hidden. Null when the handle is not in use. */
+export async function favouriteOwner(
+  handle: string,
+): Promise<{ uid: string; hidden: boolean } | null> {
+  const db = adminDb();
+  const owner = await db.collection(COL.handles).doc(handle).get();
+  if (!owner.exists) return null;
+  const uid = String(owner.get("uid"));
+  const user = await db.collection(COL.users).doc(uid).get();
+  if (!user.exists || user.get("handle") !== handle) return null;
+  return { uid, hidden: user.get("private") === true };
+}
+
+/** The next page of favourites, newest first. `after` is the id of the last card already shown. */
+export async function listFavouritesAfter(
+  uid: string,
+  after: string | null,
+): Promise<{ items: FavouriteCard[]; next: string | null }> {
+  const col = adminDb().collection(COL.users).doc(uid).collection(FAVOURITES);
+  let query: Query = col.orderBy("createdAt", "desc");
+  if (after !== null) {
+    const cursor = await col.doc(after).get();
+    if (!cursor.exists) return { items: [], next: null };
+    query = query.startAfter(cursor);
+  }
+  const snap = await query.limit(FAVOURITE_PAGE + 1).get();
+  const items = snap.docs.slice(0, FAVOURITE_PAGE).map(toCard);
+  return { items, next: snap.docs.length > FAVOURITE_PAGE ? items[items.length - 1]!.id : null };
+}
+
 export async function listFavourites(uid: string): Promise<FavouriteCard[]> {
   const snap = await adminDb()
     .collection(COL.users)
@@ -95,10 +133,5 @@ export async function listFavourites(uid: string): Promise<FavouriteCard[]> {
     .limit(PROFILE_SHOWN)
     .get();
 
-  return snap.docs.map((doc) => ({
-    id: doc.id,
-    name: String(doc.get("name") ?? doc.id),
-    verse: String(doc.get("verse") ?? ""),
-    imageUrl: image(doc.get("imageUrl")),
-  }));
+  return snap.docs.map(toCard);
 }

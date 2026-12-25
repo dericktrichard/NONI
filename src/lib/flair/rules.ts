@@ -1,3 +1,6 @@
+import { hasHiddenChars } from "@/lib/validation/text";
+import { isBlocked } from "@/lib/flair/blocklist";
+
 export const FRAME_IDS = ["line", "double", "heavy", "mark"] as const;
 export type FrameId = (typeof FRAME_IDS)[number];
 
@@ -53,3 +56,36 @@ export function findFlair(id: string): { kind: FlairKind; price: number } | null
 
 export const titleLabel = (id: string | null | undefined): string | null =>
   TITLES.find((item) => item.id === id)?.label ?? null;
+
+/** The player's own title. One purchase, then the text can be changed now and then. */
+export const CUSTOM_ID = "custom";
+export const CUSTOM_TITLE = { price: 500, min: 2, max: 24, cooldownDays: 7 } as const;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const ALLOWED = /^[\p{L}\p{N} '.!&-]+$/u;
+
+export type TitleCheck = { ok: true; text: string } | { ok: false; error: string };
+
+/** Tidies a custom title and says why it cannot be used, if it cannot */
+export function checkTitleText(raw: string): TitleCheck {
+  const bad = (error: string): TitleCheck => ({ ok: false, error });
+  const text = raw.normalize("NFKC").replace(/\s+/g, " ").trim();
+  const length = [...text].length;
+  const { min, max } = CUSTOM_TITLE;
+
+  if (hasHiddenChars(text)) return bad("That title has characters we cannot show.");
+  if (length < min || length > max) return bad(`Use ${min} to ${max} characters.`);
+  if (/https?|www/i.test(text) || /[\p{L}\p{N}]\.[\p{L}\p{N}]/u.test(text))
+    return bad("Links are not allowed in a title.");
+  if (!ALLOWED.test(text)) return bad("Use letters, numbers, spaces and . ' ! & - only.");
+  if ((text.match(/\p{L}/gu) ?? []).length < 2) return bad("Use at least two letters.");
+  if (isBlocked(text)) return bad("That title is not allowed.");
+  return { ok: true, text };
+}
+
+/** Whole days until the text may be changed again, or 0 when it can be changed now */
+export function titleWaitDays(changedAt: unknown, now: number): number {
+  if (typeof changedAt !== "number") return 0;
+  const left = changedAt + CUSTOM_TITLE.cooldownDays * DAY_MS - now;
+  return left > 0 ? Math.ceil(left / DAY_MS) : 0;
+}

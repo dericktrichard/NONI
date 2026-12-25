@@ -11,21 +11,18 @@ const LABELS: Record<string, string> = {
 export function OwnFeats({ feats }: { feats: OwnFeat[] }) {
   if (feats.length === 0) {
     return (
-      <p className="text-muted-foreground mt-6 border p-4 text-sm">
-        You have not submitted any feats yet. Open a character and use Submit a feat.
+      <p className="text-muted-foreground border p-4 text-sm">
+        No feats yet. Open a character and use Submit a feat.
       </p>
     );
   }
 
   return (
     <>
-      <p className="text-muted-foreground mt-2 text-sm">
-        Only you see this list. On character pages your feats appear under an anonymous
-        name.
-      </p>
-      <ul className="mt-6 divide-y border">
+      <p className="eyebrow mb-3">Only you see this</p>
+      <ul className="divide-y border">
         {feats.map((feat) => (
-          <li key={feat.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
+          <li key={feat.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3">
             <Badge variant={feat.status === "verified" ? "accent" : "outline"}>
               {LABELS[feat.status] ?? feat.status}
             </Badge>

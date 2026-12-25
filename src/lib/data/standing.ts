@@ -282,6 +282,7 @@ export async function getMyStanding(uid: string): Promise<Standing> {
   return {
     boards,
     handle: typeof handle === "string" ? handle : null,
+    bought: Number(user.get("bought")) || 0,
     glaze: { value: values.glaze, rank: glaze },
     week: { value: values.week, rank: week },
     champions: { value: values.champions, rank: champions },
