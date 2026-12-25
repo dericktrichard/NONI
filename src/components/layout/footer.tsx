@@ -28,6 +28,7 @@ const GROUPS = [
       { href: "/about", label: "How it works" },
       { href: "/guide", label: "Guide" },
       { href: "/faq", label: "FAQ" },
+      { href: "/credits", label: "Credits" },
     ],
   },
   {

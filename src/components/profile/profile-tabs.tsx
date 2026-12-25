@@ -1,9 +1,12 @@
 "use client";
 
 import { FavouriteGrid } from "@/components/profile/favourite-grid";
+import { MusicLibrary } from "@/components/profile/music-library";
 import { OwnFeats } from "@/components/profile/own-feats";
 import { ProfileLists } from "@/components/profile/profile-lists";
 import { Badges } from "@/components/standing/badges";
+import { TRACKS } from "@/config/music";
+import { usePlus } from "@/hooks/use-plus";
 import { useStoredTab } from "@/hooks/use-stored-tab";
 import type { OwnFeat } from "@/lib/data/activity";
 import type { FavouriteCard } from "@/lib/data/favourites";
@@ -41,6 +44,7 @@ export function ProfileTabs({
   newList,
 }: ProfileTabsProps) {
   const [stored, store] = useStoredTab();
+  const plus = usePlus();
 
   const tabs = [
     { id: "favourites", label: "Favourites", count: favouriteTotal },
@@ -49,6 +53,7 @@ export function ProfileTabs({
       ? [{ id: "badges", label: "Badges", count: badges.length }]
       : []),
     ...(isOwner ? [{ id: "feats", label: "Feats", count: feats.length }] : []),
+    ...(isOwner && plus ? [{ id: "music", label: "Music", count: TRACKS.length }] : []),
   ];
   const tab = pickTab(
     stored,
@@ -138,6 +143,8 @@ export function ProfileTabs({
         ) : null}
 
         {tab === "feats" && isOwner ? <OwnFeats feats={feats} /> : null}
+
+        {tab === "music" && isOwner && plus ? <MusicLibrary /> : null}
       </div>
     </div>
   );

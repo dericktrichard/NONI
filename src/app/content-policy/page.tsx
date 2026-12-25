@@ -16,7 +16,7 @@ const SECTIONS: DocSection[] = [
     title: "What NONI hosts",
     body: (
       <p>
-        Short text from our users (feats, arguments, lists and bios), avatars and banners
+        Short text from our users (feats, arguments, lists, bios and custom titles), avatars and banners
         that users upload, links to proof, and character images with credits, including
         images readers suggest, which are reviewed before they appear. We link to
         original works rather than copying them.
@@ -106,12 +106,31 @@ const SECTIONS: DocSection[] = [
     ),
   },
   {
+    id: "titles",
+    title: "Custom titles",
+    body: (
+      <>
+        <p>
+          A custom title is a short line of your own words that shows beside your handle. It
+          follows the same rules as everything else here: nothing hateful, sexual or abusive,
+          no links, no private information and no pretending to be someone else. A word
+          filter blocks obvious cases, and a title can be reported like any other content.
+        </p>
+        <p>
+          A moderator can remove a title and, if needed, stop that account from setting
+          another one. The removal is logged. Glaze spent on a removed title is not
+          refunded.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "reporting",
     title: "Reporting and moderation",
     body: (
       <>
         <p>
-          Every feat, argument, list, character image and profile image has a report
+          Every feat, argument, list, character image, profile image and custom title has a report
           button. Moderators
           review reports and can hide or restore content. Every moderator action is
           logged.

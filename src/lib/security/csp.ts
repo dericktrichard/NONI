@@ -10,6 +10,8 @@ export interface CspOptions {
   dev: boolean;
   /** A Vercel preview deployment: the preview toolbar needs a few extra sites */
   preview: boolean;
+  /** Origin that serves music files. Leave out to add no media rule; null means our own files only. */
+  mediaOrigin?: string | null;
 }
 
 const FIREBASE = [
@@ -19,7 +21,7 @@ const FIREBASE = [
   "https://firebaseinstallations.googleapis.com",
 ];
 
-export function buildCsp({ imageOrigin, dev, preview }: CspOptions): string {
+export function buildCsp({ imageOrigin, dev, preview, mediaOrigin }: CspOptions): string {
   const vercel = preview ? ["https://vercel.live"] : [];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -42,6 +44,9 @@ export function buildCsp({ imageOrigin, dev, preview }: CspOptions): string {
       ...(preview ? ["wss://*.pusher.com"] : []),
     ],
     "frame-src": ["'self'", "https://accounts.google.com", "https://*.firebaseapp.com", ...vercel],
+    ...(mediaOrigin !== undefined
+      ? { "media-src": ["'self'", "blob:", ...(mediaOrigin ? [mediaOrigin] : [])] }
+      : {}),
     "worker-src": ["'self'"],
     "manifest-src": ["'self'"],
     "object-src": ["'none'"],
