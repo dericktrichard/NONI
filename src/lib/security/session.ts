@@ -68,9 +68,11 @@ export async function readSession(mode: SessionMode = "normal"): Promise<Session
           return { status: "none" };
         }
         blindUntil = Date.now() + BACKOFF_MS;
-        console.error(
+        const code = (error as { code?: string }).code;
+        // A slow lookup is expected on a poor connection and is retried after the backoff, so it is only a warning
+        (code === "noni/timeout" ? console.warn : console.error)(
           "session revocation check unavailable",
-          (error as { code?: string }).code ?? error,
+          code ?? error,
         );
       }
     }

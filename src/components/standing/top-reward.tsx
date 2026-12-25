@@ -48,27 +48,26 @@ export function TopReward({ boards }: { boards: boolean }) {
   if (!boards || !state) return null;
 
   const holding = state.positions.length > 0;
+  const detail = state.claimed
+    ? "Claimed today"
+    : holding
+      ? state.positions.join(", ")
+      : "Hold No. 1 on a board to earn";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t p-3 sm:px-5">
-      <div className="min-w-0">
-        <p className="eyebrow">Top position reward</p>
-        <p className="text-muted-foreground mt-1 text-sm">
-          {state.claimed
-            ? "Claimed today. Come back tomorrow."
-            : holding
-              ? `Claim ${state.amount} Glaze for holding: ${state.positions.join(", ")}.`
-              : "Hold No. 1 on a board, or as the top fan of a character, to earn a daily reward."}
-        </p>
-      </div>
+    <div className="flex items-center justify-between gap-3 border-t px-4 py-3">
+      <p className="min-w-0 text-sm">
+        <span className="eyebrow">Top reward</span>
+        <span className="text-muted-foreground ml-2">{detail}</span>
+      </p>
       {holding && !state.claimed ? (
         <button
           type="button"
-          className="btn btn-solid btn-sm"
+          className="btn btn-solid btn-sm shrink-0"
           disabled={busy}
           onClick={() => void claim()}
         >
-          Claim
+          Claim +{state.amount}
         </button>
       ) : null}
       {note ? (

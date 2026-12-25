@@ -3,26 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Portrait } from "@/components/characters/portrait";
-import { Modal } from "@/components/ui/modal";
 import type { FavouriteCard } from "@/lib/data/favourites";
-import { SHELF, shelf } from "@/lib/profile/shelf";
 
-function Tile({ item }: { item: FavouriteCard }) {
-  return (
-    <Link href={`/characters/${item.id}`} className="group block">
-      <Portrait
-        name={item.name}
-        src={item.imageUrl}
-        sizes="(min-width: 768px) 112px, 30vw"
-        className="aspect-2/3 w-full border"
-      />
-      <p className="mt-1.5 truncate text-sm font-medium group-hover:underline">{item.name}</p>
-      <p className="eyebrow truncate">{item.verse}</p>
-    </Link>
-  );
+interface Page {
+  items?: FavouriteCard[];
+  next?: string | null;
+  error?: string;
 }
 
-/** The first few favourites, with the whole collection in a window so a long list never stretches the page */
+/** The favourites the page loaded, and a button that brings the rest a page at a time */
 export function FavouriteGrid({
   items,
   total,
@@ -32,48 +21,80 @@ export function FavouriteGrid({
   total: number;
   handle: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const { shown } = shelf(items, SHELF.favourites, false);
-  const count = Math.max(total, items.length);
+  const [extra, setExtra] = useState<FavouriteCard[]>([]);
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const seen = new Set(items.map((item) => item.id));
+  const all = [...items, ...extra.filter((item) => !seen.has(item.id))];
+  const last = all.at(-1)?.id ?? null;
+  const more = !done && last !== null && all.length < total;
+
+  async function load() {
+    if (last === null) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(
+        `/api/profile/favourites?handle=${encodeURIComponent(handle)}&after=${encodeURIComponent(last)}`,
+        { cache: "no-store" },
+      );
+      const data = (await response.json().catch(() => null)) as Page | null;
+      if (response.ok && Array.isArray(data?.items)) {
+        const page = data.items;
+        setExtra((current) => [...current, ...page]);
+        if (!data.next) setDone(true);
+      } else {
+        setError(data?.error ?? "Could not load more.");
+      }
+    } catch {
+      setError("Network error. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <>
-      <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
-        {shown.map((item) => (
+      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+        {all.map((item) => (
           <li key={item.id}>
-            <Tile item={item} />
+            <Link href={`/characters/${item.id}`} className="group block">
+              <Portrait
+                name={item.name}
+                src={item.imageUrl}
+                sizes="(min-width: 768px) 112px, 30vw"
+                className="aspect-2/3 w-full border"
+              />
+              <p className="mt-1.5 truncate text-sm font-medium group-hover:underline">
+                {item.name}
+              </p>
+              <p className="eyebrow truncate">{item.verse}</p>
+            </Link>
           </li>
         ))}
       </ul>
-      {items.length > SHELF.favourites ? (
-        <button
-          type="button"
-          className="btn btn-line btn-sm mt-4 w-full"
-          onClick={() => setOpen(true)}
-        >
-          Show all {count}
-        </button>
+      {more ? (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className="btn btn-line btn-sm"
+            disabled={busy}
+            onClick={() => void load()}
+          >
+            {busy ? "Loading" : "Load more"}
+          </button>
+          <span className="eyebrow tabular">
+            {all.length} of {total}
+          </span>
+        </div>
       ) : null}
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Favourite characters"
-        eyebrow={`@${handle}`}
-        wide
-      >
-        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-          {items.map((item) => (
-            <li key={item.id}>
-              <Tile item={item} />
-            </li>
-          ))}
-        </ul>
-        {items.length < count ? (
-          <p className="text-muted-foreground mt-4 text-sm">
-            Showing {items.length} of {count}.
-          </p>
-        ) : null}
-      </Modal>
+      {error ? (
+        <p role="alert" className="mt-3 text-sm font-medium">
+          {error}
+        </p>
+      ) : null}
     </>
   );
 }

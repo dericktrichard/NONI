@@ -1,4 +1,11 @@
-import { isFrame, isTitle, type FrameId, type TitleId } from "@/lib/flair/rules";
+import {
+  CUSTOM_ID,
+  CUSTOM_TITLE,
+  isFrame,
+  isTitle,
+  type FrameId,
+  type TitleId,
+} from "@/lib/flair/rules";
 import { isAccent, type AccentId } from "@/lib/plus/accent";
 import { isActive } from "@/lib/plus/rules";
 
@@ -26,6 +33,8 @@ export interface Look {
   /** Bought flair, only present when the player has equipped one */
   frame?: FrameId;
   title?: TitleId;
+  /** The player's own title text, only while it is the one worn */
+  customTitle?: string;
   /** NONI Plus is active right now: shown as a small mark beside the handle */
   plus?: true;
   /** Chosen colour, only while NONI Plus is active */
@@ -51,6 +60,12 @@ export function readLook(data: { [key: string]: unknown }): Look {
     bannerUrl: image(data.bannerUrl),
     ...(isFrame(data.frame) ? { frame: data.frame } : {}),
     ...(isTitle(data.flairTitle) ? { title: data.flairTitle } : {}),
+    ...(data.flairTitle === CUSTOM_ID &&
+    typeof data.customTitle === "string" &&
+    data.customTitle !== "" &&
+    [...data.customTitle].length <= CUSTOM_TITLE.max
+      ? { customTitle: data.customTitle }
+      : {}),
     ...(plus && data.plusMark !== false ? { plus: true as const } : {}),
     ...(plus && isAccent(data.accent) ? { accent: data.accent } : {}),
   };

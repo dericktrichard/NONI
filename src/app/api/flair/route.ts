@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { HttpError } from "@/lib/data/feats";
-import { buyFlair, clearFlair, equipFlair, getFlair } from "@/lib/data/flair";
+import {
+  buyFlair,
+  clearFlair,
+  equipFlair,
+  getFlair,
+  setCustomTitle,
+} from "@/lib/data/flair";
 import { guardWrite, type Rule } from "@/lib/security/guard";
 import { flairSchema } from "@/lib/validation/flair";
 
@@ -26,6 +32,8 @@ export async function POST(request: Request) {
         return reply(await equipFlair(uid, body.id));
       case "clear":
         return reply(await clearFlair(uid, body.kind));
+      case "custom":
+        return reply(await setCustomTitle(uid, body.text));
       default:
         return reply(await getFlair(uid));
     }

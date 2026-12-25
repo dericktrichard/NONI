@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ProfileAvatar } from "@/components/profile/banner";
+import { controlClass } from "@/components/ui/fields";
 import { useSession } from "@/hooks/use-session";
 import { postJson } from "@/lib/battle/client";
 import type { FlairState } from "@/lib/data/flair";
-import { FRAMES, TITLES, type FlairKind } from "@/lib/flair/rules";
+import { CUSTOM_ID, CUSTOM_TITLE, FRAMES, TITLES, type FlairKind } from "@/lib/flair/rules";
 import type { Look } from "@/lib/profile/look";
 
 export function FlairShop({ look }: { look: Look }) {
@@ -16,13 +17,18 @@ export function FlairShop({ look }: { look: Look }) {
   const [flair, setFlair] = useState<FlairState | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
 
   useEffect(() => {
     let live = true;
     void postJson<FlairState>("/api/flair", { op: "state" }).then((reply) => {
       if (!live) return;
-      if (reply.ok) setFlair(reply.data);
-      else setError(reply.error);
+      if (reply.ok) {
+        setFlair(reply.data);
+        setDraft(reply.data.custom ?? "");
+      } else {
+        setError(reply.error);
+      }
     });
     return () => {
       live = false;
@@ -87,6 +93,10 @@ export function FlairShop({ look }: { look: Look }) {
     );
   }
 
+  const ownsCustom = flair?.owned.includes(CUSTOM_ID) ?? false;
+  const changed = draft.trim() !== (flair?.custom ?? "");
+  const waiting = flair?.customWaitDays ?? 0;
+
   return (
     <div>
       <p className="text-muted-foreground text-sm">
@@ -135,6 +145,80 @@ export function FlairShop({ look }: { look: Look }) {
           </li>
         ))}
       </ul>
+
+      <h3 className="eyebrow mt-6">Custom title</h3>
+      <div className="mt-2 border p-3">
+        <p className="text-muted-foreground text-sm">
+          Your own words on your profile. {CUSTOM_TITLE.price} Glaze once, then change the text
+          every {CUSTOM_TITLE.cooldownDays} days.
+        </p>
+        <input
+          aria-label="Custom title"
+          value={draft}
+          maxLength={CUSTOM_TITLE.max}
+          placeholder="Your title"
+          onChange={(event) => setDraft(event.target.value)}
+          className={`${controlClass} mt-3`}
+        />
+        <p className="eyebrow tabular mt-1">
+          {[...draft].length}/{CUSTOM_TITLE.max}
+        </p>
+        {flair ? (
+          <>
+            {waiting > 0 ? (
+              <p className="text-muted-foreground mt-2 text-sm">
+                You can change the text again in {waiting} {waiting === 1 ? "day" : "days"}.
+              </p>
+            ) : null}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {ownsCustom ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-solid btn-sm"
+                    disabled={busy || !changed || waiting > 0}
+                    onClick={() => void run({ op: "custom", text: draft })}
+                  >
+                    Save
+                  </button>
+                  {flair.customOn ? (
+                    <button
+                      type="button"
+                      className="btn btn-line btn-sm"
+                      disabled={busy}
+                      onClick={() => void run({ op: "clear", kind: "title" })}
+                    >
+                      Unequip
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-line btn-sm"
+                      disabled={busy}
+                      onClick={() => void run({ op: "equip", id: CUSTOM_ID })}
+                    >
+                      Equip
+                    </button>
+                  )}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-line btn-sm"
+                  disabled={
+                    busy ||
+                    [...draft.trim()].length < CUSTOM_TITLE.min ||
+                    flair.balance < CUSTOM_TITLE.price
+                  }
+                  onClick={() => void run({ op: "custom", text: draft })}
+                >
+                  Buy for {CUSTOM_TITLE.price}
+                </button>
+              )}
+            </div>
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }

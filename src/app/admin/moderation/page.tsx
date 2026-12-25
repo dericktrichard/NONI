@@ -5,18 +5,20 @@ import { CharacterImageSection } from "@/components/admin/character-image-sectio
 import { SubmissionSection } from "@/components/admin/submission-section";
 import { ImageModerationSection } from "@/components/admin/image-moderation-section";
 import { ListModerationSection } from "@/components/admin/list-moderation-section";
+import { TitleModerationSection } from "@/components/admin/title-moderation-section";
 import { QueueItem } from "@/components/admin/queue-item";
 import { SectionLabel } from "@/components/profile/section-label";
 import { getReportedCharacterImages } from "@/lib/data/character-image-reports";
 import { getPendingSubmissions } from "@/lib/data/image-submissions";
 import { getReportedImages } from "@/lib/data/image-moderation";
 import { getReportedLists } from "@/lib/data/list-moderation";
+import { getReportedTitles } from "@/lib/data/title-moderation";
 import { fetchModQueue } from "@/lib/data/mod-queue";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-type Tab = "feats" | "arguments" | "lists" | "images" | "pending";
+type Tab = "feats" | "arguments" | "lists" | "images" | "titles" | "pending";
 
 function Empty({ text }: { text: string }) {
   return <p className="text-muted-foreground mt-4 border p-4 text-sm">{text}</p>;
@@ -34,12 +36,14 @@ export default async function ModerationPage({
     reportedImages,
     characterImages,
     submissions,
+    reportedTitles,
   ] = await Promise.all([
     fetchModQueue(),
     getReportedLists(),
     getReportedImages(),
     getReportedCharacterImages(),
     getPendingSubmissions(),
+    getReportedTitles(),
   ]);
 
   const tabs: Array<{ key: Tab; label: string; count: number }> = [
@@ -47,6 +51,7 @@ export default async function ModerationPage({
     { key: "arguments", label: "Arguments", count: reportedArguments.length },
     { key: "lists", label: "Lists", count: reportedLists.length },
     { key: "images", label: "Images", count: reportedImages.length + characterImages.length + submissions.length },
+    { key: "titles", label: "Titles", count: reportedTitles.length },
     { key: "pending", label: "Pending", count: pending.length },
   ];
   const tab: Tab = tabs.some((item) => item.key === raw) ? (raw as Tab) : "feats";
@@ -120,6 +125,8 @@ export default async function ModerationPage({
         ) : null}
 
         {tab === "lists" ? <ListModerationSection lists={reportedLists} /> : null}
+
+        {tab === "titles" ? <TitleModerationSection items={reportedTitles} /> : null}
 
         {tab === "images" ? (
           <>

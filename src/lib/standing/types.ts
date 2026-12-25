@@ -32,4 +32,6 @@ export interface Standing {
   glaze: Place;
   week: Place;
   champions: Place;
+  /** Spend-only balance. Only the owner's own screens use it. */
+  bought?: number;
 }

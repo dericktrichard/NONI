@@ -4,17 +4,14 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ProfileAvatar, ProfileBanner } from "@/components/profile/banner";
 import { Bio } from "@/components/profile/bio";
-import { FavouriteGrid } from "@/components/profile/favourite-grid";
-import { OwnFeats } from "@/components/profile/own-feats";
 import { NewListButton } from "@/components/profile/new-list-button";
 import { OwnerTools } from "@/components/profile/owner-tools";
-import { ProfileLists } from "@/components/profile/profile-lists";
+import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { ProfileTitle } from "@/components/profile/profile-title";
 import { ReportImageButton } from "@/components/profile/report-image-button";
-import { SectionLabel } from "@/components/profile/section-label";
+import { ReportTitleButton } from "@/components/profile/report-title-button";
 import { PlusTag } from "@/components/profile/plus-tag";
 import { StaffTag } from "@/components/profile/staff-tag";
-import { Badges } from "@/components/standing/badges";
 import { GlazePanel } from "@/components/standing/glaze-panel";
 import { getActivityStats, listOwnFeats, uidForHandle } from "@/lib/data/activity";
 import { getOwnLists } from "@/lib/data/lists";
@@ -120,6 +117,7 @@ export default async function ProfilePage({ params }: Props) {
     profile.look.avatarId === null && profile.look.avatarUrl !== null;
   const uploadedBanner =
     profile.look.bannerId === null && profile.look.bannerUrl !== null;
+  const reportableTitle = !isOwner && profile.look.customTitle !== undefined;
 
   return (
     <>
@@ -136,7 +134,7 @@ export default async function ProfilePage({ params }: Props) {
                 handle={profile.handle}
                 className="size-20 sm:size-24"
               />
-              <p className="eyebrow text-[0.5625rem] leading-snug wrap-break-word">
+              <p className="eyebrow w-full border py-0.5 text-center text-[0.625rem] leading-4 tracking-normal">
                 {isOwner ? "Your profile" : "Profile"}
                 {profile.private ? <span className="block">Private</span> : null}
               </p>
@@ -167,12 +165,17 @@ export default async function ProfilePage({ params }: Props) {
                 lists={ownLists}
                 onBoards={onBoards}
               />
-            ) : uid && (uploadedAvatar || uploadedBanner) ? (
-              <ReportImageButton
-                uid={uid}
-                avatar={uploadedAvatar}
-                banner={uploadedBanner}
-              />
+            ) : uid && (uploadedAvatar || uploadedBanner || reportableTitle) ? (
+              <div className="flex flex-wrap items-start justify-end gap-x-2">
+                {uploadedAvatar || uploadedBanner ? (
+                  <ReportImageButton
+                    uid={uid}
+                    avatar={uploadedAvatar}
+                    banner={uploadedBanner}
+                  />
+                ) : null}
+                {reportableTitle ? <ReportTitleButton uid={uid} /> : null}
+              </div>
             ) : null}
           </div>
         </header>
@@ -212,7 +215,7 @@ export default async function ProfilePage({ params }: Props) {
 
         <div
           className={cn(
-            "mt-6 grid gap-x-8 gap-y-2",
+            "mt-6 grid gap-x-8 gap-y-5",
             visibleStanding && "lg:grid-cols-[minmax(0,1fr)_20rem]",
           )}
         >
@@ -222,61 +225,18 @@ export default async function ProfilePage({ params }: Props) {
             </aside>
           ) : null}
 
-          <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-1">
-            <section>
-              <SectionLabel
-                title="Favourite characters"
-                aside={
-                  profile.favouriteCount > 0
-                    ? `${profile.favouriteCount} total`
-                    : undefined
-                }
-              />
-              {profile.favourites.length === 0 ? (
-                <p className="text-muted-foreground mt-4 border p-4 text-sm">
-                  {isOwner
-                    ? "No favourites yet. Press Favourite on any character page to add one."
-                    : "No favourite characters yet."}
-                </p>
-              ) : (
-                <FavouriteGrid
-                  items={profile.favourites}
-                  total={profile.favouriteCount}
-                  handle={profile.handle}
-                />
-              )}
-            </section>
-
-            <section>
-              <SectionLabel title="Lists" />
-              {lists.length === 0 ? (
-                <p className="text-muted-foreground mt-4 border p-4 text-sm">
-                  {isOwner ? (
-                    <>
-                      No lists yet. Make your first one.
-                      <span className="mt-3 block">
-                        <NewListButton />
-                      </span>
-                    </>
-                  ) : (
-                    "No public lists yet."
-                  )}
-                </p>
-              ) : (
-                <div className="mt-4">
-                  <ProfileLists lists={lists} isOwner={isOwner} />
-                </div>
-              )}
-            </section>
-
-            <Badges badges={badges} isOwner={isOwner} onBoards={onBoards} />
-
-            {isOwner ? (
-              <section>
-                <SectionLabel title="Your feats" />
-                <OwnFeats feats={ownFeats} />
-              </section>
-            ) : null}
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+            <ProfileTabs
+              handle={profile.handle}
+              isOwner={isOwner}
+              onBoards={onBoards}
+              favourites={profile.favourites}
+              favouriteTotal={profile.favouriteCount}
+              lists={lists}
+              badges={badges}
+              feats={isOwner ? ownFeats : []}
+              newList={isOwner ? <NewListButton /> : null}
+            />
           </div>
         </div>
       </div>
