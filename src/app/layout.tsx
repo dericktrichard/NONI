@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { NavTracker } from "@/components/layout/nav-tracker";
 import { TabBar } from "@/components/layout/tab-bar";
+import { MusicProvider } from "@/components/music/music-provider";
 import { jsonLd, websiteData } from "@/lib/seo/json-ld";
 import { siteUrl } from "@/lib/seo/site-url";
 
@@ -80,28 +81,30 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: jsonLd(websiteData(siteUrl())) }}
         />
         <ThemeProvider>
-          <a
-            href="#main"
-            className="bg-foreground text-background sr-only text-sm font-medium focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:px-3 focus:py-2"
-          >
-            Skip to content
-          </a>
-          <NavTracker />
-          <Header />
-          <div className="flex min-h-svh flex-col">
-            <main id="main" className="flex-1 pt-(--nav-space)">
-              {children}
-            </main>
-            <div
-              data-chrome
-              className="pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-0"
+          <MusicProvider>
+            <a
+              href="#main"
+              className="bg-foreground text-background sr-only text-sm font-medium focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:px-3 focus:py-2"
             >
-              <Footer />
+              Skip to content
+            </a>
+            <NavTracker />
+            <Header />
+            <div className="flex min-h-svh flex-col">
+              <main id="main" className="flex-1 pt-(--nav-space)">
+                {children}
+              </main>
+              <div
+                data-chrome
+                className="pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-0"
+              >
+                <Footer />
+              </div>
             </div>
-          </div>
-          <div data-chrome>
-            <TabBar />
-          </div>
+            <div data-chrome>
+              <TabBar />
+            </div>
+          </MusicProvider>
         </ThemeProvider>
       </body>
     </html>

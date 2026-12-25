@@ -17,8 +17,19 @@ const securityHeaders = [
 
 const imageHost = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL) : null;
 
+/** Where music files are served from: the media address if set, otherwise the image bucket */
+const mediaUrl = process.env.NEXT_PUBLIC_MEDIA_URL || process.env.R2_PUBLIC_URL || "";
+const mediaOrigin = (() => {
+  try {
+    return mediaUrl ? new URL(mediaUrl).origin : null;
+  } catch {
+    return null;
+  }
+})();
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_MEDIA_URL: mediaUrl },
   compress: process.env.NODE_ENV === "production",
   images: {
     remotePatterns: imageHost
@@ -49,6 +60,7 @@ const nextConfig: NextConfig = {
           : "Content-Security-Policy-Report-Only",
       value: buildCsp({
         imageOrigin: imageHost?.origin ?? null,
+        mediaOrigin,
         dev: process.env.NODE_ENV !== "production",
         preview: process.env.VERCEL_ENV === "preview",
       }),
