@@ -9,6 +9,7 @@ import { AP_TIERS, apIndex, isApTier, isSpeedLevel } from "@/config/scales";
 import { HttpError, recomputeCharacter } from "@/lib/data/feats";
 import { rerankAll } from "@/lib/data/rerank";
 import { getR2Env } from "@/lib/env.r2";
+import { isStoredAt } from "@/lib/storage/hosts";
 import { cursorOf, searchKeyOf, tabOf, type ListTab } from "@/lib/admin/character-list";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL, SLUG_RE } from "@/lib/firebase/paths";
@@ -55,7 +56,7 @@ function assertCharacterInput(
 
   if (
     input.imageUrl !== null &&
-    !input.imageUrl.startsWith(`${getR2Env().publicUrl}/characters/`)
+    !isStoredAt(input.imageUrl, getR2Env().bases, "characters")
   ) {
     throw new HttpError(400, "Upload the image through the form.");
   }

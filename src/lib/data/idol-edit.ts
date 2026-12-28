@@ -7,6 +7,7 @@ import { adminDb } from "@/lib/firebase/admin";
 import { COL, SLUG_RE } from "@/lib/firebase/paths";
 import { buildSearchKeys } from "@/lib/search-keys";
 import { slugify } from "@/lib/slug";
+import { isStoredAt } from "@/lib/storage/hosts";
 import { deleteIdolImage } from "@/lib/storage/r2";
 import type { IdolEditData } from "@/types/admin-idol";
 import type { IdolEditInput } from "@/lib/validation/idol-edit";
@@ -99,7 +100,7 @@ export async function deleteIdol(slug: string, actorUid: string): Promise<void> 
 
 /** Points the idol at its new photo, then deletes the old file so nothing is left behind */
 export async function saveIdolImage(saved: SavedIdolImage): Promise<void> {
-  if (!saved.url.startsWith(`${getR2Env().publicUrl}/idols/`)) {
+  if (!isStoredAt(saved.url, getR2Env().bases, "idols")) {
     throw new HttpError(400, "Upload the image through the form.");
   }
   const ref = adminDb().collection(COL.idols).doc(saved.slug);

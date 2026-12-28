@@ -28,6 +28,8 @@ export const COL = {
   orders: "orders",
   /** Idols ranked by belief (audience). Server-only, so the default deny applies. */
   idols: "idols",
+  /** Browser push subscriptions, one per device. Server-only, so the default deny applies. */
+  pushSubs: "pushSubs",
 } as const;
 
 /** Canonical matchup ID: the same pair always maps to the same document */

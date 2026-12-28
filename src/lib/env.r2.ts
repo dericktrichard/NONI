@@ -8,7 +8,10 @@ const schema = z.object({
   secretAccessKey: z.string().min(1),
   bucket: z.string().min(1),
   publicUrl: z.string().url().startsWith("https://"),
+  legacyUrl: z.string().url().startsWith("https://").optional(),
 });
+
+const trim = (value: string) => value.replace(/\/+$/, "");
 
 export function getR2Env() {
   const env = schema.parse({
@@ -17,6 +20,9 @@ export function getR2Env() {
     secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
     bucket: process.env.R2_BUCKET,
     publicUrl: process.env.R2_PUBLIC_URL,
+    legacyUrl: process.env.R2_LEGACY_URL || undefined,
   });
-  return { ...env, publicUrl: env.publicUrl.replace(/\/+$/, "") };
+  const publicUrl = trim(env.publicUrl);
+  const legacyUrl = env.legacyUrl ? trim(env.legacyUrl) : null;
+  return { ...env, publicUrl, legacyUrl, bases: legacyUrl ? [publicUrl, legacyUrl] : [publicUrl] };
 }

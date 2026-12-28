@@ -12,12 +12,14 @@ export interface HeroSettings {
 const ALLOWED_PATHS = ["/characters/", "/site/"];
 
 function allowedImage(url: string): boolean {
-  const base = process.env.R2_PUBLIC_URL;
-  if (!base) return false;
+  const bases = [process.env.R2_PUBLIC_URL, process.env.R2_LEGACY_URL].filter(
+    (value): value is string => Boolean(value),
+  );
+  if (bases.length === 0) return false;
   try {
     const target = new URL(url);
     return (
-      target.host === new URL(base).host &&
+      bases.some((base) => target.host === new URL(base).host) &&
       ALLOWED_PATHS.some((prefix) => target.pathname.startsWith(prefix))
     );
   } catch {

@@ -6,6 +6,7 @@
 export interface CspOptions {
   /** Origin of the image bucket, for example https://pub-xxxx.r2.dev */
   imageOrigin: string | null;
+  extraImageOrigins?: readonly string[];
   /** next dev: needs eval and a websocket for hot reload */
   dev: boolean;
   /** A Vercel preview deployment: the preview toolbar needs a few extra sites */
@@ -21,7 +22,13 @@ const FIREBASE = [
   "https://firebaseinstallations.googleapis.com",
 ];
 
-export function buildCsp({ imageOrigin, dev, preview, mediaOrigin }: CspOptions): string {
+export function buildCsp({
+  imageOrigin,
+  extraImageOrigins = [],
+  dev,
+  preview,
+  mediaOrigin,
+}: CspOptions): string {
   const vercel = preview ? ["https://vercel.live"] : [];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -34,7 +41,14 @@ export function buildCsp({ imageOrigin, dev, preview, mediaOrigin }: CspOptions)
       ...vercel,
     ],
     "style-src": ["'self'", "'unsafe-inline'", ...vercel],
-    "img-src": ["'self'", "data:", "blob:", ...(imageOrigin ? [imageOrigin] : []), ...vercel],
+    "img-src": [
+      "'self'",
+      "data:",
+      "blob:",
+      ...(imageOrigin ? [imageOrigin] : []),
+      ...extraImageOrigins,
+      ...vercel,
+    ],
     "font-src": ["'self'", "data:", ...vercel, ...(preview ? ["https://assets.vercel.com"] : [])],
     "connect-src": [
       "'self'",
