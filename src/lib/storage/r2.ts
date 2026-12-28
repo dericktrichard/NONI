@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { AwsClient } from "aws4fetch";
 import { getR2Env } from "@/lib/env.r2";
+import { keyOf } from "@/lib/storage/hosts";
 import { parseList, type StoredObject } from "@/lib/storage/orphans";
 
 const USER_KEY = /^users\/[A-Za-z0-9_-]+\/(avatar|banner)\/[0-9a-f]{20}\.webp$/;
@@ -57,9 +58,8 @@ export const putIdolImage = (slug: string, data: Buffer) =>
 
 async function remove(url: string, allowed: RegExp): Promise<void> {
   const { env, client, object } = connect();
-  if (!url.startsWith(`${env.publicUrl}/`)) return;
-  const key = url.slice(env.publicUrl.length + 1);
-  if (!allowed.test(key)) return;
+  const key = keyOf(url, env.bases);
+  if (key === null || !allowed.test(key)) return;
 
   const signed = await client.sign(object(key), { method: "DELETE" });
   const response = await fetch(signed.url, { method: "DELETE", headers: signed.headers });

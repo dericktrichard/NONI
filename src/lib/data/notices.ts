@@ -8,6 +8,7 @@ import {
 import { FIELD as BOARD_FIELD, isOnBoards } from "@/lib/data/standing";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL } from "@/lib/firebase/paths";
+import { pushToUser } from "@/lib/data/push";
 import { shownName } from "@/lib/format/handle";
 import { selectNotices } from "@/lib/notices/select";
 import {
@@ -192,6 +193,7 @@ export async function announce(
         createdAt: stamp,
       });
     await batch.commit();
+    await Promise.all(lost.map(({ to, id, text, href }) => pushToUser(to, { text, href, tag: id })));
 
     return mine.map((notice) => notice.text);
   } catch (error) {

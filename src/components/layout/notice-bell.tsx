@@ -4,6 +4,7 @@ import { Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PushToggle } from "@/components/layout/push-toggle";
 import { Modal } from "@/components/ui/modal";
 import { useSession } from "@/hooks/use-session";
 import { postJson } from "@/lib/battle/client";
@@ -159,6 +160,7 @@ export function NoticeBell() {
             ))}
           </ul>
         )}
+        <PushToggle />
       </Modal>
     </>
   );

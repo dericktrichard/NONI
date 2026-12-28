@@ -15,7 +15,13 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
 ];
 
-const imageHost = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL) : null;
+const imageHosts = [process.env.R2_PUBLIC_URL, process.env.R2_LEGACY_URL].flatMap((value) => {
+  try {
+    return value ? [new URL(value)] : [];
+  } catch {
+    return [];
+  }
+});
 
 /** Where music files are served from: the media address if set, otherwise the image bucket */
 const mediaUrl = process.env.NEXT_PUBLIC_MEDIA_URL || process.env.R2_PUBLIC_URL || "";
@@ -32,14 +38,13 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_MEDIA_URL: mediaUrl },
   compress: process.env.NODE_ENV === "production",
   images: {
-    remotePatterns: imageHost
-      ? [
-          { protocol: "https", hostname: imageHost.hostname, pathname: "/characters/**" },
-          { protocol: "https", hostname: imageHost.hostname, pathname: "/site/**" },
-          { protocol: "https", hostname: imageHost.hostname, pathname: "/users/**" },
-          { protocol: "https", hostname: imageHost.hostname, pathname: "/idols/**" },
-        ]
-      : [],
+    remotePatterns: imageHosts.flatMap((host) =>
+      ["characters", "site", "users", "idols"].map((folder) => ({
+        protocol: "https" as const,
+        hostname: host.hostname,
+        pathname: `/${folder}/**`,
+      })),
+    ),
   },
   async redirects() {
     return [
@@ -59,7 +64,8 @@ const nextConfig: NextConfig = {
           ? "Content-Security-Policy"
           : "Content-Security-Policy-Report-Only",
       value: buildCsp({
-        imageOrigin: imageHost?.origin ?? null,
+        imageOrigin: imageHosts[0]?.origin ?? null,
+        extraImageOrigins: imageHosts.slice(1).map((host) => host.origin),
         mediaOrigin,
         dev: process.env.NODE_ENV !== "production",
         preview: process.env.VERCEL_ENV === "preview",
