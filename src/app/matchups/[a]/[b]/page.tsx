@@ -9,7 +9,7 @@ import { fetchMatchupPage, type MatchupSideView } from "@/lib/data/matchup-page"
 import { verdictText } from "@/lib/matchup/labels";
 import type { MatchupPreset } from "@/lib/matchup/preset";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 const load = cache(fetchMatchupPage);
 

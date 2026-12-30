@@ -16,8 +16,8 @@ export default function ErrorPage({
           This page did not load.
         </h1>
         <p className="text-muted-foreground mt-4 max-w-md">
-          The rankings could not be read right now. Nothing you did caused this. Try again
-          in a moment.
+          NONI is busy or your connection is slow. Nothing you did caused this. Wait a minute,
+          then try again.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <button type="button" className="btn btn-solid" onClick={reset}>

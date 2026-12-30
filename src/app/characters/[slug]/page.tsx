@@ -19,7 +19,7 @@ import { OtherVersions } from "@/components/characters/other-versions";
 import { breadcrumbData, jsonLd } from "@/lib/seo/json-ld";
 import { siteUrl } from "@/lib/seo/site-url";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 type Props = { params: Promise<{ slug: string }> };
 
