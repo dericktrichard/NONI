@@ -33,6 +33,7 @@ export type Session =
 export type SessionMode = "strict" | "normal" | "local";
 
 const CHECK_TIMEOUT_MS = 4_000;
+const STRICT_TIMEOUT_MS = 10_000;
 const TRUST_MS = 60_000;
 const BACKOFF_MS = 60_000;
 
@@ -57,7 +58,7 @@ export async function readSession(mode: SessionMode = "normal"): Promise<Session
     if (mode === "strict" || Date.now() >= blindUntil) {
       try {
         const user = await within(
-          CHECK_TIMEOUT_MS,
+          mode === "strict" ? STRICT_TIMEOUT_MS : CHECK_TIMEOUT_MS,
           auth.verifySessionCookie(value, true),
         );
         trusted.set(key, user, user.exp * 1000);
