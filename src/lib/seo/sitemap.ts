@@ -16,6 +16,7 @@ export const STATIC_PATHS = [
   "/privacy",
   "/terms",
   "/content-policy",
+  "/credits",
 ];
 
 /** The sitemap standard allows 50,000 addresses; we stay well under it */

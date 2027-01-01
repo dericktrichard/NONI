@@ -2,5 +2,5 @@
 export const LEGAL = {
   operator: "NONI",
   contact: "hello@noniscale.site",
-  updated: "13 December 2026",
+  updated: "1 January 2027",
 } as const;

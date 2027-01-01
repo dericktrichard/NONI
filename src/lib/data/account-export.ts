@@ -1,5 +1,5 @@
 import "server-only";
-import type { Query } from "firebase-admin/firestore";
+import type { DocumentData, Query } from "firebase-admin/firestore";
 import { EXPORT_CAP, plain } from "@/lib/account/export";
 import { adminDb } from "@/lib/firebase/admin";
 import { adminAuth } from "@/lib/firebase/admin-auth";
@@ -8,14 +8,17 @@ import { COL } from "@/lib/firebase/paths";
 type Section = { items: unknown[]; truncated: boolean } | { error: true };
 
 /** One section never stops the others. A failed one is marked, not silently left out. */
-async function section(query: Query): Promise<Section> {
+async function section(
+  query: Query,
+  pick?: (data: DocumentData) => object,
+): Promise<Section> {
   try {
     const snap = await query.limit(EXPORT_CAP + 1).get();
     return {
       items: snap.docs.slice(0, EXPORT_CAP).map((doc) => ({
         id: doc.id,
         path: doc.ref.path,
-        ...(plain(doc.data()) as object),
+        ...(plain(pick ? pick(doc.data()) : doc.data()) as object),
       })),
       truncated: snap.size > EXPORT_CAP,
     };
@@ -24,6 +27,18 @@ async function section(query: Query): Promise<Section> {
     return { error: true };
   }
 }
+
+const hostOf = (value: unknown): string | null => {
+  try {
+    return new URL(String(value)).hostname;
+  } catch {
+    return null;
+  }
+};
+
+const SHAPES: Record<string, (data: DocumentData) => object> = {
+  pushDevices: (data) => ({ service: hostOf(data.endpoint), createdAt: data.createdAt }),
+};
 
 /** Everything NONI holds that is tied to this account, as one JSON-ready object */
 export async function exportAccount(uid: string) {
@@ -48,6 +63,8 @@ export async function exportAccount(uid: string) {
     arguments: db.collectionGroup(COL.arguments).where("authorId", "==", uid),
     votes: db.collectionGroup(COL.votes).where("uid", "==", uid),
     orders: db.collection(COL.orders).where("uid", "==", uid),
+    pushDevices: db.collection(COL.pushSubs).where("uid", "==", uid),
+    titleReports: db.collection("titleReports").where("reporterUid", "==", uid),
   };
 
   const [user, signIn, ...found] = await Promise.all([
@@ -61,7 +78,7 @@ export async function exportAccount(uid: string) {
         providers: record.providerData.map((provider) => provider.providerId),
       }))
       .catch(() => null),
-    ...Object.values(queries).map(section),
+    ...Object.entries(queries).map(([key, query]) => section(query, SHAPES[key])),
   ]);
 
   return {
