@@ -33,8 +33,8 @@ const SECTIONS: DocSection[] = [
         </li>
         <li>
           Profile: the handle and short bio you choose, your avatar and banner, your
-          favourites and lists, and, with NONI Plus, your accent colour and whether the
-          Plus mark is shown.
+          favourites and lists, your custom title if you buy one, and, with NONI Plus, your
+          accent colour and whether the Plus mark is shown.
         </li>
         <li>
           Contributions: feats and the proof links you submit, votes, arguments, reports
@@ -43,6 +43,12 @@ const SECTIONS: DocSection[] = [
         <li>
           Play: your Glaze balance and history, battle results, fan points, titles, and
           whether you appear on leaderboards.
+        </li>
+        <li>
+          Music and alerts: with NONI Plus, how many music slots you unlocked. The songs you
+          add to My songs stay on your device and are never uploaded to NONI. If you turn on
+          alerts, the push address and keys your browser gives for that device (up to 5
+          devices), used only to send you alerts.
         </li>
         <li>
           Technical: your IP address, used briefly to limit abuse, a session cookie that
@@ -79,7 +85,7 @@ const SECTIONS: DocSection[] = [
     body: (
       <>
         <p>
-          Public: your handle, bio, avatar and banner, favourites, public lists, and the
+          Public: your handle, bio, avatar and banner, custom title, favourites, public lists, and the
           feats and arguments you post. Leaderboard rows and fan badges are public for public
           profiles that have not switched them off. While NONI Plus is active, a small mark
           beside your handle shows it, and your accent colour shows on your profile. You
@@ -103,11 +109,18 @@ const SECTIONS: DocSection[] = [
             Google (Firebase Authentication and Firestore) to sign you in and store the
             data above.
           </li>
-          <li>Cloudflare to store and deliver images.</li>
+          <li>
+            Cloudflare to run our domain name and to store and deliver images and music
+            files.
+          </li>
           <li>
             Paystack to take payments. Card and M-PESA details go to Paystack and not to us.
             We keep a record of each order, with the item, amount and reference, as an
             accounting record.
+          </li>
+          <li>
+            If you turn on alerts, the push service of your browser (Google, Mozilla, Apple or
+            Microsoft) delivers them. The messages are encrypted.
           </li>
           <li>Our hosting provider to serve the site.</li>
         </ul>
@@ -150,7 +163,9 @@ const SECTIONS: DocSection[] = [
         browser tab also keeps a short-lived marker so the sign-in can finish, and it is
         removed straight after. We also keep a small copy of your handle and avatar in
         your browser so your account shows quickly, and it is cleared when you sign out.
-        We do not use advertising or tracking cookies.
+        Your browser also remembers the profile tab you opened last and your music
+        settings, and keeps any songs you add to My songs on your device. We do not use
+        advertising or tracking cookies.
       </p>
     ),
   },
@@ -164,7 +179,7 @@ const SECTIONS: DocSection[] = [
           yourself from Settings on your profile: type DELETE to confirm, after signing
           in within the last 30 minutes. We then remove your profile, handle, lists,
           favourites, Glaze history, fan points, bank contributions, aura votes, doubts, image suggestions and
-          reports, and sign-in, and your aura points and doubts are taken back out of the totals. You can
+          reports, alert devices, title reports, and sign-in, and your aura points and doubts are taken back out of the totals. You can
           also ask us by email.
         </p>
         <p>
